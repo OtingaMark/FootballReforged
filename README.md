@@ -14,6 +14,17 @@ Use Node 24 and run `npm ci` followed by `npm run dev`. The homepage works witho
 
 Run `npm run build` to type-check and generate the Netlify output in `dist`.
 
+## Install Football Reforged
+
+Publish the production build at the root of an HTTPS origin. Keep Netlify's SPA rewrite and serve the generated worker, manifest, icons and connection probe as static files. Use `npm run preview` on localhost for development checks. The Vite dev server does not install a worker. Plain HTTP over a LAN address does not provide the secure context required on a phone.
+
+- Android Chrome — open Profile, choose **Install Football Reforged** when offered and confirm. The browser menu may also offer **Install app** or **Add to Home screen**.
+- iPhone — in Safari, tap **Share**, then **Add to Home Screen**. Enable **Open as Web App** if available and tap **Add**.
+
+After the first successful worker installation, all eight routes can open offline. The worker precaches build assets only. Demo matches, scores and standings are illustrative. Offline prediction drafts stay in the tab and never enter a background submission queue. Member history needs a connection. Accept the update banner when ready to reload. Session storage keeps drafts for the same fixture in the current tab when available.
+
+Run `npm run icons` to regenerate launch icons from the original mascot. After a production build, run `npm run test:pwa` with Edge installed. The test uses a temporary profile on loopback port 5198 and simulates installation events, server loss, network recovery and a worker update. Verify native launcher appearance, browser consent and iOS safe areas separately on physical devices.
+
 ## Demo boundaries
 
 The demo schedules fictional matches for tomorrow in Nairobi. Visitors can switch display zones in navigation. Picks, results and rankings are illustrative. Drafts survive a refresh in the same tab with session storage enabled. They are associated with a specific demo kickoff. Demo fixtures never write to Supabase. Member history uses the signed-in user's predictions and server-awarded points. No live ranking service is configured.

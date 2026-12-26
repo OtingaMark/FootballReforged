@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "icons": "node scripts/icons.mjs",
+    "test:pwa": "node tests/pwa.mjs",
     "test": "node tests/time.mjs && node tests/database.mjs",
     "test:timezone": "node tests/timezone-browser.mjs",
     "dev": "vite",
