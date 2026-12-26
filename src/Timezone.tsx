@@ -3,6 +3,7 @@ import { Globe2, X } from "lucide-react";
 import { rawTimeZones } from "@vvo/tzdb";
 import { city, defaultZone, validZone } from "./lib/time";
 import { supabase } from "./lib/supabase";
+import { useOnline } from "./Pwa";
 
 const key = "football-reforged.timezone";
 function guestChoice() {
@@ -15,6 +16,7 @@ function guestChoice() {
 }
 
 export function useTimezone() {
+  const online = useOnline();
   const [user, setUser] = useState<string | null | undefined>(
     supabase ? undefined : null,
   );
@@ -35,6 +37,10 @@ export function useTimezone() {
     // Discard late responses from a previous account.
     const token = ++version.current;
     setError("");
+    if (user && !online) {
+      setBusy(false);
+      return;
+    }
     setChoice(user ? null : guestChoice());
     if (!user || !supabase) {
       setBusy(false);
@@ -57,12 +63,18 @@ export function useTimezone() {
     return () => {
       version.current++;
     };
-  }, [user]);
+  }, [user, online]);
   async function choose(zone: string) {
     if (busy || user === undefined || !validZone(zone)) return;
     setChoice(zone);
     setError("");
     if (user && supabase) {
+      if (!online || !navigator.onLine) {
+        setError(
+          "Temporary choice. Your profile timezone will return on reconnect.",
+        );
+        return;
+      }
       const token = version.current;
       setBusy(true);
       const { error } = await supabase

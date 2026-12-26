@@ -571,3 +571,80 @@ footer {
     font-size: 11px;
   }
 }
+/* Keep controls outside the notch and the home gesture area. */
+header {
+  padding-top: env(safe-area-inset-top);
+}
+footer {
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+.connection,
+.install-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #192c49;
+  padding: 12px 5%;
+  font-weight: 600;
+}
+.connection {
+  justify-content: center;
+  font-size: 13px;
+}
+.connection svg,
+.install-panel svg {
+  flex: none;
+}
+.install-panel {
+  align-items: flex-start;
+  margin-top: 24px;
+  padding: 20px;
+  border-left: 3px solid var(--color-brand);
+}
+.install-panel h3 {
+  margin-top: 0;
+}
+.install-panel p {
+  margin: 0;
+  font-weight: 400;
+}
+.install-panel .primary {
+  padding: 12px;
+}
+@media (pointer: coarse), (max-width: 767px) {
+  button,
+  .signin,
+  .primary,
+  nav a,
+  footer a,
+  summary {
+    min-height: 44px;
+  }
+  button[aria-label="Navigation"],
+  dialog button[aria-label] {
+    min-width: 44px;
+  }
+  nav.opened {
+    max-height: calc(
+      100dvh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+    overflow-y: auto;
+  }
+  input {
+    font-size: 16px;
+  }
+  .install-panel {
+    padding: 14px;
+  }
+  .connection {
+    align-items: flex-start;
+  }
+}
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: contain;
+  }
+}

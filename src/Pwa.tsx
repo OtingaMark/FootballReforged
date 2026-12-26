@@ -1,0 +1,224 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Download, WifiOff, Smartphone } from "lucide-react";
+
+interface InstallEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+const standalone = window.matchMedia("(display-mode: standalone)");
+const apple = navigator as Navigator & { standalone?: boolean };
+const ios =
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const installed = () => standalone.matches || apple.standalone === true;
+type State = {
+  prompt?: InstallEvent;
+  done: boolean;
+  notice: string;
+  waiting?: ServiceWorker;
+  failed?: boolean;
+};
+let state: State = { done: installed(), notice: "" };
+const listeners = new Set<() => void>();
+function patch(change: Partial<State>) {
+  state = { ...state, ...change };
+  listeners.forEach((fn) => fn());
+}
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+function usePwa() {
+  return useSyncExternalStore(subscribe, () => state);
+}
+
+// Capture the single-use event before the visitor navigates to Profile.
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  patch({ prompt: event as InstallEvent, done: installed(), notice: "" });
+});
+window.addEventListener("appinstalled", () =>
+  patch({ done: true, prompt: undefined, notice: "" }),
+);
+standalone.addEventListener("change", () => patch({ done: installed() }));
+
+async function install() {
+  const event = state.prompt;
+  if (!event) return;
+  patch({ prompt: undefined, notice: "Waiting for your choice…" });
+  try {
+    await event.prompt();
+    const { outcome } = await event.userChoice;
+    patch({
+      notice:
+        outcome === "accepted"
+          ? "Installation requested. Check your home screen."
+          : "Installation dismissed. You can install later from your browser menu.",
+    });
+  } catch {
+    patch({ notice: "The install prompt expired. Try your browser menu." });
+  }
+}
+
+// A cached document can launch with navigator.onLine true even when the
+// origin is unreachable. This small file is deliberately outside precache.
+let reachable = navigator.onLine;
+let probe = 0;
+async function checkConnection() {
+  const current = ++probe;
+  let ok = false;
+  if (navigator.onLine) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 4500);
+    try {
+      const response = await fetch("/connection.txt", {
+        cache: "no-store",
+        credentials: "omit",
+        signal: abort.signal,
+      });
+      ok = response.ok && (await response.text()).trim() === "reforged-online";
+    } catch {
+      /* Probe failure is offline, never a successful write. */
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  if (current !== probe || reachable === ok) return;
+  reachable = ok;
+  listeners.forEach((fn) => fn());
+}
+window.addEventListener("online", checkConnection);
+window.addEventListener("offline", checkConnection);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void checkConnection();
+});
+setInterval(() => {
+  if (!document.hidden) void checkConnection();
+}, 30000);
+void checkConnection();
+export function useOnline() {
+  return useSyncExternalStore(subscribe, () => reachable);
+}
+
+export function InstallPanel() {
+  const { done, prompt, notice } = usePwa();
+  const online = useOnline();
+  return (
+    <aside className="install-panel">
+      <Smartphone aria-hidden size={23} />
+      <div>
+        <h3>Football Reforged</h3>
+        <small>{online ? "Online" : "Offline"}</small>
+        {done ? (
+          <p role="status">Installed · Ready for matchday</p>
+        ) : !online ? (
+          <p>Reconnect to install Football Reforged.</p>
+        ) : !isSecureContext ? (
+          <p>Open the HTTPS site to install the app.</p>
+        ) : ios ? (
+          <p>
+            In Safari, tap Share, then Add to Home Screen. Turn on Open as Web
+            App if shown and tap Add. Launch from the icon to open
+            independently.
+          </p>
+        ) : prompt ? (
+          <button className="primary" onClick={install}>
+            <Download size={18} />
+            Install Football Reforged
+          </button>
+        ) : (
+          <p role="status">
+            {notice ||
+              "Look for Install app or Add to Home screen in your browser menu. If already installed, open the app from its icon."}
+          </p>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+// Only the initiating tab reloads. Other tabs keep their current forms.
+if (import.meta.env.PROD && isSecureContext && "serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("/sw.js", { updateViaCache: "none" })
+    .then((reg) => {
+      function checkWaiting() {
+        if (reg.waiting && navigator.serviceWorker.controller)
+          patch({ waiting: reg.waiting });
+      }
+      function watch() {
+        reg.installing?.addEventListener("statechange", checkWaiting);
+      }
+      reg.addEventListener("updatefound", watch);
+      watch();
+      checkWaiting();
+      const refresh = () => {
+        if (navigator.onLine) void reg.update().catch(() => {});
+      };
+      window.addEventListener("online", refresh);
+      window.setInterval(refresh, 60 * 60 * 1000);
+    })
+    .catch(() => patch({ failed: true }));
+}
+
+export function AppStatus() {
+  const online = useOnline();
+  const { waiting, failed } = usePwa();
+  const [recovered, setRecovered] = useState(false);
+  const [wasOffline, setWasOffline] = useState(!online);
+  useEffect(() => {
+    if (!online) setWasOffline(true);
+    else if (wasOffline) {
+      setRecovered(true);
+      setWasOffline(false);
+    }
+  }, [online, wasOffline]);
+  useEffect(() => {
+    if (!recovered) return;
+    const timer = setTimeout(() => setRecovered(false), 4000);
+    return () => clearTimeout(timer);
+  }, [recovered]);
+  function update() {
+    if (!waiting) return;
+    if (waiting.state === "activated" || waiting.state === "redundant") {
+      location.reload();
+      return;
+    }
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      () => location.reload(),
+      { once: true },
+    );
+    waiting.postMessage({ type: "SKIP_WAITING" });
+  }
+  return (
+    <div role="status">
+      {!online ? (
+        <div className="connection">
+          <WifiOff size={18} />
+          Offline · Demo data only. Drafts stay in this tab. Submissions are
+          paused.
+        </div>
+      ) : recovered ? (
+        <div className="connection">
+          Back online · No drafts were submitted.
+        </div>
+      ) : null}
+      {failed && (
+        <div className="connection">
+          Offline access unavailable. Reload when connected.
+        </div>
+      )}
+      {waiting && online && (
+        <div className="connection">
+          New version ready. Reload when you’ve finished editing.{" "}
+          <button className="underline" onClick={update}>
+            Update now
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

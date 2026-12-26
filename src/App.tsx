@@ -12,6 +12,7 @@ import { TimezonePicker } from "./Timezone";
 import { Session, useSession, logo } from "./session";
 import { Matchday, Fixtures, Leaderboard, Results } from "./Matchday";
 import { Dashboard, Profile, Auth } from "./Account";
+import { AppStatus } from "./Pwa";
 
 const pages = [
   ["/", "Matchday"],
@@ -75,6 +76,7 @@ function Shell() {
           </button>
         </div>
       </header>
+      <AppStatus />
       <main tabIndex={-1} id="content">
         <Routes>
           <Route path="/" element={<Matchday />} />

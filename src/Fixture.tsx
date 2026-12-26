@@ -5,6 +5,7 @@ import { Team } from "./Football";
 import { countdown } from "./lib/time";
 import { games, clubs, Timestamp } from "./matches";
 import { useSession, type Draft } from "./session";
+import { useOnline } from "./Pwa";
 
 export function Fixture({
   game,
@@ -22,12 +23,14 @@ export function Fixture({
     user,
   } = useSession();
   const navigate = useNavigate();
+  const online = useOnline();
   const scores = drafts[game.kickoff] ?? ["1", "0"];
   const [expanded, setExpanded] = useState(initial);
   const [message, setMessage] = useState("");
   const remaining = countdown(game.kickoff, now);
   function submit() {
-    if (!countdown(game.kickoff, Date.now())) return;
+    if (!online || !navigator.onLine || !countdown(game.kickoff, Date.now()))
+      return;
     save(game.kickoff, scores);
     if (user)
       setMessage(
@@ -96,10 +99,17 @@ export function Fixture({
               </label>
             ))}
           </div>
-          <button disabled={!remaining} className="primary disabled:opacity-50">
+          <button
+            disabled={!remaining || !online}
+            className="primary disabled:opacity-50"
+          >
             Submit prediction
           </button>
-          <p role="status">{message}</p>
+          <p role="status">
+            {online
+              ? message
+              : "Offline · Draft only. Nothing will be sent automatically."}
+          </p>
         </form>
       )}
     </article>

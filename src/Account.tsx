@@ -5,9 +5,12 @@ import { logo, useSession } from "./session";
 import { TimeNotice, TimezonePicker } from "./Timezone";
 import { games, clubs, Timestamp } from "./matches";
 import { Team } from "./Football";
+import { InstallPanel, useOnline } from "./Pwa";
 
 export function History({ completed = false }: { completed?: boolean }) {
   const { ready, user, history, error, pref } = useSession();
+  const online = useOnline();
+  if (!online) return <p>Reconnect to see personal predictions and scores.</p>;
   if (!ready) return <p role="status">Loading your picks…</p>;
   if (error) return <p role="alert">{error}</p>;
   if (!user)
@@ -138,6 +141,7 @@ export function Dashboard() {
 }
 
 export function Profile() {
+  const online = useOnline();
   const { user, pref } = useSession();
   const [error, setError] = useState("");
   const name =
@@ -159,6 +163,7 @@ export function Profile() {
                 Member since {new Date(user.created_at).toLocaleDateString()}
               </p>
               <button
+                disabled={!online}
                 className="more"
                 onClick={async () => {
                   const res = await supabase?.auth.signOut();
@@ -184,6 +189,7 @@ export function Profile() {
           <h2 className="mt-10">Fixture timezone</h2>
           <TimeNotice pref={pref} />
           <TimezonePicker pref={pref} closeMenu={() => {}} />
+          <InstallPanel />
         </section>
         <section>
           <h2>Prediction history</h2>
@@ -195,6 +201,7 @@ export function Profile() {
 }
 
 export function Auth({ register = false }: { register?: boolean }) {
+  const online = useOnline();
   const [params] = useSearchParams();
   const { drafts, user } = useSession();
   const game = games.find((g) => String(g.home) === params.get("match"));
@@ -205,7 +212,7 @@ export function Auth({ register = false }: { register?: boolean }) {
   const [message, setMessage] = useState("");
   const title = register ? "Create account" : "Sign in";
   async function authenticate(data: FormData) {
-    if (!supabase) return;
+    if (!supabase || !online || !navigator.onLine) return;
     setBusy(true);
     const credentials = {
       email: String(data.get("email")),
@@ -265,7 +272,7 @@ export function Auth({ register = false }: { register?: boolean }) {
                   authenticate(new FormData(e.currentTarget));
                 }}
               >
-                <fieldset disabled={!supabase || busy}>
+                <fieldset disabled={!supabase || busy || !online}>
                   {register && (
                     <label>
                       Display name

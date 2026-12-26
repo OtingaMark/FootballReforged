@@ -8,8 +8,9 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import { useTimezone } from "./Timezone";
+import { useOnline } from "./Pwa";
 
-export const logo = "/images/football-reforged-app-icon.png";
+export const logo = "/icons/mascot-512.png";
 export type Draft = [string, string];
 type Prediction = {
   home_score: number;
@@ -25,6 +26,7 @@ type Prediction = {
   };
 };
 function useAccount() {
+  const online = useOnline();
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(!supabase);
   const [history, setHistory] = useState<Prediction[]>([]);
@@ -40,6 +42,11 @@ function useAccount() {
     let active = true;
     setHistory([]);
     setError("");
+    if (user && !online) {
+      setReady(true);
+      setError("Offline");
+      return;
+    }
     if (user && supabase) {
       setReady(false);
       void supabase
@@ -63,7 +70,7 @@ function useAccount() {
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [user?.id, online]);
   return { user, ready, history, error };
 }
 
