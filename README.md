@@ -1,51 +1,24 @@
 # Football Reforged
 
-A matchday prediction community: browse fixtures as a guest, create an account to submit predictions, save a season history and compete on the leaderboard.
+Watch. Predict. Compete. Reforge.
 
-## Brand direction
+An independent portfolio project by Mark Otinga. The responsive React homepage uses TypeScript, Vite, Tailwind CSS, Barlow Condensed and DM Sans.
 
-Keep the existing Football Reforged cartoon mascot as the master brand. The app icon uses the same character, stadium lighting, football and tactics-board cues, simplified for small screens. Core palette: midnight navy, stadium blue and signature red.
+## Local development
 
-## Stack
+Use Node 24 and run `npm ci` followed by `npm run dev`. The homepage works without credentials. With the server on localhost port 5173 and Microsoft Edge installed, run `node tests/home.mjs` to check navigation, score drafts and standings at five viewport widths.
 
-- React + TypeScript + Vite
-- Supabase Auth and Postgres for accounts and saved predictions
-- Netlify for hosting
+Run `npm run build` to type-check and generate the Netlify output in `dist`.
 
-## Run locally
+## Demo boundaries
 
-```bash
-npm install
-npm run dev
-```
+The fixture list shows fictional clubs playing tomorrow in Nairobi time. Picks, results and rankings are illustrative. Drafts survive closing the account prompt but disappear on refresh. Demo fixtures never write to Supabase.
 
-## Activate accounts and saved predictions
+The starter sign-up and sign-in calls require a Supabase URL and public anonymous key in `.env.local` as shown in `.env.example`. Leave these unset for the offline demo. Never expose privileged keys in Vite.
 
-1. Create a Supabase project.
-2. Open the SQL Editor and run `supabase/schema.sql`.
-3. Copy the Project URL and anon/public key into a local `.env` file using `.env.example`.
-4. Restart the dev server.
+Phase 2 covers account setup, session handling, password recovery, profiles and access controls. The starter SQL is incomplete. Before enabling prediction writes, add fixture references, server-enforced deadlines and policy tests. Scoring and rankings still require server implementation.
 
-Never put a Supabase service-role key in the frontend. Only the anon/public key belongs in `VITE_SUPABASE_ANON_KEY`.
+## Artwork
 
-## Deploy to Netlify
+Original Football Reforged mascot supplied by the project owner. [Stadium photograph on Unsplash](https://images.unsplash.com/photo-1522778119026-d647f0596c20).
 
-- Push this repository to GitHub.
-- Import the repository in Netlify.
-- Build command: `npm run build`
-- Publish directory: `dist`
-- Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Netlify site environment variables.
-
-## Current build status
-
-This is the first UI foundation. It includes the Football Reforged visual identity, guest fixture browsing, score picker, account modal, Supabase Auth wiring and prediction upsert path. Next milestones:
-
-1. Connect fixture data and real kickoff timestamps.
-2. Enforce prediction lock at kickoff on the server/database side.
-3. Build profile history and season leaderboard views.
-4. Add reliable result ingestion and scoring jobs.
-5. Add admin tools for fixtures, corrections and season management.
-
-## Important scoring rule
-
-The proposed scoring rules are not yet implemented. Agree and version the scoring policy before the first live season. Never calculate final points solely in the browser.
