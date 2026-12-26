@@ -1,0 +1,105 @@
+import { chromium } from "playwright-core";
+import { createServer } from "vite";
+import assert from "node:assert/strict";
+
+// Keep the real Supabase client, but intercept its HTTP calls in the browser.
+process.env.VITE_SUPABASE_URL = "http://127.0.0.1:54321";
+process.env.VITE_SUPABASE_ANON_KEY = "test-only";
+const server = await createServer({
+  server: { port: 5197, strictPort: true },
+  cacheDir: "node_modules/.timezone-vite",
+});
+await server.listen();
+const browser = await chromium.launch({ channel: "msedge" });
+try {
+  const page = await browser.newPage({
+    timezoneId: "Europe/London",
+    viewport: { width: 390, height: 840 },
+    reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(7000);
+  const url = "http://localhost:5197";
+  let profile = "Asia/Dubai";
+  const user = {
+    id: "00000000-0000-0000-0000-000000000001",
+    email: "test@example.com",
+  };
+  await page.route("http://127.0.0.1:54321/**", async (route) => {
+    const req = route.request();
+    const auth = req.url().includes("/auth/");
+    if (req.method() === "PATCH") {
+      assert(req.url().includes(user.id));
+      profile = req.postDataJSON().preferred_timezone;
+    }
+    await route.fulfill({
+      json: auth
+        ? {
+            user,
+            access_token: "test",
+            refresh_token: "refresh",
+            token_type: "bearer",
+            expires_in: 3600,
+          }
+        : { id: user.id, preferred_timezone: profile },
+    });
+  });
+  const select = async (query, name) => {
+    if (page.viewportSize().width < 1024)
+      await page.getByLabel("Navigation").click();
+    await page.getByRole("button", { name: /Change timezone/ }).click();
+    await page.getByLabel("Search timezones").fill(query);
+    await page.getByRole("button", { name }).click();
+  };
+  await page.goto(url);
+  const fixture = page.locator(".match time").first();
+  await page.getByText("Times shown in Nairobi (EAT)").waitFor();
+  const original = await fixture.getAttribute("datetime");
+  assert.match(await fixture.innerText(), /15:00 UTC\+3/);
+  await page.getByText("Use local time").click();
+  await page.getByText("Times shown in London").waitFor();
+  await page.locator(".match").first().click();
+  await page.getByRole("spinbutton").first().fill("3");
+  await select("United States New York", /America\/New_York/);
+  assert.equal(await fixture.getAttribute("datetime"), original);
+  assert.equal(await page.getByRole("spinbutton").first().inputValue(), "3");
+  assert.equal(
+    await page.locator("form time").innerText(),
+    await fixture.innerText(),
+  );
+  assert.match(
+    await page.locator("#results time").first().innerText(),
+    /UTC-[45]/,
+  );
+  await page.reload();
+  await page.getByText("Times shown in New York").waitFor();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password").fill("test-only");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Sign in" })
+    .click();
+  await page.getByText("Times shown in Dubai").waitFor({ state: "attached" });
+  await page.keyboard.press("Escape");
+  const saved = page.waitForResponse((r) => r.request().method() === "PATCH");
+  await select("London", /Europe\/London/);
+  await saved;
+  assert.equal(profile, "Europe/London");
+  await page.reload();
+  await page.getByText("Times shown in London").waitFor();
+  await page.locator(".match").first().click();
+  await page.clock.install();
+  await page.clock.fastForward(
+    Date.parse(await fixture.getAttribute("datetime")) -
+      (await page.evaluate(() => Date.now())) +
+      2000,
+  );
+  await page.getByText("Predictions closed").first().waitFor();
+  await select("Kenya", /Africa\/Nairobi/);
+  assert(await page.getByText("Submit prediction").isDisabled());
+  console.log("Guest, member and deadline checks passed");
+} finally {
+  await browser.close();
+  await server.close();
+}
