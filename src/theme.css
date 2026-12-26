@@ -1,25 +1,50 @@
-@import 'tailwindcss';
-@import '@fontsource-variable/dm-sans';
-@import '@fontsource/barlow-condensed/700.css';
-@import '@fontsource/barlow-condensed/800.css';
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
 
 @theme {
- --font-sans:'DM Sans Variable', sans-serif;
- --font-display:'Barlow Condensed',sans-serif;
- --color-night:#0b1428;
- --color-stadium:#111c32;
- --color-brand:#ef2638;
- --color-paper:#f4f1ea;
- --color-muted:#a5aec0;
- --color-open:#36b878;
- --color-line:#26334a;
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-display: "Barlow Condensed", sans-serif;
+  --color-night: #0b1428;
+  --color-stadium: #111c32;
+  --color-brand: #ef2638;
+  --color-paper: #f4f1ea;
+  --color-muted: #a5aec0;
+  --color-open: #36b878;
+  --color-line: #26334a;
 }
-body{@apply bg-night text-paper font-sans text-sm}
-h1,h2,h3{@apply font-display font-extrabold uppercase leading-none}
-h2{@apply text-3xl flex items-center gap-3}
-h2:before{content:'';@apply w-1 h-6 bg-brand}
-button,a{cursor:pointer;transition:background-color .18s,color .18s}
-:focus-visible{outline:3px solid #78baff;outline-offset:3px}
-section{scroll-margin-top:16px}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-
+body {
+  @apply bg-night text-paper font-sans text-sm;
+}
+h1,
+h2,
+h3 {
+  @apply font-display font-extrabold uppercase leading-none;
+}
+h2 {
+  @apply text-3xl flex items-center gap-3;
+}
+h2:before {
+  content: "";
+  @apply w-1 h-6 bg-brand;
+}
+button,
+a {
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+:focus-visible {
+  outline: 3px solid #78baff;
+  outline-offset: 3px;
+}
+section {
+  scroll-margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
