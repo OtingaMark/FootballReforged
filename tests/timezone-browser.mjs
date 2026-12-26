@@ -40,7 +40,23 @@ try {
             token_type: "bearer",
             expires_in: 3600,
           }
-        : { id: user.id, preferred_timezone: profile },
+        : req.url().includes("/predictions")
+          ? [
+              {
+                home_score: 1,
+                away_score: 0,
+                points: 5,
+                fixtures: {
+                  home_team: "Northbank",
+                  away_team: "Rovers",
+                  home_score: 1,
+                  away_score: 0,
+                  status: "finished",
+                  kickoff_at: "2026-01-01T12:00:00Z",
+                },
+              },
+            ]
+          : { id: user.id, preferred_timezone: profile },
     });
   });
   const select = async (query, name) => {
@@ -73,15 +89,13 @@ try {
   await page.reload();
   await page.getByText("Times shown in New York").waitFor();
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill("test-only");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Sign in" })
-    .click();
-  await page.getByText("Times shown in Dubai").waitFor({ state: "attached" });
-  await page.keyboard.press("Escape");
+  await page.locator("form").getByRole("button", { name: "Sign in" }).click();
+  await page.getByText(/Exact score · 5 pts/).waitFor();
+  await page.getByRole("link", { name: "Matchday", exact: true }).click();
+  await page.getByText("Times shown in Dubai").waitFor();
   const saved = page.waitForResponse((r) => r.request().method() === "PATCH");
   await select("London", /Europe\/London/);
   await saved;

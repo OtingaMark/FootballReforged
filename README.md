@@ -2,7 +2,11 @@
 
 Watch. Predict. Compete. Reforge.
 
-An independent portfolio project by Mark Otinga. The responsive React homepage uses TypeScript, Vite, Tailwind CSS, Barlow Condensed and DM Sans.
+An independent portfolio project by Mark Otinga. The React application uses React Router, TypeScript, Vite, Tailwind CSS, Barlow Condensed and DM Sans.
+
+## Pages
+
+The matchday edition lives at `/`. Open `/fixtures`, `/results` or `/leaderboard` for a competition view. Visit `/dashboard` for personal picks, `/profile` for settings, and `/login` or `/register` for accounts. Netlify serves the app shell for direct links using the rewrite in `netlify.toml`.
 
 ## Local development
 
@@ -12,7 +16,7 @@ Run `npm run build` to type-check and generate the Netlify output in `dist`.
 
 ## Demo boundaries
 
-The demo schedules fictional matches for tomorrow in Nairobi. Visitors can switch display zones in navigation. Picks, results and rankings are illustrative. Drafts survive closing the account prompt but disappear on refresh. Demo fixtures never write to Supabase.
+The demo schedules fictional matches for tomorrow in Nairobi. Visitors can switch display zones in navigation. Picks, results and rankings are illustrative. Drafts survive a refresh in the same tab with session storage enabled. They are associated with a specific demo kickoff. Demo fixtures never write to Supabase. Member history uses the signed-in user's predictions and server-awarded points. No live ranking service is configured.
 
 The starter sign-up and sign-in calls require a Supabase URL and public anonymous key in `.env.local` as shown in `.env.example`. Leave these unset for the offline demo. Never expose privileged keys in Vite.
 
