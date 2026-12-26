@@ -1,4 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+  countdown,
+  defaultZone,
+  displayTime,
+  demoDate,
+  kickoffUTC,
+} from "./lib/time";
+import { TimeNotice, type useTimezone } from "./Timezone";
 import { ChevronRight, Clock3, Trophy } from "lucide-react";
 
 // Use fictional clubs so sample fixtures can't be mistaken for a live feed.
@@ -11,17 +19,31 @@ const clubs = [
   ["Albion", "AL", "#764dc4"],
 ];
 // The demo always previews tomorrow in Nairobi, regardless of the visitor's time zone.
-const matchDate = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Africa/Nairobi",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-}).format(Date.now() + 86_400_000);
+const tomorrow = demoDate(1);
+const scheduled = (clock: string) =>
+  kickoffUTC(tomorrow + "T" + clock, defaultZone);
 const games = [
-  { home: 0, away: 1, time: "15:00", pick: "2–1" },
-  { home: 2, away: 3, time: "17:30", pick: "1–1" },
-  { home: 4, away: 5, time: "20:00", pick: "0–2" },
+  { home: 0, away: 1, kickoff: scheduled("15:00"), pick: "2–1" },
+  { home: 2, away: 3, kickoff: scheduled("17:30"), pick: "1–1" },
+  { home: 4, away: 5, kickoff: scheduled("20:00"), pick: "0–2" },
 ];
+const results = [
+  {
+    home: 0,
+    away: 4,
+    score: "1–0",
+    kickoff: kickoffUTC(demoDate(-1) + "T15:00", defaultZone),
+  },
+  {
+    home: 1,
+    away: 3,
+    score: "2–2",
+    kickoff: kickoffUTC(demoDate(-1) + "T19:30", defaultZone),
+  },
+];
+function Timestamp({ utc, zone }: { utc: string; zone: string }) {
+  return <time dateTime={utc}>{displayTime(utc, zone)}</time>;
+}
 const leaders = [
   ["Amani XI", 128],
   ["The Gaffer", 124],
@@ -45,16 +67,21 @@ function Team({ id }: { id: number }) {
 }
 
 function Fixture({
+  zone,
+  now,
   game,
   submit,
 }: {
   game: (typeof games)[number];
+  zone: string;
+  now: number;
   submit: () => void;
 }) {
   // Keep each draft mounted when the account dialog opens or another game expands.
   const [scores, setScores] = useState([1, 0]);
   const [expanded, setExpanded] = useState(false);
   const teams = [game.home, game.away];
+  const remaining = countdown(game.kickoff, now);
   return (
     <article className="panel">
       <button
@@ -64,13 +91,14 @@ function Fixture({
       >
         <span className="time">
           <Clock3 size={14} />
-          {game.time}
+          <Timestamp utc={game.kickoff} zone={zone} />
         </span>
         <Team id={game.home} />
         <span className="text-muted text-xs">vs</span>
         <Team id={game.away} />
         <span className="predict">
-          {expanded ? "Close" : "Predict"} <ChevronRight size={16} />
+          {expanded ? "Close" : remaining ? "Predict" : "Locked"}{" "}
+          <ChevronRight size={16} />
         </span>
       </button>
       {expanded && (
@@ -78,12 +106,15 @@ function Fixture({
           className="border-t border-line p-4 text-center"
           onSubmit={(e) => {
             e.preventDefault();
-            submit();
+            if (countdown(game.kickoff, Date.now())) submit();
           }}
         >
           <p className="text-muted">
             Reforged pick <strong className="text-white">{game.pick}</strong> ·
-            Demo deadline at kick-off
+            Deadline <Timestamp utc={game.kickoff} zone={zone} />
+          </p>
+          <p className="tabular-nums mt-2">
+            {remaining ? "Closes in " + remaining : "Predictions closed"}
           </p>
           <div className="flex justify-center gap-5 my-4">
             {teams.map((id, i) => (
@@ -91,6 +122,7 @@ function Fixture({
                 {clubs[id][0]}
                 <input
                   required
+                  disabled={!remaining}
                   type="number"
                   min="0"
                   max="20"
@@ -106,26 +138,49 @@ function Fixture({
               </label>
             ))}
           </div>
-          <button className="primary">Submit prediction</button>
+          <button disabled={!remaining} className="primary disabled:opacity-50">
+            Submit prediction
+          </button>
         </form>
       )}
     </article>
   );
 }
 
-export function Matchday({ submit }: { submit: () => void }) {
+export function Matchday({
+  submit,
+  pref,
+}: {
+  submit: () => void;
+  pref: ReturnType<typeof useTimezone>;
+}) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    // Recompute from the instant after a sleeping tab resumes, never decrement a counter.
+    const tick = () => setNow(Date.now());
+    const timer = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
   const [all, setAll] = useState(false);
   return (
     <div className="wrap grid lg:grid-cols-[1.8fr_1fr] gap-9 py-10">
       <section id="fixtures">
         <h2>Upcoming fixtures</h2>
-        <p className="meta">
-          <span className="text-open">● Open</span> · Demo League · {matchDate}{" "}
-          · EAT
-        </p>
+        <p className="meta">Demo League · Matchday 18</p>
+        <TimeNotice pref={pref} />
         <div className="grid gap-3">
           {games.map((game) => (
-            <Fixture key={game.home} game={game} submit={submit} />
+            <Fixture
+              key={game.home}
+              zone={pref.zone}
+              now={now}
+              game={game}
+              submit={submit}
+            />
           ))}
         </div>
         <details className="my-5">
@@ -139,20 +194,24 @@ export function Matchday({ submit }: { submit: () => void }) {
           {games.map((g) => (
             <p key={g.home}>
               {clubs[g.home][0]} <b>{g.pick}</b> {clubs[g.away][0]}
+              {" · "}
+              <Timestamp utc={g.kickoff} zone={pref.zone} />
             </p>
           ))}
         </details>
         <section id="results" className="mt-9">
           <h2>Latest results</h2>
           <p className="meta">Demo League · Full time</p>
-          {[
-            [0, 4, "1–0"],
-            [1, 3, "2–2"],
-          ].map(([a, b, result]) => (
-            <div key={a} className="result">
-              <Team id={+a} />
-              <strong>{result}</strong>
-              <Team id={+b} />
+          {results.map((g) => (
+            <div key={g.home}>
+              <p className="text-center text-muted text-xs mt-4">
+                <Timestamp utc={g.kickoff} zone={pref.zone} />
+              </p>
+              <div className="result">
+                <Team id={g.home} />
+                <strong>{g.score}</strong>
+                <Team id={g.away} />
+              </div>
             </div>
           ))}
         </section>

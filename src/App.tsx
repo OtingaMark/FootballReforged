@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
 import { ArrowRight, CircleHelp, Menu, X, UserRound } from "lucide-react";
 import { Matchday } from "./Matchday";
+import { TimezonePicker, useTimezone } from "./Timezone";
 import { supabase } from "./lib/supabase";
 
 const logo = "/images/football-reforged-app-icon.png";
 const links = ["Home", "Fixtures", "Results", "Leaderboard", "How it works"];
 function App() {
+  const pref = useTimezone();
   const [menu, setMenu] = useState(false);
   const [mode, setMode] = useState("Sign in");
   const [message, setMessage] = useState("");
@@ -62,6 +64,7 @@ function App() {
                 {link}
               </a>
             ))}
+            <TimezonePicker pref={pref} closeMenu={() => setMenu(false)} />
           </nav>
           <button className="primary" onClick={() => account("Sign in")}>
             <UserRound size={16} />
@@ -107,7 +110,7 @@ function App() {
             />
           </div>
         </div>
-        <Matchday submit={() => account("Create account")} />
+        <Matchday pref={pref} submit={() => account("Create account")} />
         <section id="how-it-works" className="bg-stadium py-12">
           <div className="wrap">
             <h2>How it works</h2>

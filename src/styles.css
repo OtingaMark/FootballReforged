@@ -179,6 +179,9 @@ label input {
     flex-direction: row !important;
     grid-column: 1;
   }
+  .time {
+    grid-column: 1/-1;
+  }
   .match span.text-muted {
     display: none;
   }
