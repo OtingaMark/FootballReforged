@@ -6,7 +6,19 @@ An independent portfolio project by Mark Otinga. The React application uses Reac
 
 ## Pages
 
-The matchday edition lives at `/`. Open `/fixtures`, `/results` or `/leaderboard` for a competition view. Visit `/dashboard` for personal picks, `/profile` for settings, and `/login` or `/register` for accounts. Netlify serves the app shell for direct links using the rewrite in `netlify.toml`.
+Home lives at `/`. Choose `/games` or `/predictor` for the matchday edition. Predictor links to `/fixtures`, `/results` and `/dashboard`. The separate tables at `/leaderboard` never combine points. Visit `/profile` for settings and activity, and `/login` or `/register` for accounts. Netlify serves the app shell for direct links using the rewrite in `netlify.toml`.
+
+## BREAK THE PRESS
+
+Open `/games/break-the-press`. Training, daily, career and results use the subpaths `/training`, `/daily`, `/career` and `/results`. Tap a blue player to pass. For a run, choose Move, select a blue player and tap inside the circle or use an arrow key. Attack up the pitch. Different shapes change the defender response. Retry preserves the seed. The game uses Rajdhani and Inter, both served locally.
+
+Practices, the last 30 attempts, sound preference and badges live in browser storage separately for guests and each account. With Supabase configured, signed-in training and career bests sync on new online bests. Offline attempts remain local. Private practice records do not confer ranked points.
+
+Apply migrations in numeric order. `002_daily_press.sql` adds the official daily table and service-only score function. `003_press_practice.sql` adds owner-only practice bests. To enable ranking, configure the Netlify function with the project URL and a server-only `SUPABASE_SERVICE_ROLE_KEY`. Never prefix that credential with VITE or place it in client code. The function derives the date in UTC, verifies the member token and replays the supplied actions. Only the higher verified score is retained. Vite without Netlify runs unranked practice.
+
+With the dev server running, run `npm run test:game` and `node tests/home.mjs`. Run `node tests/platform.mjs` for development-only ad layout checks on port 5196. Set `VITE_AD_PREVIEW=true` in development to see the reserved slots. Production loads no provider. Any future adapter needs explicit consent and receives only a placement ID.
+
+See the [independent playtest sheet](docs/BREAK_THE_PRESS_PLAYTEST.md). The other three catalogue entries are coming soon. Wait for human feedback and approval before starting Football IQ.
 
 ## Local development
 
@@ -21,7 +33,7 @@ Publish the production build at the root of an HTTPS origin. Keep Netlify's SPA 
 - Android Chrome — open Profile, choose **Install Football Reforged** when offered and confirm. The browser menu may also offer **Install app** or **Add to Home screen**.
 - iPhone — in Safari, tap **Share**, then **Add to Home Screen**. Enable **Open as Web App** if available and tap **Add**.
 
-After the first successful worker installation, all eight routes can open offline. The worker precaches build assets only. Demo matches, scores and standings are illustrative. Offline prediction drafts stay in the tab and never enter a background submission queue. Member history needs a connection. Accept the update banner when ready to reload. Session storage keeps drafts for the same fixture in the current tab when available.
+After the first successful worker installation, all 15 routes can open offline. The worker precaches build assets only. Demo matches, scores and standings are illustrative. Offline prediction drafts stay in the tab and never enter a background submission queue. Member prediction history needs a connection. Accept the update banner when ready to reload. Session storage keeps drafts for the same fixture in the current tab when available.
 
 Run `npm run icons` to regenerate launch icons from the original mascot. After a production build, run `npm run test:pwa` with Edge installed. The test uses a temporary profile on loopback port 5198 and simulates installation events, server loss, network recovery and a worker update. Verify native launcher appearance, browser consent and iOS safe areas separately on physical devices.
 
@@ -33,7 +45,7 @@ The starter sign-up and sign-in calls require a Supabase URL and public anonymou
 
 ## Fixture times and database setup
 
-For a new Supabase project, run `supabase/schema.sql` once, then apply `supabase/migrations/001_fixture_time.sql`. Existing starter databases only need the migration. Reconcile predictions referencing missing fixtures first. The migration makes profile reads owner-only to protect timezone preferences. Future public rankings should expose only public fields.
+For a new Supabase project, run `supabase/schema.sql` once, then apply the migrations starting with `supabase/migrations/001_fixture_time.sql`. Existing starter databases only need outstanding migrations. Reconcile predictions referencing missing fixtures first. The first migration makes profile reads owner-only to protect timezone preferences. Public rankings should expose only public fields.
 
 Use `kickoffUTC("2026-07-01T18:30", "Africa/Nairobi")` from `src/lib/time.ts` to obtain `2026-07-01T15:30:00Z` before inserting into `fixtures.kickoff_at`. Supply a verified instant for ambiguous or nonexistent local times. PostgreSQL compares the stored instant to its clock when accepting predictions. Insert with member and fixture IDs and both scores, then edit only score columns. Display formatting and countdowns are independent of database enforcement.
 
