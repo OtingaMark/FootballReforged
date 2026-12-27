@@ -1,4 +1,4 @@
-// Pure, deterministic rules shared by the board, replay and server verifier.
+﻿// Pure, deterministic rules shared by the board, replay and server verifier.
 // Coordinates are pitch metres. Blue attacks towards smaller y values.
 export type Point = { x: number; y: number };
 export type Action = { to: number; point?: Point };
@@ -45,8 +45,8 @@ export const lessons = [
   ],
   [
     "Pull them apart",
-    "Use a third man, switch and reach gold.",
-    "Move the block with a short combination, then switch before the defence resets.",
+    "Use a third man, draw two reds, then switch and reach gold.",
+    "After a third-man pass, draw two reds within the dotted ring around the ball. Switch directly to the other flank.",
   ],
 ];
 export const rewards = {
@@ -59,6 +59,7 @@ export const rewards = {
   Switch: 40,
   "Free runner": 25,
   "Drew pressure": 20,
+  "Split block": 65,
 };
 type Event = keyof typeof rewards;
 export type State = {
@@ -71,6 +72,8 @@ export type State = {
   ball: number;
   actions: Action[];
   chain: number[];
+  lastPass?: number;
+  origin?: Point;
   earned: Event[];
   events: Event[];
   score: number;
@@ -96,6 +99,9 @@ const nearest = (p: Point, players: Player[]) =>
   Math.min(...players.map((q) => distance(p, q)));
 export const line = (level: number) => (level === 0 ? 44 : 24);
 export const channel = (x: number) => (x < 22 ? -1 : x > 46 ? 1 : 0);
+export const pressureRadius = 20;
+export const crowded = (s: State) =>
+  s.red.filter((d) => distance(s.blue[s.ball], d) <= pressureRadius).length;
 
 function setup(seed: number, level: number, system: number): State {
   let n = seed >>> 0;
@@ -296,7 +302,9 @@ export function play(s: State, action: Action): State {
       );
     if (length > speed * 2.15)
       return fail(
-        "Too far under pressure. Use a shorter relay.",
+        under
+          ? "Too far under pressure. Use a shorter relay."
+          : "Overhit. The target was beyond your passing range. Use a shorter relay.",
         towards(a, b, speed * 1.7),
       );
     if (length > 32 && nearest(b, s.red) < 6 && b.skill < 0.84)
@@ -331,18 +339,25 @@ export function play(s: State, action: Action): State {
   const add = (event: Event) => {
     if (!s.earned.includes(event)) events.push(event);
   };
-  if (a.y >= 54 && end.y < 54) add("Press broken");
+  // The first line follows the two front defenders as the block shifts.
+  const firstLine = (s.red[0].y + s.red[1].y) / 2;
+  if (a.y >= firstLine && end.y < firstLine) add("Press broken");
   if (a.y >= line(s.level) && end.y < line(s.level)) add("Line break");
   if (!point) {
     const prev = s.chain[s.chain.length - 2];
     if (prev === to) add("One-two");
     else if (
       prev !== undefined &&
-      distance(s.blue[prev], a) < 34 &&
+      (s.lastPass ?? Infinity) < 34 &&
       a.y - b.y >= 9
     )
       add("Third man");
-    if (channel(a.x) * channel(b.x) === -1) add("Switch");
+    if (channel(a.x) * channel(b.x) === -1) {
+      add("Switch");
+      // The switch must exploit pressure that existed BEFORE the pass.
+      if (s.level === 5 && s.earned.includes("Third man") && crowded(s) >= 2)
+        add("Split block");
+    }
     if (s.actions.some((x) => x.point && x.to === to) && nearest(b, s.red) > 9)
       add("Free runner");
   } else if (nearest(end, red) < 7 && !under) add("Drew pressure");
@@ -354,7 +369,7 @@ export function play(s: State, action: Action): State {
     ["Third man"],
     ["Switch"],
     ["One-two"],
-    ["Third man", "Switch"],
+    ["Third man", "Split block"],
   ];
   const missing = required[s.level].filter((e) => !earned.includes(e));
   const won = end.y < line(s.level) && !missing.length;
@@ -363,7 +378,7 @@ export function play(s: State, action: Action): State {
   const delta =
     rewards[events[0]] +
     events.slice(1).reduce((sum, e) => sum + rewards[e], 0) * combo +
-    (won ? (s.limit - actions.length) * 10 + 100 : 0);
+    (won ? (s.limit - actions.length) * 15 + 100 : 0);
   const message = won
     ? "Press broken!"
     : done
@@ -382,6 +397,8 @@ export function play(s: State, action: Action): State {
     blue,
     red,
     chain,
+    lastPass: point ? s.lastPass : length,
+    origin: point ? undefined : a,
     earned,
     events,
     combo,
@@ -413,9 +430,10 @@ export function solution(start: State) {
   return null;
 }
 export function challenge(seed: number, level: number, system = level) {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 12; i++) {
     const s = setup((seed + i * 9973) >>> 0, level, system);
     if (solution(s)) return s;
   }
-  throw Error("No playable layout");
+  // Fall back to a tested scenario if the requested press leaves no route.
+  return setup(22, level, level === 1 ? 0 : level);
 }

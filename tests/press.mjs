@@ -28,7 +28,7 @@ assert.notDeepEqual(pass.red, start.red);
 assert.notDeepEqual(pass.blue[4], start.blue[4]);
 const win = solution(start).reduce(play, start);
 assert.equal(win.peak, 2);
-assert.equal(win.score, 10 + 10 + 50 + 60 + 10 + 2 * 75 + 140);
+assert.equal(win.score, 10 + 10 + 50 + 60 + 10 + 2 * 75 + 160);
 assert.equal(play(start, { to: 0 }), start);
 assert.equal(play(start, { to: 3, point: { x: 0, y: -5 } }), start);
 const p = start.blue[1],
