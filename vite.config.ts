@@ -47,6 +47,7 @@ export default defineConfig({
         ],
         navigateFallback: "/index.html",
         navigateFallbackAllowlist: [
+          /^\/games\/career-mode-companion\/?(?:\?.*)?$/,
           /^\/games(?:\/break-the-press(?:\/(?:learn|daily|training|career|results))?)?\/?(?:\?.*)?$/,
           /^\/(?:predictor|fixtures|results|leaderboard|dashboard|profile|login|register)?\/?(?:\?.*)?$/,
         ],

@@ -84,6 +84,7 @@ try {
     "/register",
     "/games",
     "/games/break-the-press",
+    "/games/career-mode-companion",
     "/games/break-the-press/training",
     "/games/break-the-press/learn",
     "/games/break-the-press/career",

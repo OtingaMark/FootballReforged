@@ -144,9 +144,18 @@ function Feature({ home = false }: { home?: boolean }) {
 export function GamesHub() {
   return (
     <div className="wrap page">
-      <small>Football Reforged / 01–04</small>
+      <small>Football Reforged / 01–05</small>
       <h1>Games</h1>
       <Feature />
+      <Link
+        className="cm-link"
+        data-game="career-mode-companion"
+        to="/games/career-mode-companion"
+      >
+        <small>05 / Manager’s desk</small>
+        <h3>Career Mode Companion →</h3>
+        <p>Plan your rebuild, set challenges and keep a season journal.</p>
+      </Link>
       <div className="shelf">
         {upcoming.map(({ id, name, genre, icon: Icon }) => (
           <article data-game={id} key={id}>

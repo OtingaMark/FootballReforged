@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Companion } from "./career/Career";
 import {
   BrowserRouter,
   Routes,
@@ -96,6 +97,7 @@ function Shell() {
         ) && <PredictorLinks />}
         <Routes>
           <Route path="/games" element={<GamesHub />} />
+          <Route path="/games/career-mode-companion" element={<Companion />} />
           <Route path="/games/break-the-press/:mode?" element={<Game />} />
           <Route path="/" element={<Home />} />
           <Route path="/predictor" element={<Matchday />} />
