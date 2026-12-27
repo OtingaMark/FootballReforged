@@ -13,6 +13,7 @@ import {
   discard,
   type Piece,
 } from "./engine";
+import { daily } from "./engine";
 import { read, write } from "./storage";
 import "./pattern.css";
 
@@ -29,7 +30,10 @@ export function PatternLink() {
 }
 const fresh = () => start(crypto.getRandomValues(new Uint32Array(1))[0]);
 export function Pattern() {
-  const [prefs, setPrefs] = useState(read);
+  const [prefs, setPrefs] = useState(() => read());
+  const [day, date] = useState("");
+  const [dailyBest, record] = useState(0);
+  const best = day ? dailyBest : prefs.best;
   const [guide, teach] = useState(!prefs.taught);
   const [game, set] = useState(() => (guide ? lesson() : fresh()));
   const [pick, select] = useState<Piece>();
@@ -78,10 +82,12 @@ export function Pattern() {
     aim(-1);
     say("");
   };
-  function begin(training = false) {
+  function begin(training = false, stamp = "") {
+    date(stamp);
+    if (stamp) record(read(stamp).best);
     if (guide && !training) store({ ...prefs, taught: true });
     teach(training);
-    set(training ? lesson() : fresh());
+    set(training ? lesson() : stamp ? daily(stamp) : fresh());
     pause(false);
     reset();
   }
@@ -115,8 +121,12 @@ export function Pattern() {
     reset();
     set(next);
     if (next.last.length) sound();
-    if (!guide && next.score > prefs.best)
-      store({ ...prefs, best: next.score });
+    if (!guide && next.score > best) {
+      if (day) {
+        record(next.score);
+        warn(!write({ ...prefs, best: next.score }, day));
+      } else store({ ...prefs, best: next.score });
+    }
   }
   const points = game.last.reduce((s, h) => s + h.points, 0) * game.last.length;
   const hint = guide
@@ -143,7 +153,7 @@ export function Pattern() {
         <h1>{title}</h1>
         <div>
           <small>
-            {guide ? "Training" : "Endless"} · Best {prefs.best}
+            {guide ? "Training" : day ? "Daily" : "Endless"} · Best {best}
           </small>
           <strong>{game.score}</strong>
         </div>
@@ -230,12 +240,11 @@ export function Pattern() {
                   <p>No remaining piece fits in any rotation.</p>
                   <strong>{game.score} pts</strong>
                   <p>
-                    Best {prefs.best} · {game.count} patterns · Peak ×
-                    {game.peak}
+                    Best {best} · {game.count} patterns · Peak ×{game.peak}
                   </p>
                 </>
               )}
-              <button onClick={() => begin()}>Restart</button>
+              <button onClick={() => begin(false, day)}>Restart</button>
             </div>
           )}
         </div>
@@ -356,6 +365,22 @@ export function Pattern() {
             <p role="alert">
               Storage unavailable. Records last for this visit.
             </p>
+          )}
+          {!guide && (
+            <>
+              <button
+                disabled={paused}
+                onClick={() =>
+                  begin(false, day ? "" : new Date().toISOString().slice(0, 10))
+                }
+              >
+                {day ? "Play Endless" : "Daily Pattern"} ↗
+              </button>
+              <p>
+                {day && day + " UTC · Local, unverified · Unlimited retries. "}
+                Switching modes starts a new round.
+              </p>
+            </>
           )}
           <details>
             <summary>Shapes & scoring</summary>

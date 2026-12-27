@@ -224,6 +224,13 @@ export function discard(g: Game, id: number) {
     last: [],
   };
 }
+// UTC calendar day controls the entire deal sequence and pitch orientation.
+export function daily(day: string) {
+  const seed = Number(day.split("-").join(""));
+  const g = start(Math.imul(seed, 2654435761) >>> 0);
+  if (seed % 2) g.board.reverse();
+  return g;
+}
 export function lesson() {
   const game = start(1);
   for (const [i, r] of [

@@ -1,8 +1,10 @@
 export const key = "fr.pattern.v1";
-export function read() {
+export function read(day = "") {
   const empty = { best: 0, sound: false, taught: false };
   try {
-    const data = JSON.parse(localStorage.getItem(key) || "{}");
+    const data = JSON.parse(
+      localStorage.getItem(day ? key + "." + day : key) || "{}",
+    );
     return {
       best: Number.isSafeInteger(data?.best) && data.best > 0 ? data.best : 0,
       sound: data?.sound === true,
@@ -12,9 +14,9 @@ export function read() {
     return empty;
   }
 }
-export function write(value: ReturnType<typeof read>) {
+export function write(value: ReturnType<typeof read>, day = "") {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(day ? key + "." + day : key, JSON.stringify(value));
     return true;
   } catch {
     return false;

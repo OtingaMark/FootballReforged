@@ -1,3 +1,4 @@
+import { daily } from "../src/pattern/engine.ts";
 import assert from "node:assert/strict";
 import {
   start,
@@ -91,6 +92,8 @@ assert.deepEqual(read(), { best: 0, taught: false, sound: false });
 write({ ...read(), best: 100, taught: true });
 assert.equal(read().best, 100);
 assert(read().taught);
+assert.deepEqual(daily("2026-12-28"), daily("2026-12-28"));
+assert.notDeepEqual(daily("2026-12-28"), daily("2026-12-29"));
 console.log(
   "Pattern rules, rotations, overlap, tray, defence, end and records passed",
 );

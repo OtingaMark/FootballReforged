@@ -1,3 +1,12 @@
+.xi-side > button {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.xi-side > p {
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 12px;
+}
 .xi-link,
 .xi-head,
 .xi-actions {

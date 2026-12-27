@@ -76,6 +76,13 @@ try {
         await cell(0).locator("b").waitFor();
       }
     }
+    const dailyButton = page.getByRole("button", { name: /Daily Pattern/ });
+    await press(dailyButton);
+    const deal = await page.locator(".xi-tray").innerText();
+    await page.getByText(/unverified/).waitFor();
+    await page.reload();
+    await press(dailyButton);
+    assert.equal(await page.locator(".xi-tray").innerText(), deal);
     console.log(
       width,
       "tutorial, illegal placement, full round, restart, record, replay passed",
