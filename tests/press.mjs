@@ -1,4 +1,60 @@
 import assert from "node:assert/strict";
+import { phase, offence } from "../src/game/engine.ts";
+const board = challenge(22, 0);
+const player = (y, number = 1) => ({ ...board.blue[0], x: 34, y, number });
+for (const direction of [-1, 1]) {
+  const p = (y, n) => player(direction === 1 ? 88 - y : y, n);
+  const check = (y, ball = 30, line = 20, restart) =>
+    phase(
+      p(ball),
+      p(y, 9),
+      [p(55, 1), p(10, 3), p(line, 5)],
+      direction,
+      direction === 1 ? "red" : "blue",
+      restart,
+    );
+  assert.equal(check(19).opponent.number, 5);
+  for (const snap of [
+    check(20),
+    check(19, 19),
+    check(19, 18),
+    check(44, 60, 50),
+    check(45, 60, 50),
+    check(23),
+    ...["corner", "throw", "goal kick"].map((r) => check(19, 30, 20, r)),
+  ])
+    assert(!offence(snap, "touch"));
+  for (const y of [19, 22]) {
+    const snap = check(y);
+    assert(!offence(snap, "none"));
+    for (const contact of [undefined, "save", "deflection", "deliberate"])
+      for (const involvement of ["interference", "touch"])
+        assert.equal(
+          offence(snap, involvement, contact),
+          y === 19 && contact !== "deliberate",
+        );
+  }
+}
+const fixture = {
+  ...board,
+  blue: [player(30), player(17, 9)],
+  red: [
+    { ...player(10), x: 6 },
+    { ...player(20, 4), x: 60 },
+  ],
+};
+const lost = play(fixture, { to: 1 });
+assert.equal(lost.possession, "red");
+assert.equal(lost.status, "lost");
+assert.equal(lost.score, -50);
+assert.deepEqual(lost.events, []);
+assert.equal(play(lost, { to: 0 }), lost);
+assert.deepEqual(lost.actions.reduce(play, fixture).offside, lost.offside);
+fixture.blue[1].y = 22;
+assert.equal(lost.offside.receiver.y, 17);
+const before = phase(...fixture.blue, fixture.red);
+fixture.blue[1].y = 17;
+assert(!offence(before, "touch"));
 import {
   challenge,
   career,

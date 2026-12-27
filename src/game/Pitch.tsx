@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { phase } from "./engine.ts";
 import {
   distance,
   pressureRadius,
@@ -39,6 +40,11 @@ export function Pitch({
     runner = s.blue[selected];
   const [focus, setFocus] = useState(-1);
   const goal = line(s.level);
+  const check =
+    s.offside ??
+    (!move && s.status === "playing" && s.blue[focus] && focus !== s.ball
+      ? phase(carrier, s.blue[focus], s.red)
+      : undefined);
   return (
     <div
       className={"pitch " + s.status}
@@ -202,6 +208,12 @@ export function Pitch({
             strokeWidth=".52"
           />
         )}
+        {check?.position && (
+          <g stroke="#ffdf76" fill="none" strokeWidth=".6">
+            <path d={"M0 " + check.opponent.y + "h68"} strokeDasharray="2 1" />
+            <circle cx={check.receiver.x} cy={check.receiver.y} r="4.9" />
+          </g>
+        )}
       </svg>
       {s.red.map((p) => (
         <span
@@ -221,7 +233,16 @@ export function Pitch({
           aria-label={p.role + " #" + p.number}
           aria-pressed={(move ? selected : s.ball) === i}
           data-guide={guide?.to === i ? "true" : undefined}
-          title={p.role}
+          aria-description={
+            check?.position && check.receiver.number === p.number
+              ? "Offside position at pass time"
+              : undefined
+          }
+          title={
+            check?.position && check.receiver.number === p.number
+              ? "Offside position at pass time"
+              : p.role
+          }
           disabled={disabled}
           className={
             "shirt " +

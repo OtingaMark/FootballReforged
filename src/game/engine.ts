@@ -10,6 +10,41 @@ export type Player = Point & {
   skill: number;
   stamina: number;
 };
+// Pitch centres are the sole positional reference. Capture copies before any runs.
+export function phase(
+  ball: Player,
+  receiver: Player,
+  opponents: Player[],
+  direction: -1 | 1 = -1,
+  attackingTeam: "blue" | "red" = "blue",
+  restart?: "corner" | "throw" | "goal kick",
+) {
+  const opponent = [...opponents].sort((a, b) => direction * (b.y - a.y))[1];
+  const opponentHalf = direction * (receiver.y - 44) > 0;
+  return {
+    ball: { ...ball },
+    receiver: { ...receiver },
+    opponent: { ...opponent },
+    direction,
+    attackingTeam,
+    opponentHalf,
+    position:
+      !!opponent &&
+      !restart &&
+      opponentHalf &&
+      direction * (receiver.y - ball.y) > 0 &&
+      direction * (receiver.y - opponent.y) > 0,
+  };
+}
+export function offence(
+  snapshot: ReturnType<typeof phase>,
+  involvement: "none" | "touch" | "interference",
+  contact?: "save" | "deflection" | "deliberate",
+) {
+  return (
+    snapshot.position && involvement !== "none" && contact !== "deliberate"
+  );
+}
 export const systems = [
   "High press",
   "Man marking",
@@ -72,6 +107,12 @@ export type State = {
   limit: number;
   blue: Player[];
   red: Player[];
+  possession?: "red";
+  offside?: ReturnType<typeof phase> & {
+    turn: number;
+    involvement: "touch";
+    reason: string;
+  };
   ball: number;
   actions: Action[];
   chain: number[];
@@ -149,6 +190,11 @@ function setup(seed: number, level: number, system: number): State {
   ]
     .slice(0, level === 0 ? 2 : level === 1 ? 4 : 5)
     .map((p, i) => player(p, i, true));
+  // A pressing unit alone leaves no back line behind it in the beginner drills.
+  red.push(
+    { ...player([34, 4], 0, true), number: 1, role: "Keeper" },
+    { ...player([47, 10], 6, true), role: "Cover" },
+  );
   return {
     seed,
     level,
@@ -226,6 +272,7 @@ function defend(s: State, blue: Player[], id: number, holding: boolean) {
   );
   const rush = holding || ball.y > s.blue[s.ball].y + 4;
   const targets = s.red.map((d, i) => {
+    if (d.role === "Keeper" || d.role === "Cover") return d;
     const first = order.indexOf(d);
     const shift = {
       x: d.x + (ball.x - 34) * 0.35,
@@ -282,6 +329,7 @@ export function play(s: State, action: Action): State {
     ...s,
     actions,
     cut,
+    possession: "red",
     interceptor,
     message,
     status: "lost",
@@ -297,6 +345,7 @@ export function play(s: State, action: Action): State {
     s.chain.slice(-3).filter((i) => channel(s.blue[i].x) === channel(b.x))
       .length >= 2;
   if (!point) {
+    const snapshot = phase(a, b, s.red);
     const speed = (20 + 9 * a.skill) * a.stamina * (under ? 0.83 : 1);
     const hit = interception(a, b, s.red, speed, repeated ? 0.95 : 0);
     if (hit)
@@ -320,6 +369,21 @@ export function play(s: State, action: Action): State {
           : "Overhit. The target was beyond your passing range. Use a shorter relay.",
         towards(a, b, speed * 1.7),
       );
+    if (offence(snapshot, "touch")) {
+      const reason =
+        "Offside. #" +
+        b.number +
+        " was beyond the ball and second-last opponent when you passed. Wait for a teammate to come back level.";
+      return {
+        ...fail(reason, b),
+        offside: {
+          ...snapshot,
+          turn: actions.length,
+          involvement: "touch",
+          reason,
+        },
+      };
+    }
     if (length > 32 && nearest(b, s.red) < 6 && b.skill < 0.84)
       return fail("Heavy first touch with a marker close. Find more space.", b);
   } else if (to !== s.ball && nearest(a, s.red) < 5)
