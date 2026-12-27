@@ -140,7 +140,7 @@ export function Dashboard() {
   );
 }
 
-export function Profile() {
+export function Profile({ games }: { games: React.ReactNode }) {
   const online = useOnline();
   const { user, pref } = useSession();
   const [error, setError] = useState("");
@@ -194,6 +194,10 @@ export function Profile() {
         <section>
           <h2>Prediction history</h2>
           <History />
+          <Link className="more" to="/dashboard">
+            Prediction performance →
+          </Link>
+          {games}
         </section>
       </div>
     </div>

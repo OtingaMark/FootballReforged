@@ -50,7 +50,7 @@ function Standings({ preview = false }) {
     </table>
   );
 }
-function Recent({ detail = false }) {
+export function Recent({ detail = false }) {
   const { pref } = useSession();
   return (
     <section id="results">
@@ -211,11 +211,13 @@ export function Results() {
     </div>
   );
 }
-export function Leaderboard() {
+export function Leaderboard({ daily }: { daily: React.ReactNode }) {
   return (
     <div className="wrap page">
-      <small>Demo league · 2026/27</small>
-      <h1>Leaderboard</h1>
+      <h1>Leaderboards</h1>
+      {daily}
+      <h2>Predictor</h2>
+      <small>Demo league · 2026/27 · Prediction points</small>
       <div className="podium">
         {leaders.slice(0, 3).map(([name, pts], i) => (
           <div key={name}>

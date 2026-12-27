@@ -1,0 +1,278 @@
+﻿import { Link, NavLink } from "react-router-dom";
+import { ArrowRight, Brain, Goal, Users } from "lucide-react";
+import { root, stats } from "./game/progress";
+import { useBoard } from "./game/online";
+import { Fixture } from "./Fixture";
+import { games } from "./matches";
+import { useNow } from "./Football";
+import { useSession } from "./session";
+import { TimeNotice } from "./Timezone";
+import { Recent } from "./Matchday";
+
+export const upcoming = [
+  {
+    id: "football-iq",
+    name: "Football IQ",
+    genre: "Football trivia",
+    icon: Brain,
+  },
+  {
+    id: "squad-builder",
+    name: "Squad Builder",
+    genre: "Tactical management",
+    icon: Users,
+  },
+  {
+    id: "crossbar-challenge",
+    name: "Crossbar Challenge",
+    genre: "Shooting accuracy",
+    icon: Goal,
+  },
+];
+
+// Decorative diagram only. The interactive pitch lives in the game module.
+function Diagram() {
+  return (
+    <svg viewBox="0 0 390 256" aria-hidden="true" className="diagram">
+      <g fill="none" stroke="#9ff2cf60" strokeWidth="2">
+        <rect x="10" y="8" width="370" height="240" />
+        <path d="M195 8v240M10 58h84v140H10M380 58h-84v140h84M10 96h30v64H10M380 96h-30v64h30" />
+        <circle cx="195" cy="128" r="40" />
+      </g>
+      <path
+        d="M55 162L153 214L219 82L333 48"
+        stroke="#ffdb7b"
+        strokeWidth="3"
+        fill="none"
+        strokeDasharray="6 6"
+      />
+      <path
+        d="M309 43l25 5-16 20"
+        stroke="#ffdb7b"
+        strokeWidth="4"
+        fill="none"
+      />
+      {[
+        [55, 162],
+        [153, 214],
+        [219, 82],
+        [130, 49],
+        [276, 187],
+      ].map(([x, y], i) => (
+        <g key={x}>
+          <circle
+            cx={x}
+            cy={y}
+            r="15"
+            fill="#135bc4"
+            stroke="white"
+            strokeWidth="2"
+          />
+          <text
+            x={x}
+            y={y + 5}
+            fontWeight="800"
+            fontSize="14"
+            textAnchor="middle"
+            fill="white"
+          >
+            {[1, 3, 6, 11, 9][i]}
+          </text>
+        </g>
+      ))}
+      {[
+        [118, 130],
+        [178, 84],
+        [247, 155],
+        [309, 101],
+      ].map(([x, y]) => (
+        <rect
+          key={x}
+          x={x - 11}
+          y={y - 11}
+          width="22"
+          height="22"
+          rx="5"
+          fill="#e82541"
+          stroke="white"
+          strokeWidth="2"
+        />
+      ))}
+      <circle
+        cx="55"
+        cy="162"
+        r="21"
+        fill="none"
+        stroke="#ffdb7b"
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+function Feature({ home = false }: { home?: boolean }) {
+  const { board } = useBoard();
+  const done = useSession().practice.data.best[board.day];
+  const Title = home ? "h1" : "h2";
+  return (
+    <section className="spotlight" data-game="break-the-press">
+      <div>
+        <small>Tactical puzzle &nbsp; / &nbsp; Open playtest</small>
+        <Title>
+          Break the <em>Press</em>
+        </Title>
+        <p>
+          Pick the pass. Draw a defender. Can you find the free player before
+          the space closes?
+        </p>
+        <div className="paths">
+          <Link className="primary" to={root + "/training"}>
+            Play now <ArrowRight size={17} />
+          </Link>
+          <Link to={root + "/daily"}>
+            Daily press · {done ? done.score + " pts" : "Try today’s"}
+          </Link>
+        </div>
+        <Link className="modes-link" to={root}>
+          How to play & all modes →
+        </Link>
+      </div>
+      <Diagram />
+    </section>
+  );
+}
+
+export function GamesHub() {
+  return (
+    <div className="wrap page">
+      <small>Football Reforged / 01–04</small>
+      <h1>Games</h1>
+      <Feature />
+      <div className="shelf">
+        {upcoming.map(({ id, name, genre, icon: Icon }) => (
+          <article data-game={id} key={id}>
+            <Icon size={28} aria-hidden />
+            <small>Coming soon</small>
+            <h3>{name}</h3>
+            <p>{genre}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+export function GameHistory() {
+  const { data: records, warning } = useSession().practice;
+  const { rank, high, badges, level } = stats(records);
+  return (
+    <section className="record-book">
+      <h2>Break the Press</h2>
+      <small>On this device · {rank}</small>
+      {warning && <p role="status">{warning}</p>}
+      <div className="line">
+        Personal best <b>{high} pts</b>
+      </div>
+      <div className="line">
+        Career <b>{level} / 6</b>
+      </div>
+      <p>{badges.join(" · ") || "Your first escape earns a badge."}</p>
+      <h3>Recent attempts</h3>
+      {records.history?.slice(0, 3).map((item, i) => (
+        <div key={i} className="line">
+          <span>
+            {item.title}
+            <small>
+              {item.won ? "Escaped" : "Stopped"} · {item.turns}{" "}
+              {item.turns === 1 ? "move" : "moves"}
+            </small>
+          </span>
+          <b>{item.score} pts</b>
+        </div>
+      ))}
+      {!records.history?.length && (
+        <p>{records.last?.title ?? "No attempts here yet."}</p>
+      )}
+      <Link className="more" to={root + "/results"}>
+        All personal bests →
+      </Link>
+    </section>
+  );
+}
+export function Home() {
+  const { pref } = useSession();
+  const now = useNow();
+  return (
+    <div className="wrap page home">
+      <div className="line">
+        <small>Football Reforged / Featured game</small>
+        <Link to="/games">All games →</Link>
+      </div>
+      <Feature home />
+      <div className="columns">
+        <section>
+          <div className="line">
+            <h2>Predictor</h2>
+            <Link to="/predictor">Matchday →</Link>
+          </div>
+          <small>Upcoming · Demo league</small>
+          <TimeNotice pref={pref} />
+          {games.slice(0, 2).map((game) => (
+            <Fixture key={game.home} game={game} now={now} />
+          ))}
+          <div className="line">
+            <Link to="/fixtures">All fixtures →</Link>
+            <Link to="/results">Results →</Link>
+          </div>
+          <Recent />
+        </section>
+        <GameHistory />
+      </div>
+    </div>
+  );
+}
+
+export function PredictorLinks() {
+  return (
+    <div className="predictor-links wrap">
+      {[
+        ["/predictor", "Matchday"],
+        ["/fixtures", "Fixtures"],
+        ["/results", "Results"],
+        ["/dashboard", "My picks"],
+        ["/leaderboard", "Standings"],
+      ].map(([url, name]) => (
+        <NavLink key={url} to={url}>
+          {name}
+        </NavLink>
+      ))}
+    </div>
+  );
+}
+export function GameRanks() {
+  const { board, loading } = useBoard();
+  return (
+    <section className="game-ranks">
+      <h2>Daily Press</h2>
+      <small>{board.day} UTC · Game points</small>
+      {loading ? (
+        <p role="status">Checking rankings…</p>
+      ) : !board.ranked ? (
+        <p>Online rankings unavailable. Practice scores stay on your device.</p>
+      ) : board.top?.length ? (
+        <ol>
+          {board.top.map((points, i) => (
+            <li key={i} className="line">
+              #{board.top!.indexOf(points) + 1}
+              <b>{points} pts</b>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>No verified escapes yet today.</p>
+      )}
+      <Link className="more" to={root + "/daily"}>
+        Play Daily Press →
+      </Link>
+    </section>
+  );
+}
+import "./platform.css";

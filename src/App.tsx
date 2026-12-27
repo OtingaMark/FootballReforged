@@ -13,13 +13,21 @@ import { Session, useSession, logo } from "./session";
 import { Matchday, Fixtures, Leaderboard, Results } from "./Matchday";
 import { Dashboard, Profile, Auth } from "./Account";
 import { AppStatus } from "./Pwa";
+import { Game } from "./game/Game";
+import { Banner } from "./Advertising";
+import {
+  GamesHub,
+  Home,
+  PredictorLinks,
+  GameRanks,
+  GameHistory,
+} from "./Platform";
 
 const pages = [
-  ["/", "Matchday"],
-  ["/fixtures", "Fixtures"],
-  ["/results", "Results"],
-  ["/leaderboard", "Leaderboard"],
-  ["/dashboard", "Dashboard"],
+  ["/", "Home"],
+  ["/games", "Games"],
+  ["/predictor", "Predictor"],
+  ["/leaderboard", "Leaderboards"],
   ["/profile", "Profile"],
 ];
 function Shell() {
@@ -55,7 +63,12 @@ function Shell() {
           </Link>
           <nav aria-label="Main" id="menu" className={open ? "opened" : ""}>
             {pages.map(([url, name]) => (
-              <NavLink end key={url} to={url} onClick={() => setOpen(false)}>
+              <NavLink
+                end={url !== "/games"}
+                key={url}
+                to={url}
+                onClick={() => setOpen(false)}
+              >
                 {name}
               </NavLink>
             ))}
@@ -78,13 +91,25 @@ function Shell() {
       </header>
       <AppStatus />
       <main tabIndex={-1} id="content">
+        {["/predictor", "/fixtures", "/results", "/dashboard"].includes(
+          pathname,
+        ) && <PredictorLinks />}
         <Routes>
-          <Route path="/" element={<Matchday />} />
+          <Route path="/games" element={<GamesHub />} />
+          <Route path="/games/break-the-press/:mode?" element={<Game />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/predictor" element={<Matchday />} />
           <Route path="/fixtures" element={<Fixtures />} />
           <Route path="/results" element={<Results />} />
-          <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route
+            path="/leaderboard"
+            element={<Leaderboard daily={<GameRanks />} />}
+          />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route
+            path="/profile"
+            element={<Profile games={<GameHistory />} />}
+          />
           <Route path="/login" element={<Auth key="login" />} />
           <Route path="/register" element={<Auth register key="register" />} />
           <Route
@@ -99,6 +124,7 @@ function Shell() {
             }
           />
         </Routes>
+        <Banner />
       </main>
       <footer>
         <div className="wrap flex flex-wrap justify-between items-center gap-5">
