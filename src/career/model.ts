@@ -143,6 +143,8 @@ export function review(p: Fields, d: Fields) {
   }
   if (d["House rules"] === "Conflict")
     return "Unrealistic under the selected rules — breaks a house rule";
+  if (reasons.some((r) => r.includes("unknown")))
+    return "More information needed — " + reasons.join(", ");
   const index = Math.min(
     3,
     Math.max(

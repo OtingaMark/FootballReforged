@@ -1,3 +1,27 @@
+import { advise, suggest } from "../src/career/advice.ts";
+const career = {
+  profile: {
+    Club: "Everton",
+    Budget: "80000000",
+    Squad: "RB A\nRB B",
+    Rules: "No Liverpool signings",
+    Ambition: "Champions League and youth",
+  },
+  entries: [
+    { Event: "Purchase", Fee: "15" },
+    { Event: "Sale", Fee: "10" },
+  ],
+  cards: [],
+};
+assert.match(advise(career, "right-back?"), /2 listed at RB/);
+assert.match(advise(career, "spent?"), /Net 5/);
+assert.match(advise(career, "3-5-2 wings"), /wing-back/);
+assert.match(
+  suggest(career, "Hard").goals.join(" "),
+  /Champions League.*2 academy.*80000000/,
+);
+assert.equal(suggest(career).rules, career.profile.Rules);
+assert.match(review(career.profile, {}), /More information needed/);
 import assert from "node:assert/strict";
 import { answer } from "../netlify/functions/companion.mjs";
 import { generate, review, totals } from "../src/career/model.ts";
