@@ -10,6 +10,10 @@ The pass resolver follows [IFAB Law 11](https://www.theifab.com/laws/latest/offs
 
 ## Career Mode Companion
 
+Choose a game edition, club and career type. The club search offers a starter list with editable country and league suggestions. Custom names work too. Under Dashboard → Squad & tactics, start each line with a position code such as RB or CM. Refresh the roster when players leave. Career History records fees independently. Treat Budget as the funds available today.
+
+The Career Assistant defaults to local rules and calculations. Online AI and club research are explicit choices. AI receives transfer totals and up to three recent exchanges alongside the settings and journal context described below. Conversations clear on leaving the assistant. Challenge completion is self-reported. Check objectives against your own restrictions and adjust before accepting. These tools never read or change a game file.
+
 Open `/games/career-mode-companion`. Apply `006_career.sql` after 005 for account saves. Guest careers stay in browser storage and do not migrate automatically. Member saves require connectivity and use owner-scoped Supabase rows with a 500 KB limit per save. Concurrent edits are last-write-wins. Use one currency and enter seasons chronologically. Realism checks use your declared fit and limits. Verify free-text restrictions yourself before accepting an objective.
 
 ### Optional server adapters

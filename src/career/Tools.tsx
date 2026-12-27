@@ -1,3 +1,4 @@
+import { advise, suggest } from "./advice";
 import { useState, useEffect, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import {
@@ -72,14 +73,59 @@ export function Challenges({ save, update }: ToolProps) {
   function render(c: Card, i: number) {
     const complete = c.goals.every((_, j) => c.done.includes(j));
     return (
-      <article key={i}>
+      <article key={JSON.stringify([i, c.title, c.goals, c.bonus])}>
         <small>
           {c.category} / {c.difficulty} · Seed {c.seed}
         </small>
         <h3>{c.title}</h3>
         <p>{c.story}</p>
         <p>Rules · {c.rules}</p>
-        <b>{complete ? "Completed" : "Finish all three to succeed"}</b>
+        <b>
+          {complete
+            ? "Player-reported completed"
+            : c.accepted
+              ? "Accepted"
+              : "Suggested"}
+        </b>
+        <p>
+          Progress is self-reported. Football Reforged cannot change or verify
+          your game.
+        </p>
+        <details>
+          <summary>Adjust objectives</summary>
+          <form
+            onSubmit={async (e) => {
+              const f = e.currentTarget,
+                d = values(e);
+              const changed = {
+                ...c,
+                title: d.Title,
+                bonus: d.Bonus,
+                goals: c.goals.map((_, j) => d["Objective " + (j + 1)]),
+                done: [],
+              };
+              if (i < 0) set(changed);
+              else await put(changed, i);
+              f.closest("details")!.open = false;
+            }}
+          >
+            {[
+              "Title",
+              ...c.goals.map((_, j) => "Objective " + (j + 1)),
+              "Bonus",
+            ].map((k, j) => (
+              <label key={k}>
+                {k}
+                <input
+                  required
+                  name={k}
+                  defaultValue={[c.title, ...c.goals, c.bonus][j]}
+                />
+              </label>
+            ))}
+            <button>Apply and reset progress</button>
+          </form>
+        </details>
         {[...c.goals, "Bonus · " + c.bonus].map((g, j) => (
           <label key={j}>
             <input
@@ -135,9 +181,8 @@ export function Challenges({ save, update }: ToolProps) {
         ) : (
           <button
             onClick={() => {
-              const next = generate(
-                p,
-                c.category,
+              const next = suggest(
+                save,
                 levels[Math.min(2, levels.indexOf(c.difficulty) + 1)],
                 c.seed + "+",
               );
@@ -158,31 +203,62 @@ export function Challenges({ save, update }: ToolProps) {
       <form
         onSubmit={(e) => {
           const d = values(e);
-          set(generate(p, d.Category, d.Difficulty, d.Seed));
+          set(suggest(save, d.Difficulty));
         }}
       >
-        <Inputs
-          names={[
-            ["Category", ["Random", ...categories]],
-            ["Difficulty", levels],
-            "Seed",
-          ]}
-          defaults={{ Seed: String(Date.now()).slice(-6) }}
-        />
-        <button>Generate</button>{" "}
-        <button
-          type="button"
-          onClick={(e) => {
-            const f = e.currentTarget.form!;
-            (f.elements.namedItem("Seed") as HTMLInputElement).value = crypto
-              .randomUUID()
-              .slice(0, 8);
-            f.requestSubmit();
+        <Inputs names={[["Difficulty", levels]]} />
+        <button>Suggest a challenge</button>
+
+        <details>
+          <summary>More themes</summary>
+          {categories.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => set(generate(p, k, levels[0], p.Season || "1"))}
+            >
+              {k}
+            </button>
+          ))}
+        </details>
+      </form>
+      <details>
+        <summary>Create my own</summary>
+        <form
+          onSubmit={(e) => {
+            const d = values(e);
+            set({
+              ...suggest(save, d.Difficulty),
+              category: "Custom",
+              title: d.Title,
+              story: "Your own season plan",
+              goals: [d.Target, d["Second target"], d["Third target"]].filter(
+                Boolean,
+              ),
+              bonus: d.Bonus || "Record a review",
+            });
+            e.currentTarget.closest("details")!.open = false;
           }}
         >
-          Shuffle
-        </button>
-      </form>
+          <label>
+            Title
+            <input required name="Title" />
+          </label>
+          <label>
+            Target
+            <input required name="Target" />
+          </label>
+          <Inputs
+            names={[
+              "Second target",
+              "Third target",
+              "Bonus",
+              ["Difficulty", levels],
+            ]}
+          />
+          <button>Preview challenge</button>
+        </form>
+      </details>
       {preview && render(preview, -1)}
       {save.cards.map(render)}
     </>
@@ -197,7 +273,7 @@ type Result = {
 const path = "/.netlify/functions/companion";
 function Remote({
   save,
-  kind,
+  kind: initial,
   draft,
 }: {
   save: Career;
@@ -205,20 +281,48 @@ function Remote({
   draft?: (v: string) => void;
 }) {
   const [state, set] = useState("Checking connection…");
-  const [result, show] = useState<Result>();
+  const [kind, choose] = useState(initial);
+  const [history, remember] = useState<(Result & { question: string })[]>([]);
+  const [query, type] = useState("");
   useEffect(() => {
+    if (kind === "local") {
+      set("");
+      return;
+    }
+    if (!supabase) {
+      set("Service unavailable");
+      return;
+    }
+    let active = true;
     fetch(path, { cache: "no-store" })
       .then((r) => r.json())
-      .then((a) => set(a.includes(kind) ? "" : "Service unavailable"))
-      .catch(() => set("Service unavailable"));
+      .then((a) => active && set(a.includes(kind) ? "" : "Service unavailable"))
+      .catch(() => active && set("Service unavailable"));
+    return () => {
+      active = false;
+    };
   }, [kind]);
-  if (!supabase || state === "Service unavailable")
+  if (draft && (!supabase || state === "Service unavailable"))
     return <p>Online {kind} service unavailable. No request sent.</p>;
   async function ask(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     set("Working…");
-    show(undefined);
+    const question = query;
+    function append(data: Result) {
+      remember((h) => [...h, { ...data, question }].slice(-8));
+      type("");
+      set("");
+    }
+    if (kind === "local") {
+      append({
+        text: advise(save, query),
+        sources: [],
+        label: "Local guide · Based on your entries",
+        checked: new Date().toISOString(),
+      });
+      return;
+    }
     try {
       const session = (await supabase!.auth.getSession()).data.session;
       if (!session) {
@@ -240,6 +344,13 @@ function Remote({
         : undefined;
       const profile = { ...save.profile };
       delete profile.Manager;
+      if (kind === "assistant") {
+        profile["Recorded transfers"] = summary(save.entries);
+        profile["Recent conversation"] = history
+          .slice(-3)
+          .map((h) => h.question + " — " + h.text.slice(0, 400))
+          .join("\n");
+      }
       const res = await fetch(path, {
         method: "POST",
         signal: AbortSignal.timeout(18000),
@@ -262,7 +373,7 @@ function Remote({
       });
       if (!res.ok) throw Error();
       const data = await res.json();
-      show(data);
+      append(data);
       draft?.(data.text);
       set("");
     } catch {
@@ -271,6 +382,41 @@ function Remote({
   }
   return (
     <form onSubmit={ask}>
+      {!draft && (
+        <>
+          <label>
+            Answer using
+            <select
+              value={kind}
+              onChange={(e) => {
+                choose(e.target.value);
+                set("Checking connection…");
+              }}
+            >
+              <option value="local">My save · local guide</option>
+              <option value="assistant">Online AI</option>
+              <option value="research">Club research</option>
+            </select>
+          </label>
+          {kind === "local" && (
+            <>
+              <p>
+                Rule-based suggestions from your entries. No game connection or
+                live research.
+              </p>
+              {[
+                "How much have I spent?",
+                "Should I sign a right-back?",
+                "What next?",
+              ].map((q) => (
+                <button type="button" key={q} onClick={() => type(q)}>
+                  {q}
+                </button>
+              ))}
+            </>
+          )}
+        </>
+      )}
       {draft ? (
         <label>
           Screenshot · up to 1 MB. Remove personal details.
@@ -283,18 +429,32 @@ function Remote({
         </label>
       ) : (
         <label>
-          {kind === "assistant"
-            ? "Send your question, save settings and last 12 entries to the assistant"
-            : "Research a topic using your club and country"}
-          <input name="question" required maxLength={500} />
+          {kind === "local"
+            ? "Ask about spending, positions, tactics or priorities"
+            : kind === "assistant"
+              ? "Send question, profile, transfer totals, last 12 entries and 3 recent exchanges to online AI"
+              : "Research a topic using your club and country"}
+          <input
+            value={query}
+            onChange={(e) => type(e.target.value)}
+            name="question"
+            required
+            maxLength={500}
+          />
         </label>
       )}
-      <button disabled={state.endsWith("…")}>
+      <button
+        disabled={
+          kind !== "local" &&
+          (state.endsWith("…") || state === "Service unavailable" || !supabase)
+        }
+      >
         {draft ? "Send for extraction" : "Ask"}
       </button>
       <p role="status">{state}</p>
-      {result && (
-        <article>
+      {history.map((result, index) => (
+        <article key={index}>
+          <b>{result.question}</b>
           <small>
             {draft ? "Unconfirmed draft" : result.label} · Retrieved{" "}
             {result.checked.slice(0, 10)}
@@ -312,7 +472,7 @@ function Remote({
             (s) => !s.date || !(Date.parse(s.date) > Date.now() - 2592000000),
           ) && <b>Source may be outdated. Verify before using.</b>}
         </article>
-      )}
+      ))}
     </form>
   );
 }
@@ -339,18 +499,11 @@ export function Research({ save }: { save: Career }) {
         Check your game edition and database before using real-world squad
         information.
       </p>
-      <Remote kind="research" save={save} />
     </>
   );
 }
 export function Assistant({ save }: { save: Career }) {
   const [assessment, set] = useState("");
-  const seasons = [...new Set(save.entries.map((r) => r.Season))];
-  const spending = seasons
-    .slice(-2)
-    .map(
-      (s) => s + " · " + summary(save.entries.filter((r) => r.Season === s)),
-    );
   return (
     <>
       {!save.profile.Edition && (
@@ -359,86 +512,39 @@ export function Assistant({ save }: { save: Career }) {
           squad advice.
         </p>
       )}
-      <Remote kind="assistant" save={save} />
-      <h3>From your journal</h3>
+      <Remote kind="local" save={save} />
       <details>
-        <summary>How does spending compare?</summary>
-        {spending.length < 2 ? (
-          "Enter fees in two seasons to compare."
-        ) : (
-          <p>{spending.join("\n")}</p>
-        )}
+        <summary>Club archive</summary>
+        <Research save={save} />
       </details>
       <details>
-        <summary>Which positions have I recruited?</summary>
+        <summary>Check a proposed transfer</summary>
         <p>
-          {save.entries
-            .filter((r) => r.Event === "Purchase")
-            .map((r) => r.Position)
-            .filter(Boolean)
-            .join(", ") || "No purchase positions logged."}{" "}
-          Review uncovered roles against squad depth.
+          Estimate only. Compare the proposed move to your profile limits in the
+          same currency and wage period.
         </p>
+        <form onSubmit={(e) => set(review(save.profile, values(e)))}>
+          <Inputs
+            names={[
+              "Fee",
+              "Wage",
+              ...[
+                "League and reputation",
+                "Age and recruitment",
+                "Squad depth",
+                "Tactical fit",
+                "Contract and minutes",
+                "House rules",
+              ].map((k): [string, string[]] => [
+                k,
+                ["Unknown", "Fits", "Conflict"],
+              ]),
+            ]}
+          />
+          <button>Assess move</button>
+          <p role="status">{assessment}</p>
+        </form>
       </details>
-      <details>
-        <summary>How has my academy developed?</summary>
-        <p>
-          {report(save.entries.filter((r) => r.Event === "Academy")) ||
-            "Log academy decisions first."}
-        </p>
-      </details>
-      <details>
-        <summary>Summarise my first three recorded seasons</summary>
-        <p>
-          {report(
-            save.entries.filter((r) => seasons.slice(0, 3).includes(r.Season)),
-          ) || "Add a season to your journal first."}
-        </p>
-      </details>
-      <details>
-        <summary>What should I focus on next?</summary>
-        <p>
-          Planning suggestion for {save.profile.Club} ·{" "}
-          {save.profile.Ambition || save.profile.Type}
-        </p>
-        <p>
-          {save.cards
-            .filter((c) => c.accepted)
-            .flatMap((c) => c.goals.filter((_, i) => !c.done.includes(i)))[0] ||
-            (save.profile.Type === "Youth development"
-              ? "Compare academy minutes over the next three matches to find a pathway into the first team."
-              : save.profile.Type === "Financial recovery"
-                ? "Audit expiring contracts before recruiting to protect your wage budget."
-                : "Record your starting XI and an alternative for each role before committing to a transfer.")}
-        </p>
-        <p>{save.profile.Rules}</p>
-      </details>
-      <h3>Transfer realism</h3>
-      <p>
-        Estimate only. Compare the proposed move to your profile limits in the
-        same currency and wage period.
-      </p>
-      <form onSubmit={(e) => set(review(save.profile, values(e)))}>
-        <Inputs
-          names={[
-            "Fee",
-            "Wage",
-            ...[
-              "League and reputation",
-              "Age and recruitment",
-              "Squad depth",
-              "Tactical fit",
-              "Contract and minutes",
-              "House rules",
-            ].map((k): [string, string[]] => [
-              k,
-              ["Unknown", "Fits", "Conflict"],
-            ]),
-          ]}
-        />
-        <button>Assess move</button>
-        <p role="status">{assessment}</p>
-      </form>
     </>
   );
 }
@@ -483,6 +589,7 @@ export function Journal({ save, update }: ToolProps) {
               [
                 "Season summary",
                 "League position",
+                "Trophy",
                 "Cup",
                 "Continental",
                 "Purchase",
