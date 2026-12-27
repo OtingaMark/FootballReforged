@@ -43,4 +43,21 @@ await assert.rejects(
   db.exec("update predictions set points=500"),
   /permission denied/,
 );
+await db.exec("reset role; create role service_role bypassrls;");
+await db.exec(readFileSync("supabase/migrations/002_daily_press.sql", "utf8"));
+const record = (score, day = "(now() at time zone 'UTC')::date") =>
+  db.query(`select public.record_press(${day},'${member}',${score}) as best`);
+await db.exec("set role authenticated");
+await assert.rejects(record(500), /permission denied/);
+await assert.rejects(db.exec("select * from daily_press"), /permission denied/);
+await db.exec("set role service_role");
+await assert.rejects(record(100, "'2020-01-01'"), /expired/);
+for (const [score, best] of [
+  [200, 200],
+  [100, 200],
+  [320, 320],
+]) {
+  assert.equal((await record(score)).rows[0].best, best);
+}
+assert.equal((await db.query("select * from daily_press")).rows.length, 1);
 await db.close();
