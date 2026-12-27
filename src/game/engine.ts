@@ -86,6 +86,7 @@ export type State = {
   message: string;
   delta: number;
   cut?: Point;
+  interceptor?: number;
 };
 export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.y - b.y);
@@ -277,10 +278,11 @@ export function play(s: State, action: Action): State {
   )
     return s;
   const actions = [...s.actions, action];
-  const fail = (message: string, cut: Point): State => ({
+  const fail = (message: string, cut: Point, interceptor?: number): State => ({
     ...s,
     actions,
     cut,
+    interceptor,
     message,
     status: "lost",
     score: s.score - 50,
@@ -309,6 +311,7 @@ export function play(s: State, action: Action): State {
           " " +
           (under ? "The press slowed your pass." : "Find a different angle."),
         hit.point,
+        hit.d.number,
       );
     if (length > speed * 2.15)
       return fail(
