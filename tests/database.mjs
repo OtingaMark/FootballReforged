@@ -109,4 +109,24 @@ assert.equal(
 );
 await db.exec("set role authenticated");
 assert.equal(await points(), initial);
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/006_career.sql", "utf8"));
+await db.exec(
+  `insert into career_saves select id,gen_random_uuid(),'{}' from auth.users where id!='${member}'; set role authenticated`,
+);
+assert.equal((await db.query("select * from career_saves")).rows.length, 0);
+await assert.rejects(
+  db.exec(
+    "insert into career_saves values(gen_random_uuid(),gen_random_uuid(),'{}')",
+  ),
+  /row-level/,
+);
+await db.exec(
+  `insert into career_saves values('${member}',gen_random_uuid(),'{}')`,
+);
+assert.equal(
+  (await db.query("update career_saves set data='{}' returning owner")).rows
+    .length,
+  1,
+);
 await db.close();
