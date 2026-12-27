@@ -60,4 +60,24 @@ for (const [score, best] of [
   assert.equal((await record(score)).rows[0].best, best);
 }
 assert.equal((await db.query("select * from daily_press")).rows.length, 1);
+await db.exec("reset role");
+await db.exec(
+  readFileSync("supabase/migrations/003_press_practice.sql", "utf8"),
+);
+await db.exec("set role authenticated");
+const practice = (owner, score) =>
+  db.query(
+    "insert into press_practice values ($1,'career0',$2) on conflict(member,challenge) do update set result=excluded.result",
+    [owner, JSON.stringify({ id: "career0", score })],
+  );
+await practice(member, 330);
+await practice(member, 100);
+assert.equal(
+  (await db.query("select result from press_practice")).rows[0].result.score,
+  330,
+);
+await assert.rejects(
+  practice("00000000-0000-0000-0000-000000000002", 500),
+  /row-level security/,
+);
 await db.close();

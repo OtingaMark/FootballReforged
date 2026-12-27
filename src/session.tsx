@@ -9,6 +9,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import { useTimezone } from "./Timezone";
 import { useOnline } from "./Pwa";
+import { usePractice } from "./game/usePractice";
 
 export const logo = "/icons/mascot-512.png";
 export type Draft = [string, string];
@@ -77,6 +78,7 @@ function useAccount() {
 function useSessionData() {
   const pref = useTimezone();
   const account = useAccount();
+  const practice = usePractice(account.user?.id, useOnline());
   // Drafts belong to the browser tab and kickoff instant. A new round must
   // never inherit a score just because it features the same teams.
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() => {
@@ -95,7 +97,7 @@ function useSessionData() {
       /* In-memory drafts survive route changes even when storage is blocked. */
     }
   }
-  return { pref, ...account, drafts, save };
+  return { pref, ...account, drafts, save, practice };
 }
 const Context = createContext<ReturnType<typeof useSessionData> | null>(null);
 export function Session({ children }: { children: ReactNode }) {
