@@ -38,6 +38,12 @@ export const shapes: Part[][] = [
     [0, 1, "ST"],
     [0, 2, "CM"],
   ],
+  [
+    [0, 0, "LW"],
+    [1, 0, "CM"],
+    [2, 0, "AM"],
+    [3, 0, "RW"],
+  ],
 ];
 // Rotate clockwise around the first shirt, then normalise to a top-left anchor.
 export function rotate({ parts, id }: Piece): Piece {
@@ -182,6 +188,16 @@ export function play(g: Game, id: number, at: number, turns = 0): Game {
   const score =
     g.score + last.length * last.reduce((sum, h) => sum + h.points, 0);
   for (const i of new Set(last.flatMap((h) => h.cells))) board[i] = null;
+  // One reinforcement per 1,000 points, at most one per move. Never occupy a fresh clear.
+  const extra = g.board.filter((c) => c === "block").length - 3;
+  if (extra >= 0 && extra < 10 && score >= (extra + 1) * 1000) {
+    const spot = [
+      16, 32, 7, 28, 20, 37, 4, 43, 23, 12, 35, 45, 0, 18, 31, 11,
+    ].find(
+      (i) => g.board[i] === null && board[i] === null && !positions.includes(i),
+    );
+    if (spot !== undefined) board[spot] = "block";
+  }
   const remaining = g.tray.filter((t) => t.id !== id);
   const hand = remaining.length
     ? { tray: remaining, seed: g.seed, next: g.next }
