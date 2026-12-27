@@ -1,0 +1,373 @@
+.press {
+  max-width: 1050px;
+}
+.press small,
+.gamehead,
+.strip {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 800;
+  color: #b3c3d8;
+}
+.gamecover {
+  margin-top: 20px;
+  padding: clamp(20px, 5vw, 68px);
+  background:
+    linear-gradient(90deg, #071020f5, #08162770),
+    url("/images/stadium.jpg") center/cover;
+  border-left: 5px solid var(--color-brand);
+}
+.gamecover p {
+  max-width: 370px;
+  color: white;
+  font-size: 16px;
+}
+.gamecover h1 {
+  font-size: clamp(48px, 10vw, 110px);
+  margin: 0;
+}
+.strip,
+.gamehead,
+.scorebar,
+.controls,
+.coach {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.strip {
+  padding: 18px 0;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--color-line);
+}
+.modes,
+.levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+.modes a {
+  padding: 24px;
+  background: var(--color-stadium);
+  color: #b9c9db;
+  border-top: 2px solid #445878;
+}
+.modes h3 {
+  color: white;
+  font-size: 30px;
+}
+.modes svg {
+  float: right;
+  color: #ff6471;
+}
+.modes a:hover,
+.levels a:hover {
+  background: #233558;
+}
+.gamehead {
+  padding: 8px 0;
+  border-bottom: 1px solid #304360;
+  margin-bottom: 15px;
+}
+.gamehead button,
+.controls > * {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.fieldlayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  column-gap: 5%;
+  grid-template-rows: auto 1fr;
+  padding-bottom: 35px;
+}
+.objective,
+.bench {
+  grid-column: 2;
+}
+.objective h1 {
+  font-size: clamp(38px, 4.5vw, 62px);
+  margin: 10px 0;
+}
+.objective p {
+  font-size: 16px;
+  color: white;
+}
+.surface {
+  grid-area: 1/1/3/2;
+  width: min(100%, max(345px, calc((100dvh - 220px) * 0.7727)));
+  justify-self: center;
+}
+.scorebar {
+  font: 800 26px var(--font-display);
+  background: #192945;
+  padding: 8px 5%;
+  font-variant-numeric: tabular-nums;
+}
+.scorebar small {
+  display: inline;
+  font-family: var(--font-sans);
+  font-size: 10px;
+}
+.scorebar span:nth-child(2) {
+  color: #ffdb7b;
+}
+.pitch {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 68/88;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #147158, #094839);
+  touch-action: manipulation;
+  user-select: none;
+  container-type: inline-size;
+}
+.pitch > svg {
+  width: 100%;
+  position: absolute;
+  inset: 0;
+}
+.pitch .shirt,
+.opponent,
+.football,
+.cut {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 0;
+  border-radius: 50%;
+  font: 800 4cqw/1 var(--font-display);
+  color: white;
+}
+.shirt {
+  width: 12%;
+  z-index: 2;
+}
+.shirt span,
+.opponent {
+  border: 1.5px solid #d9ebff;
+  box-shadow: 0 3px 5px #031a2788;
+}
+.shirt span {
+  background: #1167d7;
+  width: 76%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.shirt:hover span,
+.shirt:focus-visible span {
+  background: #3185ed;
+}
+.opponent {
+  width: 8%;
+  font-size: 3.5cqw;
+  background: #cc1530;
+  border-radius: 25%;
+}
+.shirt.selected span {
+  outline: 2px solid #ffe183;
+  outline-offset: 2px;
+}
+.football {
+  pointer-events: none;
+  width: 3.7%;
+  background: radial-gradient(#132032 20%, #fff 24%);
+  z-index: 4;
+  box-shadow: 0 1px 3px #0008;
+  transform: translate(50%, 40%);
+}
+.cut {
+  background: #c1112d;
+  width: 10%;
+  font-size: 7cqw;
+  z-index: 5;
+  pointer-events: none;
+}
+.celebrate {
+  position: absolute;
+  inset: 42% 0 auto;
+  background: #081325ee;
+  color: #ffe08a;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 12px;
+  font: 800 8cqw var(--font-display);
+  z-index: 6;
+}
+.controls {
+  gap: 5px;
+}
+.controls > * {
+  flex: 1;
+  background: #213452;
+  font-weight: 800;
+}
+.controls [aria-pressed="true"],
+.controls .hot {
+  background: #d01833;
+}
+.controls button[aria-label] {
+  flex: 0;
+}
+.feedback {
+  border-left: 3px solid #4292ee;
+  padding: 14px;
+  background: #152541;
+  margin-top: 12px;
+}
+.feedback b,
+.feedback strong {
+  display: block;
+}
+.feedback strong {
+  color: #ffdf88;
+  font: 700 23px var(--font-display);
+  margin-bottom: 4px;
+}
+.feedback.lost {
+  border-color: var(--color-brand);
+}
+.feedback.won {
+  border-color: #ffdf88;
+}
+.feedback p,
+.coach p {
+  margin: 6px 0;
+}
+.coach {
+  justify-content: start;
+  margin-top: 14px;
+}
+.coach img {
+  width: 46px;
+  border-radius: 50%;
+}
+.levels {
+  font-size: 13px;
+  gap: 6px;
+}
+.levels > * {
+  padding: 10px;
+  background: #152541;
+}
+.levels span {
+  color: #97a7ba;
+}
+.levels [aria-current] {
+  box-shadow: inset 3px 0 #ff4154;
+}
+.bench details {
+  margin: 18px 0;
+}
+@media (max-width: 760px) {
+  .fieldlayout {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .gamehead {
+    padding: 0;
+    font-size: 10px;
+    margin-bottom: 8px;
+  }
+  .objective h1 {
+    font-size: 30px;
+    margin: 3px 0;
+  }
+  .objective p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .surface {
+    width: min(100%, max(260px, calc((100dvh - 350px) * 0.7727)));
+    align-self: center;
+  }
+  .scorebar {
+    font-size: 21px;
+    padding: 4px 10px;
+  }
+  .feedback {
+    padding: 10px;
+    margin-top: 8px;
+  }
+  .modes {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shirt,
+  .opponent {
+    transition:
+      left 0.42s ease,
+      top 0.42s ease;
+  }
+  .football {
+    transition:
+      left 0.34s linear,
+      top 0.34s linear;
+  }
+  .reward,
+  .celebrate {
+    animation: gain 0.4s ease-out;
+  }
+  .trail {
+    animation: trail 1.35s both;
+  }
+  @keyframes trail {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.14;
+    }
+  }
+  @keyframes gain {
+    from {
+      opacity: 0.2;
+      transform: translateY(9px);
+    }
+  }
+}
+@font-face {
+  font-family: "Rajdhani";
+  font-weight: 700;
+  font-display: swap;
+  src: url("@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2");
+}
+.press {
+  --font-display: "Rajdhani", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  font-family: var(--font-sans);
+}
+.press :is(h1, h2, h3, .scorebar, .shirt, .opponent, .celebrate, .reward) {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.press .objective h1 {
+  font-size: clamp(32px, 3.8vw, 52px);
+}
+@media (max-width: 760px) {
+  .press .objective h1 {
+    font-size: 26px;
+  }
+  .press .objective p {
+    font-size: 13px;
+  }
+}
