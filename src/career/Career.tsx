@@ -1,25 +1,16 @@
+import { Setup } from "./Setup";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSession } from "../session";
 import { supabase } from "../lib/supabase";
-import {
-  Inputs,
-  values,
-  Challenges,
-  Assistant,
-  Journal,
-  Studio,
-  Research,
-} from "./Tools";
+import { values, Challenges, Assistant, Journal } from "./Tools";
 import { summary, type Career } from "./model";
 import "./career.css";
 const sections = [
-  "Career Dashboard",
-  "AI Assistant",
-  "Club Research",
+  "Dashboard",
+  "Career Assistant",
   "Challenges",
-  "My Career Journal",
-  "Series Studio",
+  "Career History",
 ];
 const local = "fr.careers.v1";
 export function Companion() {
@@ -79,10 +70,20 @@ function Desk({ owner }: { owner?: string }) {
   }
   if (!list) return <p role="status">{error || "Opening careers…"}</p>;
   const save = list.find((s) => s.id === params.get("save")) || list[0];
-  const tab = params.get("tab");
+  const old = params.get("tab") || "";
+  const tab =
+    (
+      {
+        "Career Dashboard": "Dashboard",
+        "AI Assistant": "Career Assistant",
+        "Club Research": "Career Assistant",
+        "My Career Journal": "Career History",
+        "Series Studio": "Career History",
+      } as Record<string, string>
+    )[old] || old;
   const editing = tab === "Edit";
   const p = save?.profile;
-  const Tool = [null, Assistant, Research, Challenges, Journal, Studio][
+  const Tool = [null, Assistant, Challenges, Journal][
     sections.indexOf(tab || "")
   ];
   return (
@@ -117,7 +118,8 @@ function Desk({ owner }: { owner?: string }) {
           <form
             key={String(editing) + save?.id}
             onSubmit={async (e) => {
-              const profile = values(e);
+              const profile = { ...(editing ? p : {}), ...values(e) };
+              profile.Club = profile.Club.trim();
               const next = editing
                 ? { ...save, profile }
                 : { profile, id: crypto.randomUUID(), entries: [], cards: [] };
@@ -125,40 +127,7 @@ function Desk({ owner }: { owner?: string }) {
             }}
           >
             <h2>{editing ? "Edit profile" : "Start your career"}</h2>
-            <p>
-              Only the club is required. Use one currency throughout this save.
-            </p>
-            <Inputs
-              defaults={editing ? p : {}}
-              names={[
-                "Club",
-                "League",
-                "Country",
-                "Season",
-                "Game",
-                "Edition",
-                "Manager",
-                [
-                  "Type",
-                  [
-                    "Realistic rebuild",
-                    "Youth development",
-                    "Road to glory",
-                    "Fallen giant revival",
-                    "Financial recovery",
-                    "Tactical project",
-                    "Custom",
-                  ],
-                ],
-                "Difficulty and settings",
-                ["Strictness", ["Balanced", "Highly realistic", "Relaxed"]],
-                "Budget",
-                "Wage cap",
-                "Rules",
-                "Ambition",
-                ["Format", ["Personal", "Video series"]],
-              ]}
-            />
+            <Setup profile={editing ? p : undefined} />
             <button>Save career</button>
             {save && (
               <button type="button" onClick={() => go({ save: save.id })}>
@@ -187,7 +156,7 @@ function Desk({ owner }: { owner?: string }) {
             ) : (
               <article>
                 <small>
-                  {p.Type} / {p.Strictness}
+                  {p["Career type"] || p.Type} · Self-reported progress
                 </small>
                 <h3>{p.Ambition || "Plan your next season"}</h3>
                 <p>
@@ -208,9 +177,40 @@ function Desk({ owner }: { owner?: string }) {
                   .map((c, i) => (
                     <p key={i}>
                       {c.title} ·{" "}
-                      {c.goals.filter((_, j) => c.done.includes(j)).length}/3
+                      {c.goals.filter((_, j) => c.done.includes(j)).length}/
+                      {c.goals.length}
                     </p>
                   ))}
+                <details>
+                  <summary>Squad & tactics</summary>
+                  <form
+                    onSubmit={(e) =>
+                      update({ ...save, profile: { ...p, ...values(e) } })
+                    }
+                  >
+                    <label>
+                      Players · one per line, e.g. RB Jordan, 21, rotation
+                      <textarea
+                        name="Squad"
+                        rows={5}
+                        maxLength={3500}
+                        defaultValue={p.Squad}
+                      />
+                    </label>
+                    <label>
+                      Formation and roles
+                      <input name="Formation" defaultValue={p.Formation} />
+                    </label>
+                    <label>
+                      Form, fitness, morale, Dynamic OVR or scouting notes
+                      <textarea
+                        name="Observations"
+                        defaultValue={p.Observations}
+                      />
+                    </label>
+                    <button>Save squad</button>
+                  </form>
+                </details>
               </article>
             )}
           </div>

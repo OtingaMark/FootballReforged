@@ -1,3 +1,30 @@
+.cm textarea {
+  width: 100%;
+  display: block;
+  background: #0b1428;
+  color: #f4f1ea;
+  padding: 12px;
+  border: 1px solid #354462;
+  resize: vertical;
+  font: inherit;
+}
+.cm details {
+  margin-block: 12px;
+}
+.cm details[open] > summary {
+  border-color: #ef2638;
+}
+.cm form > label {
+  max-width: 620px;
+}
+.cm form > article {
+  background: #0b1428;
+  border-left-color: #354462;
+}
+.cm button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 .cm {
   max-width: 940px;
   overflow-wrap: anywhere;
