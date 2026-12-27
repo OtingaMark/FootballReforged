@@ -1,5 +1,5 @@
 ﻿import { Link, NavLink } from "react-router-dom";
-import { PatternLink } from "./pattern/Pattern";
+import { PatternLink } from "./pattern/Route";
 import { ArrowRight, Brain, Goal, Users } from "lucide-react";
 import { root, stats } from "./game/progress";
 import { useBoard } from "./game/online";

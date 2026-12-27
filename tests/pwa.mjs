@@ -155,6 +155,11 @@ try {
   await context.setOffline(true);
   for (const route of routes) {
     assert((await visit(route)).fromServiceWorker());
+    if (route === "/games/pattern-xi") {
+      await page.locator('[data-piece="0"]').click();
+      await page.locator('[data-square="39"]').click();
+      await page.locator(".xi-call").getByText(/Triangle/).first().waitFor();
+    }
     await page.getByText(/Offline · Demo data/).waitFor();
   }
   await visit("/games/break-the-press/training");

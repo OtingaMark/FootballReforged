@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { title } from "./brand";
 import { RotateCw, Pause, Volume2, VolumeX } from "lucide-react";
 import {
-  title,
+  daily,
   lesson,
   start,
   play,
@@ -13,21 +13,10 @@ import {
   discard,
   type Piece,
 } from "./engine";
-import { daily } from "./engine";
+
 import { read, write } from "./storage";
 import "./pattern.css";
 
-export function PatternLink() {
-  return (
-    <Link to="/games/pattern-xi" data-game="pattern-xi" className="xi-link">
-      <span>
-        <small>06 / Spatial puzzle</small>
-        <h3>{title}</h3>Place players, connect shapes and clear space.
-      </span>
-      <b>Play ↗</b>
-    </Link>
-  );
-}
 const fresh = () => start(crypto.getRandomValues(new Uint32Array(1))[0]);
 export function Pattern() {
   const [prefs, setPrefs] = useState(() => read());

@@ -1,4 +1,3 @@
-export const title = "PATTERN XI";
 export const width = 6,
   height = 8;
 export type Role = "CM" | "AM" | "LW" | "ST" | "RW";

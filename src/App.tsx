@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pattern } from "./pattern/Pattern";
+import { Pattern } from "./pattern/Route";
 import { Companion } from "./career/Career";
 import {
   BrowserRouter,
