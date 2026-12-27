@@ -83,6 +83,7 @@ try {
     "/login",
     "/register",
     "/games",
+    "/games/pattern-xi",
     "/games/break-the-press",
     "/games/career-mode-companion",
     "/games/break-the-press/training",

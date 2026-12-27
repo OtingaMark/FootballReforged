@@ -52,7 +52,7 @@ try {
     }
     await nav("Games");
     await check("/games");
-    assert.equal(await page.locator("[data-game]").count(), 5);
+    assert.equal(await page.locator("[data-game]").count(), 6);
     assert.equal(
       await page.getByText("Coming soon", { exact: true }).count(),
       3,

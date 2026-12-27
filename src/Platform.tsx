@@ -1,4 +1,5 @@
 ﻿import { Link, NavLink } from "react-router-dom";
+import { PatternLink } from "./pattern/Pattern";
 import { ArrowRight, Brain, Goal, Users } from "lucide-react";
 import { root, stats } from "./game/progress";
 import { useBoard } from "./game/online";
@@ -144,9 +145,10 @@ function Feature({ home = false }: { home?: boolean }) {
 export function GamesHub() {
   return (
     <div className="wrap page">
-      <small>Football Reforged / 01–05</small>
+      <small>Football Reforged / 01–06</small>
       <h1>Games</h1>
       <Feature />
+      <PatternLink />
       <Link
         className="cm-link"
         data-game="career-mode-companion"
