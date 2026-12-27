@@ -19,6 +19,7 @@ export default async function press(request) {
       .from("daily_press")
       .select("score")
       .eq("challenge_day", day)
+      .eq("revealed", false)
       .order("score", { ascending: false })
       .limit(5);
     return error
@@ -43,6 +44,14 @@ export default async function press(request) {
     return send({}, 400);
   }
   if (payload?.day !== day) return send({}, 409);
+  if (payload.operation === "status" || payload.operation === "reveal") {
+    const { data: revealed, error } = await db.rpc("press_status", {
+      p_day: day,
+      p_member: user.id,
+      p_reveal: payload.operation === "reveal",
+    });
+    return error ? send({}, 503) : send({ revealed });
+  }
   const score = verify(day, payload.actions);
   if (!score) return send({}, 422);
   const { data: best, error } = await db.rpc("record_press", {
@@ -50,11 +59,12 @@ export default async function press(request) {
     p_member: user.id,
     p_score: score,
   });
-  if (error) return send({}, 503);
+  if (error) return send({}, error.code === "42501" ? 403 : 503);
   const rank = await db
     .from("daily_press")
     .select("score", { count: "exact", head: true })
     .eq("challenge_day", day)
+    .eq("revealed", false)
     .gt("score", best);
   return send({ best, rank: rank.count === null ? null : rank.count + 1 });
 }

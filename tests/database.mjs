@@ -80,4 +80,33 @@ await assert.rejects(
   practice("00000000-0000-0000-0000-000000000002", 500),
   /row-level security/,
 );
+await db.exec("reset role");
+for (const file of ["004_press_learning", "005_press_reveals"])
+  await db.exec(readFileSync("supabase/migrations/" + file + ".sql", "utf8"));
+const reveal = (flag) =>
+  db.query(
+    `select press_status((now() at time zone 'UTC')::date,'${member}',${flag}) as seen`,
+  );
+await db.exec("set role authenticated");
+await assert.rejects(reveal(true), /permission denied/);
+await db.exec(
+  `insert into press_learning(member,id,entry) values ('${member}','a','{"id":"a"}')`,
+);
+const points = async () =>
+  JSON.stringify((await db.query("select * from predictions")).rows);
+const initial = await points();
+await db.exec("set role service_role");
+assert.equal((await reveal(false)).rows[0].seen, false);
+await record(400);
+await record(400);
+await reveal(true);
+await reveal(true);
+assert.equal((await reveal(false)).rows[0].seen, true);
+await assert.rejects(record(600), /Practice only/);
+assert.equal(
+  (await db.query("select * from daily_press where not revealed")).rows.length,
+  0,
+);
+await db.exec("set role authenticated");
+assert.equal(await points(), initial);
 await db.close();
