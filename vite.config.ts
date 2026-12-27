@@ -47,7 +47,7 @@ export default defineConfig({
         ],
         navigateFallback: "/index.html",
         navigateFallbackAllowlist: [
-          /^\/games(?:\/break-the-press(?:\/(?:daily|training|career|results))?)?\/?(?:\?.*)?$/,
+          /^\/games(?:\/break-the-press(?:\/(?:learn|daily|training|career|results))?)?\/?(?:\?.*)?$/,
           /^\/(?:predictor|fixtures|results|leaderboard|dashboard|profile|login|register)?\/?(?:\?.*)?$/,
         ],
         cleanupOutdatedCaches: true,

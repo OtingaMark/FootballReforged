@@ -8,7 +8,6 @@ import {
   crowded,
   lessons,
   systems,
-  solution,
   play,
   type Action,
   type State,
@@ -25,11 +24,19 @@ import {
 } from "./progress";
 import { useBoard, submitDaily, type Board } from "./online";
 import "./game.css";
+import { Introduction, LearningProgress, Tutorial } from "./Tutorial";
+import { alternative, describe, hint, reason } from "./coach";
+import { attempt } from "./study";
 
 const modes = [
   [
+    "learn",
+    "The Training Ground",
+    "Six guided lessons. Watch, practise and try on your own.",
+  ],
+  [
     "training",
-    "Training ground",
+    "Free practice",
     "Learn six ways out. Ask for a hint or shuffle the defence.",
   ],
   ["daily", "Daily press", "One shared puzzle each UTC day. Beat your best."],
@@ -128,6 +135,7 @@ function RecordsPage({ data }: { data: Records }) {
     <div className="wrap page press">
       <Link to={root}>← Break the Press</Link>
       <h1>My records</h1>
+      <LearningProgress />
       <div className="columns">
         <section>
           <h2>{rank}</h2>
@@ -183,7 +191,8 @@ function BoardGame({
   board: Board;
   shuffle: () => void;
 }) {
-  const { user } = useSession();
+  const { user, study } = useSession();
+  const [hints, count] = useState(0);
   const [frames, setFrames] = useState([start]);
   const [frame, review] = useState<number | null>(null);
   const [move, setMove] = useState(false);
@@ -209,17 +218,13 @@ function BoardGame({
     );
     return () => clearTimeout(t);
   }, [frame, frames]);
-  function hint(state: State) {
-    const step = solution(state)?.[0];
-    return step
-      ? "Try #" +
-          state.blue[step.to].number +
-          " (" +
-          state.blue[step.to].role +
-          ")."
-      : "Change the angle earlier or move a runner into space.";
-  }
+  const prior = frames[frames.length - 2];
+  const better =
+    s.status === "lost" && frame === null
+      ? alternative(prior, s.actions[s.actions.length - 1])
+      : undefined;
   function reset() {
+    count(0);
     setFrames([start]);
     review(null);
     setMove(false);
@@ -241,6 +246,8 @@ function BoardGame({
     select(next.ball);
     setMove(false);
     tell(next.status === "lost" ? hint(s) : "");
+    if (next.status !== "playing")
+      study.add(attempt(next, [0, 5, 1, 2, 3, 5][level], "game", hints));
     if (next.status !== "playing") store(record(data, next, id, title));
     if (next.status === "won") {
       if (isDaily && board.ranked && user) {
@@ -289,6 +296,7 @@ function BoardGame({
             </span>
           </div>
           <Pitch
+            guide={better}
             s={s}
             move={move}
             selected={runner}
@@ -362,6 +370,12 @@ function BoardGame({
                 : s.message}
             </b>
             {note && frame === null && <p>{note}</p>}
+            {better && (
+              <p>
+                Alternative · {describe(prior, better)}.{" "}
+                {reason(prior, play(prior, better))}
+              </p>
+            )}
             {level === 5 && !over && (
               <p>
                 Third man {s.earned.includes("Third man") ? "✓" : "needed"} ·{" "}
@@ -392,7 +406,13 @@ function BoardGame({
           {mode === "training" && (
             <div className="line">
               {!over && (
-                <button className="more" onClick={() => tell(hint(s))}>
+                <button
+                  className="more"
+                  onClick={() => {
+                    count(hints + 1);
+                    tell(hint(s));
+                  }}
+                >
                   Show hint
                 </button>
               )}
@@ -485,9 +505,16 @@ export function Game() {
             ),
     [mode, board.day, level, seed],
   );
+  if (mode === "learn")
+    return <Tutorial key={(user?.id ?? "guest") + level} index={level} />;
   if (mode === "results") return <RecordsPage data={data} />;
   if (!["training", "career", "daily"].includes(mode))
-    return <Landing data={data} board={board} />;
+    return (
+      <>
+        <Introduction />
+        <Landing data={data} board={board} />
+      </>
+    );
   if (mode === "daily" && loading)
     return (
       <p role="status" className="wrap page">
@@ -496,6 +523,7 @@ export function Game() {
     );
   return (
     <>
+      <Introduction />
       {warning && <p role="alert">{warning}</p>}
       <BoardGame
         key={

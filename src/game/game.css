@@ -371,3 +371,67 @@
     font-size: 13px;
   }
 }
+.intro-course {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #16324a;
+  padding: 8px 15px;
+  gap: 14px;
+  font-size: 13px;
+}
+.intro-course b,
+.sequence b {
+  color: #ffdf88;
+}
+.intro-course button,
+.study button,
+.press .more {
+  min-height: 40px;
+}
+.lesson-heading {
+  font-size: clamp(28px, 5vw, 50px);
+  margin: 12px 0;
+}
+.study {
+  margin: 20px 0;
+  border-top: 1px solid var(--color-line);
+  padding-block: 18px;
+}
+.study .levels small {
+  color: #98eed3;
+}
+.review .bench {
+  grid-row: 1/3;
+}
+.sequence {
+  margin: 16px 0;
+}
+.sequence button {
+  padding: 10px 12px;
+  text-align: left;
+  border-left: 3px solid #334363;
+  width: 100%;
+}
+.sequence button[aria-current] {
+  background: var(--color-stadium);
+  border-color: #ffdf88;
+}
+.press .controls button:disabled {
+  opacity: 0.55;
+}
+.feedback + .primary {
+  margin: 15px 0;
+}
+.opponent.culprit {
+  outline: 3px solid #ffb766;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .review .surface {
+    width: min(100%, max(238px, calc((100dvh - 420px) * 0.7727)));
+  }
+  .intro-course {
+    padding-block: 0;
+  }
+}

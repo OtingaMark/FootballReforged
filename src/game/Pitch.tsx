@@ -22,6 +22,8 @@ export function Pitch({
   act,
   disabled,
   lanes,
+  guide,
+  lesson = false,
 }: {
   s: State;
   move: boolean;
@@ -30,6 +32,8 @@ export function Pitch({
   act: (a: Action) => void;
   disabled: boolean;
   lanes: boolean;
+  guide?: Action;
+  lesson?: boolean;
 }) {
   const carrier = s.blue[s.ball],
     runner = s.blue[selected];
@@ -62,7 +66,9 @@ export function Pitch({
           </pattern>
         </defs>
         <rect width="68" height="88" fill="url(#stripes)" />
-        <rect x="2" width="64" y="2" height={goal - 2} fill="#ffc74433" />
+        {!lesson && (
+          <rect x="2" width="64" y="2" height={goal - 2} fill="#ffc74433" />
+        )}
         {s.level === 5 && (
           <circle
             cx={carrier.x}
@@ -96,6 +102,7 @@ export function Pitch({
           ))}
         </g>
         <path
+          visibility={lesson ? "hidden" : "visible"}
           d={"M2 " + goal + "h64"}
           stroke="#ffda74"
           strokeWidth=".45"
@@ -110,7 +117,7 @@ export function Pitch({
           fontWeight="900"
           letterSpacing=".5"
         >
-          ↑ TARGET ↑
+          {lesson ? "↑ ATTACK ↑" : "↑ TARGET ↑"}
         </text>
         {lanes &&
           s.red.map((d) => (
@@ -152,6 +159,26 @@ export function Pitch({
               ),
           )
         )}
+        {guide && (
+          <g stroke="#ffe077" fill="none" strokeWidth=".62">
+            <line
+              x1={guide.point ? s.blue[guide.to].x : carrier.x}
+              y1={guide.point ? s.blue[guide.to].y : carrier.y}
+              x2={guide.point?.x ?? s.blue[guide.to].x}
+              y2={guide.point?.y ?? s.blue[guide.to].y}
+              strokeDasharray="1.4 1"
+            />
+            <circle cx={s.blue[guide.to].x} cy={s.blue[guide.to].y} r="4.8" />
+            {guide.point && (
+              <circle
+                cx={guide.point.x}
+                cy={guide.point.y}
+                r="2.8"
+                fill="#ffe07755"
+              />
+            )}
+          </g>
+        )}
         {s.cut && (
           <line
             x1={carrier.x}
@@ -177,7 +204,13 @@ export function Pitch({
         )}
       </svg>
       {s.red.map((p) => (
-        <span key={p.number} className="opponent" style={position(p)}>
+        <span
+          key={p.number}
+          className={
+            "opponent " + (s.interceptor === p.number ? "culprit" : "")
+          }
+          style={position(p)}
+        >
           {p.number}
         </span>
       ))}
@@ -186,6 +219,8 @@ export function Pitch({
           type="button"
           key={p.number}
           aria-label={p.role + " #" + p.number}
+          aria-pressed={(move ? selected : s.ball) === i}
+          data-guide={guide?.to === i ? "true" : undefined}
           title={p.role}
           disabled={disabled}
           className={
@@ -231,7 +266,11 @@ export function Pitch({
           ×
         </span>
       )}
-      {s.status === "won" && <div className="celebrate">Press broken!</div>}
+      {s.status === "won" && (
+        <div className="celebrate">
+          {lesson ? "Well played!" : "Press broken!"}
+        </div>
+      )}
     </div>
   );
 }
