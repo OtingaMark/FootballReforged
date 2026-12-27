@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   challenge,
+  career,
   solution,
   play,
   legalMove,
@@ -22,6 +23,16 @@ for (let i = 0; i < 120; i++) {
     assert(win.earned.includes("Third man") && win.earned.includes("Switch"));
 }
 const start = challenge(22, 2);
+const final = career(5);
+assert.equal(final.system, 1);
+assert(solution(final).reduce(play, final).earned.includes("Split block"));
+assert(
+  [2, 3, 0]
+    .reduce((s, to) => play(s, { to }), start)
+    .earned.includes("Triangle"),
+);
+const runAhead = play(challenge(22, 0), { to: 3, point: { x: 34, y: 41 } });
+assert(play(runAhead, { to: 3 }).earned.includes("Through ball"));
 const pass = play(start, { to: 2 });
 assert.equal(pass.score, 10);
 assert.notDeepEqual(pass.red, start.red);

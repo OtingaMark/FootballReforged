@@ -3,6 +3,7 @@
 export type Point = { x: number; y: number };
 export type Action = { to: number; point?: Point };
 export type Player = Point & {
+  duty?: "press" | "mark" | "screen" | "recover";
   number: number;
   role: string;
   pace: number;
@@ -60,6 +61,8 @@ export const rewards = {
   "Free runner": 25,
   "Drew pressure": 20,
   "Split block": 65,
+  Triangle: 30,
+  "Through ball": 45,
 };
 type Event = keyof typeof rewards;
 export type State = {
@@ -228,6 +231,7 @@ function defend(s: State, blue: Player[], id: number, holding: boolean) {
       y: d.y + (ball.y - d.y) * 0.18,
     };
     let target: Point = shift;
+    let duty: Player["duty"] = sys === 1 ? "mark" : "screen";
     if (sys === 1) target = blue[[1, 2, 3, 4, 5][i]];
     if (sys === 2) target = { x: shift.x, y: i < 2 ? 46 : 27 };
     if (sys === 5) target = { x: shift.x, y: i < 2 ? 36 : 19 };
@@ -235,8 +239,14 @@ function defend(s: State, blue: Player[], id: number, holding: boolean) {
     if (
       (first === 0 && (sys !== 5 || ball.y < 40)) ||
       (first === 1 && (sys === 3 || trap || rush))
-    )
+    ) {
+      duty = "press";
       target = ball;
+    } else if (d.duty === "press" && distance(ball, d) > 20) {
+      // A bypassed presser recovers inside before joining the next chase.
+      duty = "recover";
+      target = { x: (ball.x + 34) / 2, y: Math.max(12, ball.y - 8) };
+    }
     const speed =
       ((3.6 + s.level * 0.45 + (rush ? 1 : 0) + (sys === 3 ? 1 : 0)) *
         d.stamina *
@@ -247,7 +257,7 @@ function defend(s: State, blue: Player[], id: number, holding: boolean) {
       target,
       Math.min(speed, Math.max(0, distance(d, target) - 3.6)),
     );
-    return { ...d, ...q, stamina: Math.max(0.65, d.stamina - 0.025) };
+    return { ...d, ...q, duty, stamina: Math.max(0.65, d.stamina - 0.025) };
   });
   return targets.map((p, i) =>
     targets.some((q, j) => j < i && distance(p, q) < 6) ? s.red[i] : p,
@@ -340,11 +350,26 @@ export function play(s: State, action: Action): State {
     if (!s.earned.includes(event)) events.push(event);
   };
   // The first line follows the two front defenders as the block shifts.
-  const firstLine = (s.red[0].y + s.red[1].y) / 2;
+  const firstLine = (s.red[0].y + (s.red[1] ?? s.red[0]).y) / 2;
   if (a.y >= firstLine && end.y < firstLine) add("Press broken");
   if (a.y >= line(s.level) && end.y < line(s.level)) add("Line break");
   if (!point) {
     const prev = s.chain[s.chain.length - 2];
+    const triangle = s.chain.slice(-3);
+    if (triangle[0] === to && new Set(triangle).size === 3) {
+      const c = s.blue[prev];
+      // Require an actual angle, not three players lined up in a relay.
+      if (Math.abs((a.x - b.x) * (c.y - b.y) - (a.y - b.y) * (c.x - b.x)) > 80)
+        add("Triangle");
+    }
+    const run = s.actions[s.actions.length - 1];
+    if (run?.point && run.to === to && a.y > b.y + 9) {
+      const markers = s.red.filter((d) => d.y > b.y && d.y < a.y);
+      const side = (d: Player) =>
+        d.x - (a.x + ((b.x - a.x) * (d.y - a.y)) / (b.y - a.y));
+      if (markers.some((d) => side(d) > 0) && markers.some((d) => side(d) < 0))
+        add("Through ball");
+    }
     if (prev === to) add("One-two");
     else if (
       prev !== undefined &&
@@ -428,6 +453,14 @@ export function solution(start: State) {
     queue = next.sort((a, b) => value(b) - value(a)).slice(0, 20);
   }
   return null;
+}
+// Fixed career puzzles stay comparable across devices and retries.
+export function career(level: number) {
+  return challenge(
+    [122, 123, 124, 125, 126, 79907][level],
+    level,
+    [0, 0, 2, 3, 4, 1][level],
+  );
 }
 export function challenge(seed: number, level: number, system = level) {
   for (let i = 0; i < 12; i++) {
