@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "msedge" });
 const url = "http://localhost:5173";
 const routes = {
-  "/": "Can Northbank",
+  "/": "Break the",
+  "/predictor": "Can Northbank",
+  "/games": "Games",
   "/fixtures": "Fixtures",
   "/results": "Full time",
   "/leaderboard": "Leaderboard",
@@ -48,19 +50,34 @@ try {
         .getByRole("link", { name, exact: true })
         .click();
     }
-    await nav("Fixtures");
+    await nav("Games");
+    await check("/games");
+    assert.equal(await page.locator("[data-game]").count(), 4);
+    assert.equal(
+      await page.getByText("Coming soon", { exact: true }).count(),
+      3,
+    );
+    assert.equal(await page.locator(".shelf a,.shelf button").count(), 0);
+    await nav("Predictor");
+    await check("/predictor");
+    const tab = (name) =>
+      page
+        .locator(".predictor-links")
+        .getByRole("link", { name, exact: true })
+        .click();
+    await tab("Fixtures");
     await check("/fixtures");
     assert.equal(
-      await page.locator("nav [aria-current]").innerText(),
+      await page.locator(".predictor-links [aria-current]").innerText(),
       "Fixtures",
     );
-    await nav("Results");
+    await tab("Results");
     await check("/results");
     await page.goBack();
     await check("/fixtures");
     await page.goForward();
     await check("/results");
-    await nav("Fixtures");
+    await tab("Fixtures");
     await page.locator(".match").first().click();
     const score = page.getByRole("spinbutton").first();
     await score.fill("4");
@@ -72,9 +89,10 @@ try {
     await page.getByRole("link", { name: /Northbank FC 4/ }).click();
     await check("/fixtures");
     assert.equal(await score.inputValue(), "4");
-    await nav("Leaderboard");
+    await nav("Leaderboards");
     await check("/leaderboard");
     assert.equal(await page.locator(".rank").count(), 7);
+    assert.equal(await page.locator(".game-ranks .rank").count(), 0);
     assert.deepEqual(errors, []);
     console.log(width, "passed");
     await page.close();

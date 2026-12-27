@@ -74,6 +74,7 @@ try {
   page.setDefaultTimeout(9000);
   const routes = [
     "/",
+    "/predictor",
     "/fixtures",
     "/results",
     "/leaderboard",
@@ -81,6 +82,12 @@ try {
     "/profile",
     "/login",
     "/register",
+    "/games",
+    "/games/break-the-press",
+    "/games/break-the-press/training",
+    "/games/break-the-press/career",
+    "/games/break-the-press/daily",
+    "/games/break-the-press/results",
   ];
   async function visit(route) {
     const response = await page.goto(url + route);
@@ -147,6 +154,10 @@ try {
     assert((await visit(route)).fromServiceWorker());
     await page.getByText(/Offline · Demo data/).waitFor();
   }
+  await visit("/games/break-the-press/training");
+  await page.getByLabel("Pivot #6").click();
+  await page.getByLabel("Left wing #11").click();
+  await page.getByText("Retry", { exact: true }).waitFor();
   await visit("/fixtures?match=0");
   const score = page.getByRole("spinbutton").first();
   await score.fill("4");

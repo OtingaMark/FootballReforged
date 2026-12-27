@@ -20,12 +20,21 @@ try {
   page.setDefaultTimeout(7000);
   const url = "http://localhost:5197";
   let profile = "Asia/Dubai";
+  const practice = [];
   const user = {
     id: "00000000-0000-0000-0000-000000000001",
     email: "test@example.com",
   };
   await page.route("http://127.0.0.1:54321/**", async (route) => {
     const req = route.request();
+    if (req.url().includes("/press_practice")) {
+      if (req.method() === "POST") {
+        const row = req.postDataJSON();
+        assert.equal(row.member, user.id);
+        practice.push(row);
+      }
+      return route.fulfill({ json: practice });
+    }
     const auth = req.url().includes("/auth/");
     if (req.method() === "PATCH") {
       assert(req.url().includes(user.id));
@@ -94,7 +103,28 @@ try {
   await page.getByLabel("Password").fill("test-only");
   await page.locator("form").getByRole("button", { name: "Sign in" }).click();
   await page.getByText(/Exact score · 5 pts/).waitFor();
-  await page.getByRole("link", { name: "Matchday", exact: true }).click();
+  await page.goto(url + "/games/break-the-press/training");
+  await page.getByLabel("Pivot #6").click();
+  const posted = page.waitForResponse(
+    (r) =>
+      r.url().includes("press_practice") && r.request().method() === "POST",
+  );
+  await page.getByLabel("Left wing #11").click();
+  await posted;
+  assert.equal(practice[0].result.id, "training0");
+  // Remove just this test account's browser copy to simulate a fresh device.
+  await page.evaluate(
+    (id) => localStorage.removeItem("fr.press.v1." + id),
+    user.id,
+  );
+  await page.reload();
+  await page
+    .getByText(new RegExp("Best " + practice[0].result.score + " pts"))
+    .waitFor();
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Predictor", exact: true })
+    .click();
   await page.getByText("Times shown in Dubai").waitFor();
   const saved = page.waitForResponse((r) => r.request().method() === "PATCH");
   await select("London", /Europe\/London/);
