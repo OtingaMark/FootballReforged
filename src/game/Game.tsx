@@ -27,6 +27,7 @@ import "./game.css";
 import { Introduction, LearningProgress, Tutorial } from "./Tutorial";
 import { alternative, describe, hint, reason } from "./coach";
 import { attempt } from "./study";
+import { Official, OfficialReplay } from "./Official";
 
 const modes = [
   [
@@ -191,7 +192,13 @@ function BoardGame({
   board: Board;
   shuffle: () => void;
 }) {
-  const { user, study } = useSession();
+  const { user, study, eligibility } = useSession();
+  const [officialReplay, open] = useState<State[] | null>(null);
+  const seen = eligibility.seen(board.day);
+  const { setDay } = eligibility;
+  useEffect(() => {
+    if (mode === "daily") setDay(board.day);
+  }, [mode, board.day, setDay]);
   const [hints, count] = useState(0);
   const [frames, setFrames] = useState([start]);
   const [frame, review] = useState<number | null>(null);
@@ -250,7 +257,7 @@ function BoardGame({
       study.add(attempt(next, [0, 5, 1, 2, 3, 5][level], "game", hints));
     if (next.status !== "playing") store(record(data, next, id, title));
     if (next.status === "won") {
-      if (isDaily && board.ranked && user) {
+      if (isDaily && board.ranked && user && eligibility.canRank(board.day)) {
         status("Verifying…");
         void submitDaily(board.day, next.actions)
           .then(status)
@@ -258,6 +265,8 @@ function BoardGame({
       }
     }
   }
+  if (officialReplay)
+    return <OfficialReplay frames={officialReplay} close={() => open(null)} />;
   return (
     <div className="wrap press play">
       <div className="gamehead">
@@ -393,7 +402,9 @@ function BoardGame({
               <>
                 <p>{s.earned.join(" · ")}</p>
                 <Share result={data.last} />
-                <p>{sync || "Local result"}</p>
+                <p>
+                  {isDaily && seen ? "Practice result" : sync || "Local result"}
+                </p>
               </>
             )}
           </div>
@@ -421,6 +432,9 @@ function BoardGame({
               </button>
             </div>
           )}
+          {isDaily && (
+            <Official day={board.day} start={start} seen={seen} open={open} />
+          )}
           {isDaily ? (
             <p>
               {board.ranked
@@ -429,6 +443,11 @@ function BoardGame({
               {!user && board.ranked
                 ? " · Sign in before playing to rank."
                 : ""}
+              {board.ranked &&
+                user &&
+                !seen &&
+                !eligibility.canRank(board.day) &&
+                " · Eligibility unconfirmed. Practice only."}
             </p>
           ) : (
             <div className="levels">

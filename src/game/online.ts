@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { utcDay } from "./daily";
 import type { Action } from "./engine";
+import { revealed } from "./eligibility";
 const endpoint = "/.netlify/functions/press";
 export type Board = { day: string; ranked: boolean; top?: number[] };
 
@@ -32,7 +33,7 @@ export function useBoard() {
 }
 export async function submitDaily(day: string, actions: Action[]) {
   const token = (await supabase?.auth.getSession())?.data.session?.access_token;
-  if (!token || !navigator.onLine) throw Error();
+  if (!token || !navigator.onLine || revealed(day)) throw Error();
   const r = await fetch(endpoint, {
     method: "POST",
     headers: {

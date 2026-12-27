@@ -98,11 +98,36 @@ try {
   await page.reload();
   await page.getByText("Times shown in New York").waitFor();
   await page.setViewportSize({ width: 1280, height: 900 });
+  const day = new Date().toISOString().slice(0, 10);
+  let revealed = false;
+  await page.route("**/.netlify/functions/press", async (route) => {
+    if (route.request().method() === "POST") {
+      assert.equal(route.request().headers().authorization, "Bearer test");
+      revealed ||= route.request().postDataJSON().operation === "reveal";
+    }
+    await route.fulfill({ json: { day, ranked: true, top: [], revealed } });
+  });
+  await page.evaluate(
+    (day) => localStorage.setItem("fr.press.reveal." + day, "1"),
+    day,
+  );
+  const migrated = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/functions/press") && r.request().method() === "POST",
+  );
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill("test-only");
   await page.locator("form").getByRole("button", { name: "Sign in" }).click();
   await page.getByText(/Exact score · 5 pts/).waitFor();
+  await migrated;
+  assert(revealed);
+  await page.evaluate(
+    (day) => localStorage.removeItem("fr.press.reveal." + day),
+    day,
+  );
+  await page.goto(url + "/games/break-the-press/daily");
+  await page.getByText("SOLUTION REVEALED — PRACTICE ONLY").waitFor();
   await page.goto(url + "/games/break-the-press/training");
   await page.getByLabel("Pivot #6").click();
   const posted = page.waitForResponse(

@@ -1,4 +1,13 @@
 import assert from "node:assert/strict";
+import { daily, official } from "../src/game/daily.ts";
+for (let i = 1; i < 32; i++) {
+  const day = "2026-12-" + String(i).padStart(2, "0");
+  const s = daily(day),
+    frames = official(day, s);
+  assert.equal(frames.at(-1).status, "won");
+  assert.deepEqual(frames, official(day, s));
+  assert.equal(official(day, { ...s, seed: s.seed + 1 }), null);
+}
 import {
   lessonFrames,
   lessonTurn,

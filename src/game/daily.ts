@@ -1,9 +1,35 @@
-import { challenge, play, type Action } from "./engine.ts";
+import {
+  challenge,
+  play,
+  solution,
+  type Action,
+  type State,
+} from "./engine.ts";
 
 export const utcDay = (now = new Date()) => now.toISOString().slice(0, 10);
 export function daily(day: string) {
   const seed = Number(day.replace(/-/g, ""));
   return challenge(seed, 1 + (seed % 5), (seed * 7) % 6);
+}
+
+// Rebuild from the UTC challenge, never from a player's partial attempt.
+// Refuse a stale build, seed mismatch, illegal step or incomplete replay.
+export function official(day: string, start: State) {
+  const initial = daily(day);
+  if (JSON.stringify(initial) !== JSON.stringify(start)) return null;
+  const route = solution(initial);
+  if (!route) return null;
+  const frames = [initial];
+  for (const action of route) {
+    const before = frames[frames.length - 1];
+    const after = play(before, action);
+    if (before === after || after.status === "lost") return null;
+    frames.push(after);
+  }
+  const end = frames[frames.length - 1];
+  return end.status === "won" && verify(day, route) === end.score
+    ? frames
+    : null;
 }
 
 // Accept only decisions. Neither scores nor player coordinates supplied by

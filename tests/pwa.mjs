@@ -85,6 +85,7 @@ try {
     "/games",
     "/games/break-the-press",
     "/games/break-the-press/training",
+    "/games/break-the-press/learn",
     "/games/break-the-press/career",
     "/games/break-the-press/daily",
     "/games/break-the-press/results",

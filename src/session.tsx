@@ -11,6 +11,7 @@ import { useTimezone } from "./Timezone";
 import { useOnline } from "./Pwa";
 import { usePractice } from "./game/usePractice";
 import { useStudy } from "./game/useStudy";
+import { useEligibility } from "./game/eligibility";
 
 export const logo = "/icons/mascot-512.png";
 export type Draft = [string, string];
@@ -82,6 +83,7 @@ function useSessionData() {
   const online = useOnline();
   const practice = usePractice(account.user?.id, online);
   const study = useStudy(account.user?.id, online);
+  const eligibility = useEligibility(account.user?.id, online);
   // Drafts belong to the browser tab and kickoff instant. A new round must
   // never inherit a score just because it features the same teams.
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() => {
@@ -100,7 +102,7 @@ function useSessionData() {
       /* In-memory drafts survive route changes even when storage is blocked. */
     }
   }
-  return { pref, ...account, drafts, save, practice, study };
+  return { pref, ...account, drafts, save, practice, study, eligibility };
 }
 const Context = createContext<ReturnType<typeof useSessionData> | null>(null);
 export function Session({ children }: { children: ReactNode }) {
