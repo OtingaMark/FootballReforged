@@ -2,6 +2,8 @@
 
 **Status** Awaiting independent testing. No human feedback has been recorded.
 
+Start at /games/break-the-press/learn. Observe whether a beginner can complete each solo objective without prompts. Check the recommended retry after a mistake. Compare the dashed line and receiver in an offside replay against the board before release. Verify a single penalty. On a disposable test account cancel the Daily Press reveal once, then confirm and verify that the account stays practice-only after reload for that UTC day.
+
 Start at [Games](http://localhost:5173/games) on the computer running the app. A separate phone needs a reachable preview URL. Use the same /games path. No account is required. Avoid coaching the player during the first attempt.
 
 ## Tasks for the player

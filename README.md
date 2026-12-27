@@ -2,6 +2,28 @@
 
 Watch. Predict. Compete. Reforge.
 
+## Latest game updates
+
+Open `/games/break-the-press/learn` for the six Training Ground lessons. Apply `004_press_learning.sql` and `005_press_reveals.sql` after 003. Confirming a Daily Press solution makes that day practice-only and removes the member's ranked result. Guest restrictions rely on local storage.
+
+The pass resolver follows [IFAB Law 11](https://www.theifab.com/laws/latest/offside/). Player centres approximate playable body parts. Blue attacks up the board. The engine snapshots the ball, receiver and actual second-last opponent on release. A completed reception beyond both in the attacking half ends the attack with the usual 50-point loss. An intercepted or overhit pass never reaches that receiver. Replay reconstructs the same snapshot. Two deep players hold their positions behind the pressing unit, so historical routes and point totals can change. Release client and verifier together. Direct restarts, deflections, saves and interference have rule tests but no separate animated events or free-kick placement in this puzzle.
+
+## Career Mode Companion
+
+Open `/games/career-mode-companion`. Apply `006_career.sql` after 005 for account saves. Guest careers stay in browser storage and do not migrate automatically. Member saves require connectivity and use owner-scoped Supabase rows with a 500 KB limit per save. Concurrent edits are last-write-wins. Use one currency and enter seasons chronologically. Realism checks use your declared fit and limits. Verify free-text restrictions yourself before accepting an objective.
+
+### Optional server adapters
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for authentication. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. Configure each approved HTTPS adapter separately with `CAREER_ASSISTANT_URL` and `CAREER_ASSISTANT_KEY`, `CAREER_RESEARCH_URL` and `CAREER_RESEARCH_KEY`, or `CAREER_IMAGE_URL` and `CAREER_IMAGE_KEY`. No vendor is bundled. Plain Vite supports the local tools. Use Netlify Functions to test live integrations.
+
+Adapters receive authenticated JSON POSTs with a provider bearer key. Research receives club, country and question. Assistant receives the question, settings without manager name and up to 12 recent entries. Require the adapter to explain tradeoffs, offer alternatives, respect restrictions, ask for missing edition details and separate facts from advice. Image receives a data URL only after submission. Extract text into editable notes and confirm before saving. Use approved retention terms and exclude personal information from free text and screenshots.
+
+Return one claim type per response as JSON with text, label and sources. Labels are Historical fact, Current fact, Estimate, Game assumption or Creative suggestion. Sources contain HTTPS url and optional ISO date. Facts and research require citations. The UI flags undated or older sources. Retrieval dates do not establish accuracy. The built-in archive covers only Liverpool and Everton. Calls time out after 12 seconds. The five requests per member per minute limit applies per warm function instance. Add a shared gateway quota before enabling billable usage.
+
+### Verification
+
+Run `npm test`, `npm run build` and `npm run test:pwa`. With Vite on port 5173 run `npm run test:career`, `npm run test:learning`, `npm run test:game`, `node tests/home.mjs` and `node tests/platform.mjs`. For independent testing, compare two clubs across reloads, edit a season fee, check totals, reproduce a challenge by seed and test ownership across two accounts. In staging verify provider citations and confirm that cancelling an extracted draft leaves the journal unchanged.
+
 An independent portfolio project by Mark Otinga. The React application uses React Router, TypeScript, Vite, Tailwind CSS, Barlow Condensed and DM Sans.
 
 ## Pages
