@@ -1,4 +1,5 @@
-export const key = "fr.pattern.v1";
+// Legacy multiplier scores and lesson flags are not comparable with Simple Mode.
+export const key = "fr.pattern.simple.v1";
 export function read(day = "") {
   const empty = { best: 0, sound: false, taught: false };
   try {
