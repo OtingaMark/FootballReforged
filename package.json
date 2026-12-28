@@ -6,8 +6,9 @@
   "scripts": {
     "icons": "node scripts/icons.mjs",
     "test:pwa": "node tests/pwa.mjs",
-    "test": "node tests/time.mjs && node tests/database.mjs && node tests/press.mjs && node tests/press-api.mjs && node tests/learning.mjs && node tests/career.mjs && node tests/pattern.mjs",
-    "test:pattern": "node tests/pattern-browser.mjs",
+    "test": "node tests/time.mjs && node tests/database.mjs && node tests/press.mjs && node tests/press-api.mjs && node tests/learning.mjs && node tests/career.mjs && node tests/pattern.mjs && node tests/pattern-levels.mjs && node tests/pattern-rank.mjs",
+    "test:pattern-sim": "node tests/pattern-sim.mjs",
+    "test:pattern": "node tests/pattern-browser.mjs && node tests/pattern-ranking-browser.mjs",
     "test:career": "node tests/career-browser.mjs",
     "test:learning": "node tests/learn-browser.mjs",
     "test:game": "node tests/game-browser.mjs",

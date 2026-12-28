@@ -76,6 +76,31 @@ try {
     await tap(button("Pause"));
     await tap(button("Start Daily Pattern"));
     await page.getByText(/unverified/).waitFor();
+    await tap(button("Levels"));
+    assert(await page.locator(".xi-map button").nth(1).isDisabled());
+    await tap(page.locator(".xi-map button").first());
+    await tap(button("Show me a move"));
+    await tap(page.locator(".star").first());
+    await page.getByText("Level complete", { exact: true }).waitFor();
+    await tap(button("Next level"));
+    await tap(page.locator(".xi-map button").nth(1));
+    const squares = () =>
+      page
+        .locator("[data-square]")
+        .evaluateAll((ns) => ns.map((n) => n.getAttribute("aria-label")));
+    const layout = await squares();
+    await page.reload();
+    await tap(button("Levels"));
+    await tap(button("Resume level 2"));
+    assert.deepEqual(await squares(), layout);
+    await tap(button("Rankings"));
+    await page.getByText("Global rankings are not configured here.").waitFor();
+    await page.context().setOffline(true);
+    await page.getByText(/Offline. Global positions/).waitFor();
+    await page.context().setOffline(false);
+    await tap(button("Start Arena"));
+    assert.equal(await button("Undo").count(), 0);
+    assert.equal(await button("Show me a move").count(), 0);
     await page.close();
     console.log(
       width,
