@@ -1,15 +1,5 @@
-.xi-side > button {
-  width: 100%;
-  margin-bottom: 6px;
-}
-.xi-side > p {
-  text-align: center;
-  color: var(--color-muted);
-  font-size: 12px;
-}
 .xi-link,
-.xi-head,
-.xi-actions {
+.xi-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -34,243 +24,204 @@
   margin: 6px 0;
 }
 .xi {
-  width: min(94%, 760px);
-  margin: 14px auto 40px;
-}
-.xi-head {
-  margin-bottom: 10px;
+  width: min(94%, 400px);
+  margin: 12px auto 32px;
+  text-align: center;
 }
 .xi-head h1 {
-  font-size: clamp(28px, 6vw, 48px);
+  font-size: 32px;
   margin-right: auto;
 }
-.xi-head div {
-  text-align: right;
+.xi-head span {
+  font-size: 12px;
+  color: #a5aec0;
+  min-width: 50px;
 }
 .xi strong {
   font: 800 28px/1 var(--font-display);
+  color: #85f5bd;
   display: block;
 }
-.xi small {
-  color: #a5aec0;
-  font-size: 11px;
+.xi-head strong {
+  color: #f4f1ea;
 }
-.xi button,
-.xi summary {
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 10px;
-  background: #17243d;
+.xi h3 {
+  font: 700 clamp(18px, 5.8vw, 24px)/1.1 var(--font-display);
+  margin: 10px auto 4px;
+}
+.xi-sub {
+  color: #c2cbdb;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.xi button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 8px;
+  background: #17243d;
+  border-radius: 10px;
   font-weight: 700;
   touch-action: manipulation;
-  cursor: pointer;
 }
-.xi button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.xi button:focus-visible,
-.xi summary:focus-visible {
-  outline: 3px solid #ffdb80;
+.xi button:focus-visible {
+  outline: 3px solid #ffd267;
   z-index: 3;
 }
-.xi-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 390px) minmax(280px, 1fr);
-  gap: 22px;
-}
-.xi-field {
-  position: relative;
-  align-self: start;
+.xi button:disabled {
+  opacity: 0.6;
 }
 .xi-pitch {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(8, 1fr);
-  aspect-ratio: 3/4;
   position: relative;
-  border: 2px solid #80bbac;
-  border-radius: 10px;
-  background:
-    repeating-linear-gradient(#ffffff05 0 12.5%, transparent 12.5% 25%),
-    linear-gradient(#12604e, #103f3d);
-  isolation: isolate;
-}
-.xi-pitch svg {
-  position: absolute;
-  inset: 0;
-  color: #ffffff50;
-  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  aspect-ratio: 1;
+  gap: 3px;
+  width: min(100%, max(256px, 45svh));
+  margin: auto;
+  padding: 6px;
+  background: #0b3e36;
+  border-radius: 14px;
+  border: 1px solid #6ab196;
 }
 .xi-pitch button {
   position: relative;
-  min-width: 0;
-  min-height: 0;
-  border-radius: 5px;
-  border: 1px solid #ffffff20;
-  background: transparent;
-  z-index: 1;
+  padding: 0;
+  background: #155d4b;
+  border: 1px solid #ffffff16;
+  font-size: 26px;
+}
+.xi-pitch button:nth-child(10n + 1),
+.xi-pitch button:nth-child(10n + 3),
+.xi-pitch button:nth-child(10n + 5),
+.xi-pitch button:nth-child(10n + 7),
+.xi-pitch button:nth-child(10n + 9) {
+  background: #196753;
+}
+.xi-pitch button.legal {
+  border: 1px dashed #99d5bb;
 }
 .xi-pitch button.good {
-  background: #b8ffe555;
-  outline: 2px solid #afffc8;
+  background: #307c58;
 }
 .xi-pitch button.bad {
-  background: #ef263855;
-  outline: 2px dashed #ff918b;
+  outline: 2px solid #ef2638;
 }
 .xi-pitch button.star {
-  color: #ffda76;
-  font-size: 24px;
-  border: 2px dashed;
-}
-.xi-pitch b,
-.xi-tray b {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #f4f1ea;
+  background: #ffd267;
   color: #0b1428;
-  width: 72%;
-  aspect-ratio: 1;
-  border: 2px solid #b6d1ea;
-  box-shadow: 0 3px #08183285;
-  font-weight: 900;
+  border: 2px solid white;
 }
-.xi-pitch b.def {
-  background: #b1152a;
-  color: white;
-  border: 2px solid #ff8990;
-  border-radius: 32%;
-  font-size: 24px;
+.xi-pitch b {
+  background: #ba2031;
+  border-radius: 10px;
+  width: 80%;
 }
-.xi-cover {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  text-align: center;
-  justify-items: center;
-  padding: 20px;
-  gap: 15px;
-  background: #0b1428ef;
-  z-index: 5;
+.xi .lucide-shirt {
+  fill: #f4f1ea;
+  stroke: #0b1428;
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.3;
 }
-.xi-cover button {
-  background: #c51c31;
-  padding: 0 26px;
+.xi-status {
+  padding: 7px 0;
+  font-weight: 700;
 }
-.xi-call {
-  padding: 10px 0;
-  min-height: 60px;
-  font-weight: 600;
+.xi-status strong {
+  font-size: 22px;
 }
-.xi-call div {
-  color: #8ef6c2;
+.xi button.xi-tray,
+.xi-end button,
+.xi dialog button:first-of-type {
+  width: 100%;
+  background: #c61f34;
+  min-height: 50px;
+  font-size: 16px;
+}
+.xi button.xi-tray[aria-pressed="true"] {
+  background: #164939;
+  outline: 2px solid #71dda8;
+}
+.xi-tools {
   display: flex;
-  gap: 10px;
-  align-items: center;
-  font-size: 12px;
-  margin-bottom: 4px;
+  gap: 6px;
+  margin-top: 8px;
 }
-.xi-call strong {
-  white-space: nowrap;
+.xi-tools button {
+  flex: auto;
+  font-size: 13px;
 }
-.xi-tray {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+.xi dialog {
+  margin: auto;
+  padding: 20px;
+  background: #111c32;
+  color: #f4f1ea;
+  border-radius: 18px;
+  width: min(94%, 380px);
 }
-.xi-tray button {
-  touch-action: none;
-  height: 88px;
-  border: 1px solid #354561;
-  user-select: none;
+.xi dialog::backdrop {
+  background: #050c1dd9;
 }
-.xi-tray button[aria-pressed="true"] {
-  background: #234845;
-  border: 2px solid #81edbe;
+.xi dialog button {
+  width: 100%;
+  margin-top: 7px;
 }
-.xi-tray span {
-  display: grid;
-  gap: 2px;
-}
-.xi-tray b {
-  width: clamp(18px, 5.3vw, 20px);
-  font-size: 10px;
-  border-width: 1px;
-}
-.xi-actions {
+.xi dialog p,
+.xi-end p {
   margin: 10px 0;
 }
-.xi-actions button {
-  flex: 1;
+.xi-end h2 {
+  justify-content: center;
 }
-.xi-actions button:last-child {
-  background: #b91930;
+.xi-examples {
+  display: flex;
+  justify-content: space-around;
 }
-.xi details p {
-  padding: 6px 0;
-  color: #a5aec0;
+.xi-examples div {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  gap: 2px;
 }
-.xi details b {
-  color: white;
+.xi-examples span {
+  background: #155d4b;
+  height: 34px;
+  border-radius: 4px;
 }
-.xi summary {
-  background: transparent;
-  text-decoration: underline;
+.xi-lines {
+  position: absolute;
+  inset: 5px;
+  width: calc(100% - 10px);
+  pointer-events: none;
+  fill: #ffdf6a14;
+  stroke: #ffdf6a;
+  stroke-width: 1;
+  stroke-dasharray: 2 1;
 }
-@media (max-width: 680px) {
-  .xi {
-    max-width: min(390px, max(270px, 41svh));
-  }
-  .xi-layout {
-    display: block;
-  }
-  .xi-head {
-    gap: 4px;
-  }
-  .xi-head small {
-    display: block;
-    max-width: 92px;
-  }
-  .xi-head h1 {
-    font-size: 26px;
-  }
-  .xi-call {
-    font-size: 13px;
-  }
+.xi-pitch i {
+  position: absolute;
+  opacity: 0;
+}
+.xi-pitch button.cleared {
+  box-shadow: inset 0 0 0 2px #ffdf6a;
 }
 @media (prefers-reduced-motion: no-preference) {
   .xi-pitch i {
-    position: absolute;
-    inset: 8%;
-    border: 3px solid #98ffc4;
-    border-radius: 50%;
-    animation: xi-clear 0.45s ease-out forwards;
-    pointer-events: none;
+    animation: xi-go 0.85s both;
   }
-  .xi-call div {
-    animation: xi-rise 0.24s ease-out;
-  }
-  @keyframes xi-clear {
-    from {
-      background: #98ffc4;
-      transform: scale(0.6);
+  @keyframes xi-go {
+    0%,
+    55% {
+      opacity: 1;
+      transform: scale(1);
     }
-    to {
+    100% {
       opacity: 0;
-      transform: scale(1.35);
-    }
-  }
-  @keyframes xi-rise {
-    from {
-      transform: translateY(5px);
-      opacity: 0.4;
+      transform: scale(0.45);
     }
   }
 }

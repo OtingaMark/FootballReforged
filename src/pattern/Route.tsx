@@ -8,7 +8,7 @@ export function PatternLink() {
     <Link to="/games/pattern-xi" data-game="pattern-xi" className="xi-link">
       <span>
         <small>06 / Spatial puzzle</small>
-        <h3>{title}</h3>Place players, connect shapes and clear space.
+        <h3>{title}</h3>Make triangles. Clear players. Score points.
       </span>
       <b>Play ↗</b>
     </Link>

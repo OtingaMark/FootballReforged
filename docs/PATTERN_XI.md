@@ -1,32 +1,18 @@
-# PATTERN XI playtest
+# Pattern XI · Simple Mode
 
-Run `npm run dev` and open http://localhost:5173/games/pattern-xi. Run `npm test` for rules and `npm run test:pattern` with Vite running for the Edge touch and mouse checks.
+Run npm run dev and open http://localhost:5173/games/pattern-xi. Run npm test and npm run test:pattern for rule checks and Edge touch/desktop checks.
 
-## Rules
+Make triangles. Clear players. Score points. Beat your best before the next piece has nowhere to go.
 
-Coordinates start at the top left. Rotate before placing the top-left shirt. A three-piece hand refills only when empty. Unplaceable pieces may wait or cost up to 50 points to discard while another fits. If all remaining pieces fail in all rotations, the round ends.
+```
+· ● ·       ● · ●
+● · ●       · ● ·
+```
 
-For any origin (x,y), offsets below are in cells.
+Each shape occupies three squares in a 3×2 window. Dots are unrestricted. Score 100 per completed triangle, clear the union once, leave every other shirt alone. The dashed outline remains until the next selection. Help shows both shapes. A star indicates a suggested destination. Tap the left square of a pair. Undo reverses one unassisted placement, keeping personal records.
 
-- Triangle, 100. From the apex use (−1,d) and (1,d) with the same d of +1 or −1.
-- Staggered line, 140. Add (1,d) and (2,2d) with the same d of +1 or −1.
-- Overload, 120. At least three shirts in a 2×2 window outnumber defenders.
-- Midfield box, 180. All four cells of a 2×2 window are CM or AM.
-- Front three, 200. LW, ST and RW in that order in three consecutive columns of one row.
-- Diamond, 220. The four orthogonal neighbours of an empty centre.
+The old six shapes, role requirements, rotating pieces, discard cost, multipliers and changing pressure have been retired from both modes. Single shirts alone can never run out of legal moves because a full pitch would contain triangles. Every fourth turn supplies a horizontal pair, with no skip or replacement. Red crosses stay fixed. Daily adds two fixed markers using the UTC date. Unlimited retries and undo are allowed. Best scores are local and unverified. Simple Mode uses separate records so old multiplier scores remain untouched.
 
-Only sets involving new shirts score. Identical cell sets keep the highest award. Multiply the sum by the number of distinct sets and clear their union. Three defenders start on the pitch. Each 1,000 points earns another defender for the opposition, at most one per move and ten extra per game. They only enter unused spaces.
+## Independent test pending
 
-Daily Pattern uses UTC date, a reproducible tray sequence and unlimited retries. Local daily bests are unverified and separate from Endless. The date stays fixed through a round. Select the mode again for a new day.
-
-## Human checks
-
-Open /games/pattern-xi with a fresh browser profile. Let a tester play unaided and record the first hesitation, illegal placement and voluntary retry. Check again with reduced motion and touch only at 360px.
-
-- Can they explain the goal within 15 seconds and make a first pattern unaided?
-- Does the first clear feel satisfying? Can they explain the points and identify the open cells?
-- Is rotation predictable? Can they tell a blocked piece from a blocked placement?
-- Can they play with one finger without horizontal scrolling?
-- Does a full pitch encourage a retry? Does planning remain interesting after 10–15 minutes?
-
-No independent playtest has been recorded. Triangles originally pointed sideways too, making a diamond impossible to finish one shirt at a time. The prototype limits the apex to above or below its base. The scripted lesson now starts without completed shapes.
+Use a fresh profile at 360px. Observe silently. Ask the tester afterwards to explain the objective, points, disappearing shirts and end condition. Record time to first explanation (target 10 seconds), time to first triangle (20 seconds), any missed taps or confusion around pairs, and whether they voluntarily choose Play Again. Repeat with reduced motion. No human results have been recorded.

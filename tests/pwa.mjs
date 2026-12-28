@@ -156,9 +156,14 @@ try {
   for (const route of routes) {
     assert((await visit(route)).fromServiceWorker());
     if (route === "/games/pattern-xi") {
-      await page.locator('[data-piece="0"]').click();
-      await page.locator('[data-square="39"]').click();
-      await page.locator(".xi-call").getByText(/Triangle/).first().waitFor();
+      for (const index of [16, 18, 12]) {
+        await page.locator(".xi-tray").click();
+        await page.locator('[data-square="' + index + '"]').click();
+      }
+      await page
+        .locator(".xi-status")
+        .getByText(/Triangle complete/)
+        .waitFor();
     }
     await page.getByText(/Offline · Demo data/).waitFor();
   }
