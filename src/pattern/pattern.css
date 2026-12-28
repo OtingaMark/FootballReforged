@@ -225,3 +225,87 @@
     }
   }
 }
+.xi-queue,
+.xi-rank {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 9px;
+  font-size: 13px;
+  border-top: 1px solid #26334a;
+  color: #a5aec0;
+}
+.xi-queue b,
+.xi-rank b {
+  color: #f4f1ea;
+}
+.xi-queue span:first-child,
+.xi-queue span:first-child b,
+.xi-rank.mine,
+.xi-status small {
+  color: #85f5bd;
+}
+.xi-status small {
+  display: block;
+}
+.xi-level .xi-pitch button:has(b) {
+  background: #0e2e30;
+  border: none;
+}
+.xi-level .xi-pitch b {
+  background: none;
+  font-size: 18px;
+  color: #8bb0ae;
+}
+.xi-map {
+  max-height: 43svh;
+  overflow: auto;
+}
+.xi-map button {
+  justify-content: space-between;
+  text-align: left;
+}
+.xi-map button:disabled {
+  color: #a5aec0;
+}
+.xi dialog input {
+  display: block;
+  width: 100%;
+  background: #0b1428;
+  border: 1px solid #a5aec0;
+  padding: 10px;
+  border-radius: 8px;
+}
+.xi dialog {
+  max-height: 90svh;
+  overflow-y: auto;
+}
+.xi-head small {
+  font-size: 18px;
+}
+.xi-tools button:disabled {
+  cursor: default;
+}
+@media (max-height: 780px) {
+  .xi-pitch {
+    width: min(100%, max(256px, 39svh));
+  }
+  .xi-queue {
+    padding-block: 4px;
+  }
+  .xi-status {
+    padding: 4px;
+  }
+}
+.xi-pitch button.partner {
+  box-shadow: inset 0 0 0 3px #ffd267;
+}
+.xi-status small {
+  font-weight: 700;
+}
+.xi-map button b {
+  white-space: nowrap;
+}
+.xi-map button:focus-visible {
+  outline-offset: -3px;
+}
