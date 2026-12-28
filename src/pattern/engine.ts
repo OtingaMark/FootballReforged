@@ -14,7 +14,7 @@ export const diagrams = [
   [1, 3, 5],
   [0, 2, 4],
 ];
-const masks: number[][] = [];
+export const masks: number[][] = [];
 for (let row = 0; row < width - 1; row++)
   for (let col = 0; col < width - 2; col++) {
     for (const shape of diagrams)
@@ -73,6 +73,32 @@ export function play(g: Game, i: number): Game {
   next.over = legal(next).length === 0;
   return next;
 }
+export const upcoming = (turn: number) => [
+  size(turn),
+  size(turn + 1),
+  size(turn + 2),
+];
+// Highlight only supplied teammates for the requested move, never an unrelated near miss.
+export function partners(g: Game, i: number) {
+  if (i < 0) return [];
+  const next = play(g, i);
+  return next.last.flat().filter((j) => g.board[j] === "player");
+}
+export function explain(g: Game, i: number) {
+  const h = play(g, i);
+  if (h === g) return "";
+  if (h.last.length)
+    return (
+      "The star completes " +
+      (h.last.length === 1 ? "a triangle." : h.last.length + " triangles.")
+    );
+  if (h.over) return "This move leaves no space for the next piece.";
+  if (legal(h).some((j) => play(h, j).last.length))
+    return "This leaves a scoring move for the next piece.";
+  if (size(h.turn) === 2)
+    return "This keeps two side-by-side spaces for the pair.";
+  return "This leaves room for the next player.";
+}
 export function hint(g: Game) {
   let best = -1,
     score = -1;
@@ -86,7 +112,11 @@ export function hint(g: Game) {
             Number(m.filter((j) => next.board[j] === "player").length === 2),
       0,
     );
-    const rank = next.last.length * 100 + progress + (next.over ? 0 : 30);
+    const rank =
+      next.last.length * 100 +
+      progress +
+      (next.over ? 0 : 30) +
+      (legal(next).some((j) => play(next, j).last.length) ? 25 : 0);
     if (rank > score) {
       best = i;
       score = rank;
