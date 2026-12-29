@@ -30,7 +30,7 @@ export function usePractice(member: string | undefined, online: boolean) {
     if (!member || !online || !supabase) return;
     let active = true;
     const db = supabase;
-    async function restore() {
+    async function restore(member: string) {
       const { data: rows, error } = await db
         .from("press_practice")
         .select("result")
@@ -55,7 +55,7 @@ export function usePractice(member: string | undefined, online: boolean) {
       set({ member, data: local });
       warn("");
     }
-    void restore();
+    void restore(member);
     return () => {
       active = false;
     };

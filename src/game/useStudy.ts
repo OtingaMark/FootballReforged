@@ -28,7 +28,7 @@ export function useStudy(member: string | undefined, online: boolean) {
     if (!member || !online || !supabase) return;
     let active = true;
     const db = supabase;
-    async function restore() {
+    async function restore(member: string) {
       const { data, error } = await db
         .from("press_learning")
         .select("entry")
@@ -59,7 +59,7 @@ export function useStudy(member: string | undefined, online: boolean) {
       save([...entries.values()].sort((a, b) => a.at - b.at));
       if (missing.length) await sync(missing);
     }
-    void restore();
+    void restore(member);
     return () => {
       active = false;
     };

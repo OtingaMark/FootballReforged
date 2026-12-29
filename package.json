@@ -23,7 +23,7 @@
     "@fontsource/barlow-condensed": "^6.0.0",
     "@fontsource/rajdhani": "^6.0.0",
     "@js-temporal/polyfill": "^0.5.1",
-    "@supabase/supabase-js": "^2.49.1",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vvo/tzdb": "^6.212.0",
     "lucide-react": "^0.468.0",
