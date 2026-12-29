@@ -1,3 +1,4 @@
+import {useSchedule} from "./matches"
 import {
   createContext,
   useContext,
@@ -16,6 +17,7 @@ import { useEligibility } from "./game/eligibility";
 export const logo = "/icons/mascot-512.png";
 export type Draft = [string, string];
 type Prediction = {
+ fixture_id:string;
   home_score: number;
   away_score: number;
   points: number;
@@ -32,6 +34,7 @@ function useAccount() {
   const online = useOnline();
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(!supabase);
+  const [revision,reload]=useState(0)
   const [history, setHistory] = useState<Prediction[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -55,7 +58,7 @@ function useAccount() {
       void supabase
         .from("predictions")
         .select(
-          "home_score,away_score,points,fixtures!inner(home_team,away_team,home_score,away_score,kickoff_at,status)",
+          "fixture_id,home_score,away_score,points,fixtures!inner(home_team,away_team,home_score,away_score,kickoff_at,status)",
         )
         .eq("user_id", user.id)
         .order("submitted_at", { ascending: false })
@@ -73,8 +76,8 @@ function useAccount() {
     return () => {
       active = false;
     };
-  }, [user?.id, online]);
-  return { user, ready, history, error };
+  }, [user?.id, online,revision]);
+  return { user, ready, history, error,reload:()=>reload(n=>n+1) };
 }
 
 function useSessionData() {
@@ -84,25 +87,8 @@ function useSessionData() {
   const practice = usePractice(account.user?.id, online);
   const study = useStudy(account.user?.id, online);
   const eligibility = useEligibility(account.user?.id, online);
-  // Drafts belong to the browser tab and kickoff instant. A new round must
-  // never inherit a score just because it features the same teams.
-  const [drafts, setDrafts] = useState<Record<string, Draft>>(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem("fr.drafts") || "{}") ?? {};
-    } catch {
-      return {};
-    }
-  });
-  function save(id: string, draft: Draft) {
-    const next = { ...drafts, [id]: draft };
-    setDrafts(next);
-    try {
-      sessionStorage.setItem("fr.drafts", JSON.stringify(next));
-    } catch {
-      /* In-memory drafts survive route changes even when storage is blocked. */
-    }
-  }
-  return { pref, ...account, drafts, save, practice, study, eligibility };
+const schedule=useSchedule()
+return {pref,...account,...schedule, practice, study, eligibility };
 }
 const Context = createContext<ReturnType<typeof useSessionData> | null>(null);
 export function Session({ children }: { children: ReactNode }) {

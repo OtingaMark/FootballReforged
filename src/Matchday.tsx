@@ -1,242 +1,225 @@
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Timer } from "lucide-react";
 import { TimeNotice } from "./Timezone";
-import { countdown } from "./lib/time";
-import { games, results, leaders, Timestamp } from "./matches";
-import { useSession, logo } from "./session";
-import { Team, useNow, Rules } from "./Football";
+import { useSession } from "./session";
+import { Rules, useNow } from "./Football";
 import { Fixture } from "./Fixture";
-import { History } from "./Account";
+import { enabled } from "./matches";
+import { open } from "./predictor";
+import { useOnline } from "./Pwa";
+import { supabase } from "./lib/supabase";
+import "./predictor.css";
 
-function Standings({ preview = false }) {
-  return (
-    <table>
-      <caption className="sr-only">Demo League season standings</caption>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Player</th>
-          {!preview && (
-            <>
-              <th>Picks</th>
-              <th>Exact</th>
-              <th>Accuracy</th>
-            </>
-          )}
-          <th>Pts</th>
-        </tr>
-      </thead>
-      <tbody>
-        {leaders
-          .slice(0, preview ? 5 : leaders.length)
-          .map(([name, pts], i) => {
-            const exact = [19, 18, 17, 16, 15, 14, 13][i];
-            return (
-              <tr className="rank" key={name}>
-                <td>{i + 1}</td>
-                <td>{name}</td>
-                {!preview && (
-                  <>
-                    <td>50</td>
-                    <td>{exact}</td>
-                    <td>{exact * 2}%</td>
-                  </>
-                )}
-                <td>{pts}</td>
-              </tr>
-            );
-          })}
-      </tbody>
-    </table>
-  );
-}
-export function Recent({ detail = false }) {
-  const { pref } = useSession();
-  return (
-    <section id="results">
-      {results.map((g, i) => (
-        <article className="result" key={g.home}>
-          <small>
-            FT · <Timestamp utc={g.kickoff} zone={pref.zone} />
-          </small>
-          <div>
-            <Team id={g.home} />
-            <strong>{g.score}</strong>
-            <Team id={g.away} />
-          </div>
-          {detail && (
-            <p>
-              {i
-                ? "Example pick 1–1 · Correct goal difference · +3 pts"
-                : "Example pick 1–0 · Exact score · +5 pts"}
-            </p>
-          )}
-        </article>
-      ))}
-    </section>
-  );
-}
-export function Matchday() {
-  const { pref } = useSession();
+export function Picks({
+  personal = false,
+  results = false,
+  short = false,
+}: {
+  personal?: boolean;
+  results?: boolean;
+  short?: boolean;
+}) {
+  const { games, user, verified, refresh, history } = useSession();
   const now = useNow();
-  const first = games[0];
-  const remaining = countdown(first.kickoff, now);
+  const online = useOnline();
+  const [params] = useSearchParams();
+  const [picked, choose] = useState("");
+  const next = games.find((g) => open(g, now));
+  const selected = games.find((g) => g.id === params.get("match"));
+  const rounds = [...new Set(games.map((g) => g.round_start))];
+  const current =
+    picked ||
+    selected?.round_start ||
+    next?.round_start ||
+    rounds[rounds.length - 1];
+  const list = games.filter((g) => {
+    if (results) return g.status === "finished";
+    if (personal) {
+      if (history.some((p) => p.fixture_id === g.id)) return true;
+      try {
+        return !!localStorage.getItem(
+          "fr.pick.v1." + (user?.id || "guest") + "." + g.id,
+        );
+      } catch {
+        return false;
+      }
+    }
+    return g.round_start === current;
+  });
   return (
     <>
-      <div className="cover">
-        <div className="wrap spread">
-          <div>
-            <div className="eyebrow">
-              The matchday edit &nbsp; / &nbsp; Demo league · 18
-            </div>
-            <h1>
-              Can Northbank
-              <br /> <em>stop Eastport?</em>
-            </h1>
-            <p>
-              Eastport push both full-backs high. Northbank have two quick
-              wingers. One loose pass could decide it.
-            </p>
-            <Link className="primary" to="/fixtures?match=0">
-              Make your call <ArrowRight size={19} />
-            </Link>
-          </div>
-          <div className="feature">
-            <small>Match of the round</small>
-            <div className="duel">
-              <Team id={0} />
-              <b>VS</b>
-              <Team id={1} />
-            </div>
-            <Timestamp utc={first.kickoff} zone={pref.zone} />
-            <div className="clock">
-              <Timer size={16} />
-              {remaining ? "Picks close in " + remaining : "Predictions closed"}
-            </div>
-          </div>
+      {!short && (
+        <p className="feed" role="status">
+          {!online ? (
+            "Offline · schedule may be outdated. Drafts only."
+          ) : verified ? (
+            "Schedule connected"
+          ) : enabled ? (
+            "Updates unavailable · check kickoff before picking."
+          ) : (
+            <>
+              Published schedule ·{" "}
+              <a href="https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27">
+                Premier League
+              </a>{" "}
+              · 28 Dec 2026. Changes and results require an update.
+            </>
+          )}
+          {online && enabled && !verified && (
+            <button className="more" onClick={refresh}>
+              Refresh
+            </button>
+          )}
+          {!results && (
+            <small>
+              {user && enabled
+                ? "Account picks lock at kickoff."
+                : "Device only · unranked. " +
+                  (!enabled ? "Account sync is not configured." : "")}
+            </small>
+          )}
+        </p>
+      )}
+      {!personal && !results && (
+        <label className="round-filter">
+          Round starting
+          <select value={current} onChange={(e) => choose(e.target.value)}>
+            {rounds.map((r) => (
+              <option key={r} value={r}>
+                {r}
+                {r === next?.round_start ? " · Next up" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!next && !personal && !results && <p>No upcoming kickoff confirmed.</p>}
+      {!list.length && (
+        <p>
+          {results ? "No verified final results available." : "No picks yet."}
+        </p>
+      )}
+      {(short ? list.slice(-2) : list).map((g, i) => (
+        <div key={(user?.id || "guest") + g.id}>
+          {!short && (i === 0 || list[i - 1].round_start !== g.round_start) && (
+            <small>
+              Premier League · {g.season} · Round of {g.round_start}
+            </small>
+          )}
+          <Fixture
+            game={g}
+            now={now}
+            initial={
+              personal || selected === g || (!i && params.get("match") === "0")
+            }
+          />
         </div>
-      </div>
-      <div className="wrap columns page">
-        <div>
-          <div className="line">
-            <h2>Next up</h2>
-            <Link to="/fixtures">All fixtures →</Link>
-          </div>
-          <TimeNotice pref={pref} />
-          {games.map((g) => (
-            <Fixture key={g.home} game={g} now={now} />
-          ))}
-          <div className="line mt-10">
-            <h2>Full time</h2>
-            <Link to="/results">All results →</Link>
-          </div>
-          <Recent />
-        </div>
-        <div>
-          <div className="line">
-            <h2>Top five</h2>
-            <Link to="/leaderboard">Full table →</Link>
-          </div>
-          <small>Demo standings · 2026/27</small>
-          <Standings preview />
-          <aside className="note">
-            <img src={logo} alt="" />
-            <small>Reforged verdict</small>
-            <h3>Northbank 2–1 Eastport</h3>
-            <p>
-              We’re backing the counter. Watch the run to the far post when
-              Eastport lose the ball.
-            </p>
-            <details>
-              <summary>From the stands · Demo</summary>
-              <p>
-                Amani XI leads by four. One exact score could put The Gaffer top
-                if Amani misses.
-              </p>
-            </details>
-          </aside>
-        </div>
-      </div>
+      ))}
     </>
   );
 }
-
-export function Fixtures() {
+function Page({
+  title,
+  results = false,
+}: {
+  title: string;
+  results?: boolean;
+}) {
   const { pref } = useSession();
-  const now = useNow();
-  const [params] = useSearchParams();
   return (
     <div className="wrap page">
-      <small>Demo league · Matchday 18</small>
-      <h1>Fixtures</h1>
+      <small>Premier League · Predictor</small>
+      <h1>{title}</h1>
       <TimeNotice pref={pref} />
       <div className="columns">
         <section>
-          <h2>Make your picks</h2>
-          {games.map((g) => (
-            <Fixture
-              key={g.home}
-              game={g}
-              now={now}
-              initial={params.get("match") === String(g.home)}
-            />
-          ))}
-          <p>Demo drafts stay in this tab. No points are awarded.</p>
-          <Link className="more" to="/results">
-            Completed matches →
+          <Picks results={results} />
+        </section>
+        <section>
+          <Rules />
+          <Link className="more" to="/dashboard">
+            My picks →
           </Link>
         </section>
-        <Rules />
       </div>
     </div>
   );
+}
+export function Matchday() {
+  return <Page title="Matchday" />;
+}
+export function Fixtures() {
+  return <Page title="Fixtures" />;
 }
 export function Results() {
-  const { pref } = useSession();
+  return <Page title="Full time" results />;
+}
+export function Recent() {
   return (
-    <div className="wrap page">
-      <small>Matchday 17 · Demo league</small>
-      <h1>Full time</h1>
-      <TimeNotice pref={pref} />
-      <div className="columns">
-        <section>
-          <h2>Results</h2>
-          <Recent detail />
-        </section>
-        <section>
-          <h2>Your outcomes</h2>
-          <History completed />
-        </section>
-      </div>
+    <div id="results">
+      <Picks results short />
     </div>
   );
 }
+type Row = { place: number; alias: string; total: number; mine: boolean };
 export function Leaderboard({ daily }: { daily: React.ReactNode }) {
+  const { verified, games, user } = useSession();
+  const [week, select] = useState("");
+  const [rows, set] = useState<Row[] | null>(null);
+  const season = games[games.length - 1]?.season;
+  useEffect(() => {
+    let active = true;
+    set(null);
+    if (verified && season && supabase)
+      void supabase
+        .rpc("predictor_table", { year_label: season, week: week || null })
+        .then(({ data, error }) => {
+          if (active && !error) set(data);
+        });
+    return () => {
+      active = false;
+    };
+  }, [verified, season, week, user?.id, games]);
   return (
     <div className="wrap page">
       <h1>Leaderboards</h1>
       {daily}
       <h2>Predictor</h2>
-      <small>Demo league · 2026/27 · Prediction points</small>
-      <div className="podium">
-        {leaders.slice(0, 3).map(([name, pts], i) => (
-          <div key={name}>
-            <b>0{i + 1}</b>
-            <span>
-              {name}
-              <small>{pts} points</small>
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="columns">
-        <section>
-          <h2>Season standings</h2>
-          <Standings />
-          <p>Accuracy is the share of picks that got the exact score.</p>
-        </section>
-        <Rules />
-      </div>
+      {!verified ? (
+        <p>Predictor rankings unavailable. Device picks are unranked.</p>
+      ) : (
+        <>
+          <label className="round-filter">
+            Standings
+            <select value={week} onChange={(e) => select(e.target.value)}>
+              <option value="">Season {season}</option>
+              {[
+                ...new Set(
+                  games
+                    .filter((g) => g.season === season)
+                    .map((g) => g.round_start),
+                ),
+              ].map((w) => (
+                <option key={w}>{w}</option>
+              ))}
+            </select>
+          </label>
+          <p>Top 50 and your position. Equal scores share rank.</p>
+          {!rows ? (
+            <p>Rankings unavailable or loading.</p>
+          ) : !rows.length ? (
+            <p>No scored picks yet.</p>
+          ) : (
+            rows.map((r) => (
+              <div className="line rank" key={r.alias}>
+                #{r.place} {r.alias} {r.mine && "· You"}
+                <b>{r.total} pts</b>
+              </div>
+            ))
+          )}
+        </>
+      )}
+      <Rules />
     </div>
   );
 }

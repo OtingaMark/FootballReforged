@@ -198,7 +198,7 @@ export function AppStatus() {
       {!online ? (
         <div className="connection">
           <WifiOff size={18} />
-          Offline · Demo data only. Drafts stay in this tab. Submissions are
+          Offline · Schedule updates and submissions are
           paused.
         </div>
       ) : recovered ? (

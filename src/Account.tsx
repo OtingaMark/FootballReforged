@@ -3,8 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "./lib/supabase";
 import { logo, useSession } from "./session";
 import { TimeNotice, TimezonePicker } from "./Timezone";
-import { games, clubs, Timestamp } from "./matches";
-import { Team } from "./Football";
+import { Timestamp } from "./matches";
+import { Picks } from "./Matchday";
 import { InstallPanel, useOnline } from "./Pwa";
 
 export function History({ completed = false }: { completed?: boolean }) {
@@ -60,7 +60,7 @@ export function History({ completed = false }: { completed?: boolean }) {
 }
 
 export function Dashboard() {
-  const { user, history, ready, error, pref, drafts } = useSession();
+  const { user, history, ready, error } = useSession();
   const finished = history.filter(
     (p) =>
       p.fixtures.status === "finished" &&
@@ -81,7 +81,7 @@ export function Dashboard() {
           <Link className="more" to="/login">
             Sign in
           </Link>{" "}
-          to track your season. Guest drafts stay in this tab.
+          to track your season. Guest picks stay on this device.
         </p>
       ) : (
         ready &&
@@ -102,34 +102,15 @@ export function Dashboard() {
               <small>Exact scores</small>
             </span>
             <span>
-              —<small>Unranked</small>
+              <Link to="/leaderboard">Rankings</Link>
             </span>
           </div>
         )
       )}
       <div className="columns">
         <section>
-          <h2>Next round · Demo</h2>
-          {games.map((g) => (
-            <Link
-              key={g.home}
-              to={"/fixtures?match=" + g.home}
-              className="line"
-            >
-              <span className="teams">
-                <Team id={g.home} />
-                <Team id={g.away} />
-              </span>
-              <span className="text-right">
-                <Timestamp utc={g.kickoff} zone={pref.zone} />
-                <small>
-                  {drafts[g.kickoff]
-                    ? "Draft " + drafts[g.kickoff].join("–")
-                    : "Make a pick →"}
-                </small>
-              </span>
-            </Link>
-          ))}
+          <h2>My fixtures</h2>
+          <Picks personal />
         </section>
         <section>
           <h2>Recent picks</h2>
@@ -207,10 +188,9 @@ export function Profile({ games }: { games: React.ReactNode }) {
 export function Auth({ register = false }: { register?: boolean }) {
   const online = useOnline();
   const [params] = useSearchParams();
-  const { drafts, user } = useSession();
-  const game = games.find((g) => String(g.home) === params.get("match"));
-  const draft = game && drafts[game.kickoff];
-  const search = game ? "?match=" + game.home : "";
+  const { user, games } = useSession();
+  const game = games.find((g) => g.id === params.get("match"));
+  const search = game ? "?match=" + encodeURIComponent(game.id) : "";
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -250,11 +230,11 @@ export function Auth({ register = false }: { register?: boolean }) {
             alt="Football Reforged"
           />
           <h1>{title}</h1>
-          {game && draft && (
+          {game && (
             <p>
-              Your demo draft is here.{" "}
+              Return to your fixture.{" "}
               <Link className="more" to={"/fixtures" + search}>
-                {clubs[game.home][0]} {draft.join("–")} {clubs[game.away][0]} →
+                {game.home_team} v {game.away_team} →
               </Link>
             </p>
           )}
@@ -266,8 +246,7 @@ export function Auth({ register = false }: { register?: boolean }) {
             <>
               {!supabase && (
                 <p role="status">
-                  Accounts are offline in this preview. You can still try every
-                  demo fixture.
+                  Accounts are unavailable. Guest picks stay on this device.
                 </p>
               )}
               <form

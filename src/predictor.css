@@ -1,0 +1,84 @@
+.feed {
+  margin: 14px 0;
+  color: #a5aec0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.feed a {
+  text-decoration: underline;
+  color: #f4f1ea;
+}
+.feed small {
+  display: block;
+}
+.round-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+  font-weight: 700;
+}
+.round-filter select {
+  background: #111c32;
+  color: #f4f1ea;
+  border: 1px solid #526078;
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 44px;
+  max-width: 100%;
+}
+.pick .match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 16px 4px;
+  gap: 8px;
+}
+.pick-clubs,
+.pick .when {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.pick .when {
+  text-align: right;
+  max-width: 155px;
+  font-size: 0.85rem;
+}
+.pick .when small {
+  color: #f4f1ea;
+  text-transform: none;
+}
+.pick-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 16px 0;
+}
+.pick-inputs label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.pick .draft input {
+  display: block;
+  min-height: 48px;
+}
+.pick .draft button {
+  white-space: normal;
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .pick .when {
+    max-width: 112px;
+  }
+  .pick .draft {
+    padding: 12px 6px;
+  }
+  .pick .match {
+    font-size: 14px;
+  }
+}

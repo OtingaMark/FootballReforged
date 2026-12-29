@@ -1,117 +1,63 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
-import { Team } from "./Football";
-import { countdown } from "./lib/time";
-import { games, clubs, Timestamp } from "./matches";
-import { useSession, type Draft } from "./session";
-import { useOnline } from "./Pwa";
-
-export function Fixture({
-  game,
-  now,
-  initial = false,
-}: {
-  game: (typeof games)[number];
-  now: number;
-  initial?: boolean;
-}) {
-  const {
-    pref: { zone },
-    drafts,
-    save,
-    user,
-  } = useSession();
-  const navigate = useNavigate();
-  const online = useOnline();
-  const scores = drafts[game.kickoff] ?? ["1", "0"];
-  const [expanded, setExpanded] = useState(initial);
-  const [message, setMessage] = useState("");
-  const remaining = countdown(game.kickoff, now);
-  function submit() {
-    if (!online || !navigator.onLine || !countdown(game.kickoff, Date.now()))
-      return;
-    save(game.kickoff, scores);
-    if (user)
-      setMessage(
-        "Demo fixture. Your draft stays in this tab and won’t count towards the league.",
-      );
-    else navigate("/register?match=" + game.home);
-  }
-  return (
-    <article>
-      <button
-        className="match"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <span className="teams">
-          <Team id={game.home} />
-          <Team id={game.away} />
-        </span>
-        <span className="when">
-          <Timestamp utc={game.kickoff} zone={zone} />
-          <small>Our pick · {game.pick}</small>
-        </span>
-        <span className="predict">
-          {expanded
-            ? "Close"
-            : !remaining
-              ? "Locked"
-              : drafts[game.kickoff]
-                ? "Draft"
-                : "Predict"}
-          <ChevronRight size={16} />
-        </span>
-      </button>
-      {expanded && (
-        <form
-          className="draft"
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-        >
-          <p>
-            Deadline · <Timestamp utc={game.kickoff} zone={zone} />
-          </p>
-          <strong>
-            {remaining ? "Closes in " + remaining : "Predictions closed"}
-          </strong>
-          <div className="flex justify-center gap-5 my-4">
-            {[game.home, game.away].map((id, i) => (
-              <label key={id}>
-                {clubs[id][0]}
-                <input
-                  required
-                  disabled={!remaining}
-                  type="number"
-                  min="0"
-                  max="20"
-                  value={scores[i]}
-                  onChange={(e) => {
-                    const next: Draft = [...scores];
-                    next[i] = e.target.value;
-                    save(game.kickoff, next);
-                    setMessage("");
-                  }}
-                />
-              </label>
-            ))}
-          </div>
-          <button
-            disabled={!remaining || !online}
-            className="primary disabled:opacity-50"
-          >
-            Submit prediction
-          </button>
-          <p role="status">
-            {online
-              ? message
-              : "Offline · Draft only. Nothing will be sent automatically."}
-          </p>
-        </form>
-      )}
-    </article>
-  );
+import {useState} from "react"
+import {useSession,type Draft} from "./session"
+import {useOnline} from "./Pwa"
+import {open,valid,tier,type Game} from "./predictor"
+import {Timestamp,enabled} from "./matches"
+import {countdown} from "./lib/time"
+import {supabase} from "./lib/supabase"
+type Entry={draft?:Draft;saved?:Draft}
+function read(key:string):Entry{
+ try{const p=JSON.parse(localStorage.getItem(key)||"{}")
+ const pair=(v:unknown)=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==="string")
+ return {draft:pair(p.draft)?p.draft:undefined,saved:pair(p.saved)&&p.saved.every(valid)?p.saved:undefined}}
+ catch{return {}}
+}
+export function Fixture({game:g,now,initial=false}:{game:Game;now:number;initial?:boolean}){
+ const {pref,user,history,ready,reload,verified,error}=useSession()
+ const online=useOnline()
+ const key="fr.pick.v1."+(user?.id||"guest")+"."+g.id
+ const [entry,set]=useState(()=>read(key))
+ const [expanded,toggle]=useState(initial)
+ const [message,say]=useState("")
+ const [busy,wait]=useState(false)
+ const remote=history.find(p=>p.fixture_id===g.id)
+ const account=!!user&&enabled
+ const saved:Draft|undefined=account?(remote?[String(remote.home_score),String(remote.away_score)]:undefined):entry.saved
+ const scores:Draft=entry.draft??saved??["",""]
+ const editable=open(g,now)
+ const final=g.status==="finished"&&g.home_score!==null&&g.away_score!==null
+ const status=entry.draft?"Unsaved draft":saved?(account?"Saved to account":"Saved on device"):"Predict"
+ function store(next:Entry){
+ try{localStorage.setItem(key,JSON.stringify(next));set(next);say("")}
+ catch{if(next.draft)set(next);say("Device storage unavailable. Keep this page open.")}
+ }
+ async function submit(){
+ if(!open(g,Date.now())||!navigator.onLine||busy||!ready)return
+ if(!scores.every(valid)){say("Enter a whole number from 0 to 20 for each team.");return}
+ if(!account){store({saved:scores});return}
+ if(!verified||!supabase||error)return
+ wait(true)
+ try{
+ const reply=await supabase.rpc("save_pick",{game:g.id,h:+scores[0],a:+scores[1]}).abortSignal(AbortSignal.timeout(12000))
+ if(reply.error)throw Error()
+ store({});reload();say("Account save confirmed.")
+ }catch{say("Save unconfirmed. Check your connection and the deadline before retrying.")}
+ finally{wait(false)}
+ }
+ return <article className="pick">
+ <button className="match" aria-expanded={expanded} onClick={()=>toggle(!expanded)}>
+ <span className="pick-clubs"><b>{g.home_team}</b><b>{g.away_team}</b></span>
+ <span className="when"><Timestamp utc={g.kickoff_at} zone={pref.zone}/><small>{editable?status:g.status==="scheduled"?"Locked":g.status==="live"&&!verified?"Status unavailable":g.status}{saved&&" · "+saved.join("–")}</small></span>
+ {final&&<strong>{g.home_score}–{g.away_score}</strong>}
+ </button>
+ {expanded&&<form className="draft" noValidate onSubmit={e=>{e.preventDefault();void submit()}}>
+ <p>Deadline · <Timestamp utc={g.kickoff_at} zone={pref.zone}/></p>
+ <strong>{editable?"Closes in "+countdown(g.kickoff_at,now):"Predictions closed"}</strong>
+ <div className="pick-inputs">{[g.home_team,g.away_team].map((name,i)=><label key={name}>{i?"Away":"Home"} · {name}
+ <input required disabled={!editable||busy} inputMode="numeric" type="number" min="0" max="20" value={scores[i]} onChange={e=>{const draft:Draft=[...scores];draft[i]=e.target.value;store({...entry,draft})}}/></label>)}</div>
+ <button className="primary disabled:opacity-50" disabled={!editable||!ready||busy||!online||(account&&(!verified||!!error))}>{busy?"Saving…":"Submit prediction"}</button>
+ <p role="status">{message||(!online?"Offline · drafts only":account&&(!verified||error)?"Account sync unavailable":entry.draft?"Unsaved changes · draft on device":saved?status:account?"Save to your account":"Device only · unranked")}</p>
+ {saved&&final&&<p>{tier(+saved[0],+saved[1],g.home_score!,g.away_score!)} {remote&&" · "+remote.points+" pts"}</p>}
+ </form>}
+ </article>
 }

@@ -96,12 +96,16 @@ function Shell() {
         {["/predictor", "/fixtures", "/results", "/dashboard"].includes(
           pathname,
         ) && <PredictorLinks />}
+        {pathname.startsWith("/predictor/") && <PredictorLinks />}
         <Routes>
           <Route path="/games" element={<GamesHub />} />
           <Route path="/games/pattern-xi" element={<Pattern />} />
           <Route path="/games/career-mode-companion" element={<Companion />} />
           <Route path="/games/break-the-press/:mode?" element={<Game />} />
           <Route path="/" element={<Home />} />
+          <Route path="/predictor/fixtures" element={<Fixtures />} />
+          <Route path="/predictor/results" element={<Results />} />
+          <Route path="/predictor/history" element={<Dashboard />} />
           <Route path="/predictor" element={<Matchday />} />
           <Route path="/fixtures" element={<Fixtures />} />
           <Route path="/results" element={<Results />} />

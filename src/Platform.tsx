@@ -4,7 +4,7 @@ import { ArrowRight, Brain, Goal, Users } from "lucide-react";
 import { root, stats } from "./game/progress";
 import { useBoard } from "./game/online";
 import { Fixture } from "./Fixture";
-import { games } from "./matches";
+import { open } from "./predictor";
 import { useNow } from "./Football";
 import { useSession } from "./session";
 import { TimeNotice } from "./Timezone";
@@ -209,7 +209,7 @@ export function GameHistory() {
   );
 }
 export function Home() {
-  const { pref } = useSession();
+  const { pref, games, user, verified } = useSession();
   const now = useNow();
   return (
     <div className="wrap page home">
@@ -224,11 +224,21 @@ export function Home() {
             <h2>Predictor</h2>
             <Link to="/predictor">Matchday →</Link>
           </div>
-          <small>Upcoming · Demo league</small>
+          <small>
+            Premier League ·{" "}
+            {verified ? "Schedule" : "Published schedule · updates unavailable"}
+          </small>
           <TimeNotice pref={pref} />
-          {games.slice(0, 2).map((game) => (
-            <Fixture key={game.home} game={game} now={now} />
-          ))}
+          {games
+            .filter((g) => open(g, now))
+            .slice(0, 2)
+            .map((game) => (
+              <Fixture
+                key={(user?.id || "guest") + game.id}
+                game={game}
+                now={now}
+              />
+            ))}
           <div className="line">
             <Link to="/fixtures">All fixtures →</Link>
             <Link to="/results">Results →</Link>
