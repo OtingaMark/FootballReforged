@@ -120,6 +120,23 @@ try {
   await page.reload();
   await page.getByText(/Saved to account · 2–1/).waitFor();
   assert.equal(writes, 3);
+  // The match and history must explain the server award without revealing drafts.
+  const final = {
+    ...games[170],
+    status: "finished",
+    home_score: 3,
+    away_score: 1,
+    kickoff_at: "2026-12-27T17:00:00Z",
+  };
+  games[170] = final;
+  picks = [
+    { ...picks[0], home_score: 1, away_score: 1, points: 1, fixtures: final },
+  ];
+  await page.goto(server.resolvedUrls.local[0] + "match/" + final.id);
+  await page.getByText(/Correct away goals/).waitFor();
+  assert.match(await page.locator(".settled").innerText(), /1 pts/);
+  await page.goto(server.resolvedUrls.local[0] + "profile");
+  await page.getByText(/Correct away goals/).waitFor();
   await page.evaluate(() =>
     localStorage.setItem("fr.follow.guest.v1", '["club:ARS"]'),
   );

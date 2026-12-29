@@ -7,6 +7,7 @@ import { Timestamp } from "./matches";
 import { Picks } from "./Matchday";
 import { Summary } from "./Following";
 import { Balance } from "./Rewards";
+import { tier } from "./predictor";
 import { useBoardState } from "./Competition";
 import { InstallPanel, useOnline } from "./Pwa";
 
@@ -37,15 +38,9 @@ export function History({ completed = false }: { completed?: boolean }) {
           g.status === "finished" &&
           g.home_score !== null &&
           g.away_score !== null;
-        const diff = Number(g.home_score) - Number(g.away_score);
-        const outcome =
-          h === g.home_score && a === g.away_score
-            ? "Exact score"
-            : diff === h - a
-              ? "Goal difference"
-              : Math.sign(h - a) === Math.sign(diff)
-                ? "Correct outcome"
-                : "Miss";
+        const outcome = final
+          ? tier(h, a, g.home_score!, g.away_score!, points)
+          : "";
         return (
           <article className="py-4 border-b border-line" key={i}>
             <Timestamp utc={g.kickoff_at} zone={pref.zone} />
@@ -190,6 +185,24 @@ export function Profile({ games }: { games: React.ReactNode }) {
           <TimeNotice pref={pref} />
           <TimezonePicker pref={pref} closeMenu={() => {}} />
           <InstallPanel />
+          <details className="score-help">
+            <summary>Give matchday feedback</summary>
+            <p>
+              What did you open the app for? What was confusing? What would
+              bring you back? What would you remove?
+            </p>
+            <p>
+              Optional · GitHub posts are public. Leave out personal details,
+              picks and account information.
+            </p>
+            <a
+              className="more"
+              href="https://github.com/OtingaMark/FootballReforged/issues/new?title=Matchday%20feedback"
+              rel="noreferrer"
+            >
+              Write feedback on GitHub →
+            </a>
+          </details>
           <Link className="more" to="/network">
             Reforged Network · Season honours
           </Link>

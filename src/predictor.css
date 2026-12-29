@@ -101,6 +101,83 @@
 .pick .draft input {
   display: block;
   min-height: 48px;
+  max-width: 100%;
+}
+.score-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.score-side label {
+  flex: 1;
+}
+.adjust {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+.adjust button {
+  min-width: 44px;
+  min-height: 44px;
+  background: #0b1428;
+  color: #f4f1ea;
+  border-radius: 9px;
+  font-size: 22px;
+}
+.adjust button:disabled {
+  color: #a5aec0;
+  cursor: default;
+}
+.score-help {
+  margin: 12px 0;
+  text-align: left;
+  line-height: 1.55;
+}
+.score-help summary,
+.match-jump {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 11px 0;
+  font-weight: 700;
+  color: #f4f1ea;
+}
+.match-jump {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.settled {
+  padding: 16px;
+  background: #111c32;
+  border-left: 3px solid #36b878;
+}
+.settled b {
+  color: #36b878;
+}
+.fan-choice {
+  display: grid;
+  gap: 8px;
+  max-width: 24rem;
+  margin: 12px 0;
+}
+.fan-choice select {
+  width: 100%;
+  min-height: 48px;
+  background: #111c32;
+  color: #f4f1ea;
+  padding: 8px;
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .settled {
+    animation: score-in 180ms ease-out;
+  }
+  @keyframes score-in {
+    from {
+      opacity: 0.65;
+      transform: translateY(3px);
+    }
+  }
 }
 .pick .draft button {
   white-space: normal;

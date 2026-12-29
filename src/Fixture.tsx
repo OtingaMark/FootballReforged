@@ -3,7 +3,7 @@ import { Community } from "./Community";
 import { useBoardState } from "./Competition";
 import { useSession, type Draft } from "./session";
 import { useOnline } from "./Pwa";
-import { open, valid, tier, type Game } from "./predictor";
+import { open, valid, tier, previewPoints, type Game } from "./predictor";
 import { Timestamp, enabled } from "./matches";
 import { countdown } from "./lib/time";
 import { supabase } from "./lib/supabase";
@@ -53,6 +53,25 @@ export function Fixture({
   const deadline = g.prediction_deadline ?? g.kickoff_at;
   const final =
     g.status === "finished" && g.home_score !== null && g.away_score !== null;
+  // Keep an unsent draft separate from the prediction that actually settled.
+  const result =
+    final && saved
+      ? ([
+          Number(saved[0]),
+          Number(saved[1]),
+          g.home_score!,
+          g.away_score!,
+        ] as const)
+      : null;
+  const synced =
+    remote?.fixtures.status === "finished" &&
+    remote.fixtures.home_score === g.home_score &&
+    remote.fixtures.away_score === g.away_score;
+  function changeScore(side: number, value: string) {
+    const draft: Draft = [...scores];
+    draft[side] = value;
+    store({ ...entry, draft });
+  }
   const status = entry.draft
     ? "Unsaved draft"
     : saved
@@ -137,7 +156,30 @@ export function Fixture({
           </strong>
         )}
       </button>
-      {expanded && (
+      {expanded && final && (
+        <div className="settled">
+          <strong>
+            Full time · {g.home_score}–{g.away_score}
+          </strong>
+          {!verified && <p>Last known result · updates unavailable</p>}
+          {saved && result && (
+            <>
+              <p>Your pick · {saved.join("–")}</p>
+              {account && !synced ? (
+                <p>Awaiting account settlement. Refresh for points.</p>
+              ) : (
+                <p>
+                  <b>{remote?.points ?? previewPoints(...result)} pts</b> ·{" "}
+                  {tier(...result, remote?.points)}
+                  {!account && " · practice estimate only"}
+                </p>
+              )}
+            </>
+          )}
+          {entry.draft && <p>Unsubmitted draft excluded.</p>}
+        </div>
+      )}
+      {expanded && !final && (
         <form
           className="draft"
           noValidate
@@ -151,28 +193,72 @@ export function Fixture({
           </p>
           <strong>
             {editable
-              ? "Closes in " + countdown(deadline, now)
+              ? "Editable · Closes in " + countdown(deadline, now)
               : "Predictions closed"}
           </strong>
+          {editable && (
+            <details className="score-help">
+              <summary>Scoring · 5 / 3 / 2 / 1 / 0</summary>
+              <p>
+                First match only. Exact score 5, same goal difference 3, right
+                outcome 2, one team’s goals right 1, otherwise 0. A zero counts
+                too.
+              </p>
+              <p>
+                If it ends 2–1, a 1–1 pick earns 1 for away goals. A 2–0 pick
+                earns 2 for a home win.
+              </p>
+            </details>
+          )}
           <div className="pick-inputs">
             {[g.home_team, g.away_team].map((name, i) => (
-              <label key={name}>
-                {i ? "Away" : "Home"} · {name}
-                <input
-                  required
-                  disabled={!editable || busy}
-                  inputMode="numeric"
-                  type="number"
-                  min="0"
-                  max="20"
-                  value={scores[i]}
-                  onChange={(e) => {
-                    const draft: Draft = [...scores];
-                    draft[i] = e.target.value;
-                    store({ ...entry, draft });
-                  }}
-                />
-              </label>
+              <div className="score-side" key={name}>
+                <label>
+                  {i ? "Away" : "Home"} · {name}
+                  <input
+                    required
+                    disabled={!editable || busy}
+                    inputMode="numeric"
+                    type="number"
+                    min="0"
+                    max="20"
+                    value={scores[i]}
+                    onChange={(e) => changeScore(i, e.target.value)}
+                  />
+                </label>
+                {editable && (
+                  <div className="adjust">
+                    {[-1, 1].map((step) => (
+                      <button
+                        key={step}
+                        type="button"
+                        aria-label={
+                          (step < 0 ? "Decrease " : "Increase ") +
+                          name +
+                          " goals"
+                        }
+                        disabled={
+                          busy ||
+                          (step < 0 ? !(+scores[i] > 0) : +scores[i] >= 20)
+                        }
+                        onClick={() =>
+                          changeScore(
+                            i,
+                            String(
+                              Math.min(
+                                20,
+                                Math.max(0, Math.trunc(+scores[i]) + step),
+                              ),
+                            ),
+                          )
+                        }
+                      >
+                        {step < 0 ? "−" : "+"}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
           <button
@@ -201,12 +287,6 @@ export function Fixture({
                         ? "Save to your account"
                         : "Device only · unranked")}
           </p>
-          {saved && final && (
-            <p>
-              {tier(+saved[0], +saved[1], g.home_score!, g.away_score!)}{" "}
-              {remote && " · " + remote.points + " pts"}
-            </p>
-          )}
         </form>
       )}
       {expanded && <Community game={g} locked={now >= Date.parse(deadline)} />}

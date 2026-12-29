@@ -34,9 +34,11 @@ export function RulesPrivacy() {
         during provider interruptions and maintenance. A reschedule can change
         the deadline. Postponed, abandoned and cancelled games block
         submissions. Points do not stack. An exact score earns 5, the correct
-        goal difference earns 3, the correct outcome earns 2 and other picks
-        earn 0. Only confirmed finals settle account points. Corrections may
-        change standings. Other games have separate scores.
+        goal difference earns 3, the correct outcome earns 2 and one correct
+        team's goal count earns 1, including zero. Otherwise you earn 0. For a
+        2–1 result, 2–0 earns 2 and 1–1 earns 1. Earlier finals retain their
+        original rules. Only confirmed finals settle account points. Corrections
+        may change standings. Other games have separate scores.
       </p>
       <h2>What others can see</h2>
       <p>

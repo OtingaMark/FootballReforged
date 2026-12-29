@@ -21,6 +21,7 @@ export function useSchedule() {
   const online = useOnline();
   const [games, set] = useState<Game[]>(schedule);
   const [verified, mark] = useState(false);
+  const [checked, stamp] = useState<string>();
   const [attempt, refresh] = useState(0);
   useEffect(() => {
     const db = supabase;
@@ -46,6 +47,7 @@ export function useSchedule() {
         const fresh = normalise(data, Date.now()).map(identify);
         if (active) {
           set(fresh);
+          stamp(new Date().toISOString());
           mark(true);
         }
       } catch {
@@ -65,6 +67,7 @@ export function useSchedule() {
   }, [online, attempt]);
   return {
     games,
+    checked,
     verified: verified && online,
     refresh: () => refresh((n) => n + 1),
   };

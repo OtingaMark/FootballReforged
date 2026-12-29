@@ -21,8 +21,9 @@ export function Rules() {
       <h2>How to play</h2>
       <p>One pick per fixture. Enter 0–20 goals per side.</p>
       <p>
-        5 exact score · 3 correct goal difference · 2 correct outcome · 0
-        otherwise. Only the highest match counts.
+        5 exact score · 3 correct goal difference · 2 correct outcome · 1
+        correct home or away goal count (including zero) · 0 otherwise. Only the
+        highest tier counts.
       </p>
       <small>Predictions close at the displayed deadline.</small>
     </aside>
