@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 // Keep the real Supabase client, but intercept its HTTP calls in the browser.
 process.env.VITE_SUPABASE_URL = "http://127.0.0.1:54321";
-process.env.VITE_SUPABASE_ANON_KEY = "test-only";
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_only";
 const server = await createServer({
   server: { port: 5197, strictPort: true },
   cacheDir: "node_modules/.timezone-vite",
@@ -79,7 +79,7 @@ try {
   const fixture = page.locator(".match time").first();
   await page.getByText("Times shown in Nairobi (EAT)").waitFor();
   const original = await fixture.getAttribute("datetime");
-  assert.match(await fixture.innerText(), /15:00 UTC\+3/);
+  assert.match(await fixture.innerText(), /22:30 UTC\+3/);
   await page.getByText("Use local time").click();
   await page.getByText("Times shown in London").waitFor();
   await page.locator(".match").first().click();
@@ -92,7 +92,7 @@ try {
     await fixture.innerText(),
   );
   assert.match(
-    await page.locator("#results time").first().innerText(),
+    await page.locator(".match time").last().innerText(),
     /UTC-[45]/,
   );
   await page.reload();

@@ -2,10 +2,13 @@ import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 
 const browser = await chromium.launch({ channel: "msedge" });
-const url = "http://localhost:5173";
+const url = process.env.TEST_URL || "http://localhost:5173";
 const routes = {
   "/": "Break the",
-  "/predictor": "Can Northbank",
+  "/predictor": "Matchday",
+  "/predictor/fixtures": "Fixtures",
+  "/predictor/results": "Full time",
+  "/predictor/history": "My matchday",
   "/games": "Games",
   "/fixtures": "Fixtures",
   "/results": "Full time",
@@ -16,12 +19,13 @@ const routes = {
   "/register": "Create account",
 };
 try {
-  for (const width of [320, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const page = await browser.newPage({
       viewport: { width, height: 900 },
       reducedMotion: "reduce",
     });
     page.setDefaultTimeout(6000);
+    await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z"));
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     async function check(path) {
@@ -81,17 +85,22 @@ try {
     await page.locator(".match").first().click();
     const score = page.getByRole("spinbutton").first();
     await score.fill("4");
+    await page.getByRole("spinbutton").last().fill("2");
     await page.getByText("Submit prediction").click();
+    await page.getByText(/Saved on device · 4–2/).waitFor();
+    await page.goto(url + "/register");
     await check("/register");
     await page.getByText(/Already a member/).click();
     await check("/login");
     await page.reload();
-    await page.getByRole("link", { name: /Northbank FC 4/ }).click();
+    await page.goto(url + "/fixtures");
     await check("/fixtures");
+    await page.locator(".match").first().click();
     assert.equal(await score.inputValue(), "4");
     await nav("Leaderboards");
     await check("/leaderboard");
-    assert.equal(await page.locator(".rank").count(), 7);
+    assert.equal(await page.locator(".rank").count(), 0);
+    await page.getByText(/Predictor rankings unavailable/).waitFor();
     assert.equal(await page.locator(".game-ranks .rank").count(), 0);
     assert.deepEqual(errors, []);
     console.log(width, "passed");

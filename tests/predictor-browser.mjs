@@ -1,0 +1,87 @@
+import { chromium } from "playwright-core";
+import { createServer } from "vite";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+process.env.VITE_SUPABASE_URL = "http://127.0.0.1:54321";
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_only";
+process.env.VITE_PREDICTOR_ENABLED = "true";
+const server = await createServer({
+  server: { port: 5296 },
+  cacheDir: "node_modules/.predictor-vite",
+});
+await server.listen();
+const browser = await chromium.launch({ channel: "msedge" });
+try {
+  const page = await browser.newPage({ viewport: { width: 360, height: 760 } });
+  page.setDefaultTimeout(8000);
+  await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z"));
+  const id = "00000000-0000-0000-0000-000000000001";
+  await page.addInitScript(
+    (id) =>
+      localStorage.setItem(
+        "sb-127-auth-token",
+        JSON.stringify({
+          user: { id },
+          access_token: "test",
+          refresh_token: "test",
+          expires_at: Date.now() / 1000 + 3600,
+        }),
+      ),
+    id,
+  );
+  const games = JSON.parse(readFileSync("src/schedule.json", "utf8"));
+  let picks = [],
+    writes = 0;
+  await page.route("http://127.0.0.1:54321/**", (r) => {
+    const req = r.request();
+    const path = new URL(req.url()).pathname;
+    if (path.endsWith("/fixtures")) return r.fulfill({ json: games });
+    if (path.endsWith("/predictions")) return r.fulfill({ json: picks });
+    if (path.endsWith("/save_pick")) {
+      writes++;
+      const { game, h, a } = req.postDataJSON();
+      assert.equal(req.headers().authorization, "Bearer test");
+      assert.equal(game, games[0].id);
+      if (writes === 1)
+        return r.fulfill({ status: 403, json: { message: "denied" } });
+      picks = [
+        {
+          fixture_id: game,
+          home_score: h,
+          away_score: a,
+          points: 0,
+          fixtures: games[0],
+        },
+      ];
+      return r.fulfill({ status: 204 });
+    }
+    return r.fulfill({ json: [] });
+  });
+  await page.goto(server.resolvedUrls.local[0] + "predictor");
+  await page.getByText(/Schedule connected/).waitFor();
+  await page.locator(".match").first().click();
+  const [home, away] = await page.getByRole("spinbutton").all();
+  const send = () => page.getByText("Submit prediction").click();
+  await home.fill("21");
+  await away.fill("0");
+  await send();
+  await page.getByText(/Enter a whole number/).waitFor();
+  assert.equal(writes, 0);
+  await home.fill("2");
+  await send();
+  await page.getByText(/Save unconfirmed/).waitFor();
+  await send();
+  await page.getByText(/Saved to account · 2–0/).waitFor();
+  await away.fill("1");
+  await send();
+  await page.getByText(/Saved to account · 2–1/).waitFor();
+  await page.reload();
+  await page.getByText(/Saved to account · 2–1/).waitFor();
+  assert.equal(writes, 3);
+  console.log(
+    "Member validation, denied save, retry, edit and account reload passed with intercepted requests",
+  );
+} finally {
+  await browser.close();
+  await server.close();
+}

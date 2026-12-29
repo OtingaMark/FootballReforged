@@ -165,7 +165,7 @@ try {
         .getByText(/Triangle complete/)
         .waitFor();
     }
-    await page.getByText(/Offline · Demo data/).waitFor();
+    await page.getByText(/Offline · Schedule updates/).waitFor();
   }
   await visit("/games/break-the-press/training");
   await page.getByLabel("Pivot #6").click();

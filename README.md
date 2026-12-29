@@ -18,7 +18,7 @@ Open `/games/career-mode-companion`. Apply `006_career.sql` after 005 for accoun
 
 ### Optional server adapters
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for authentication. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. Configure each approved HTTPS adapter separately with `CAREER_ASSISTANT_URL` and `CAREER_ASSISTANT_KEY`, `CAREER_RESEARCH_URL` and `CAREER_RESEARCH_KEY`, or `CAREER_IMAGE_URL` and `CAREER_IMAGE_KEY`. No vendor is bundled. Plain Vite supports the local tools. Use Netlify Functions to test live integrations.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for authentication. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. Configure each approved HTTPS adapter separately with `CAREER_ASSISTANT_URL` and `CAREER_ASSISTANT_KEY`, `CAREER_RESEARCH_URL` and `CAREER_RESEARCH_KEY`, or `CAREER_IMAGE_URL` and `CAREER_IMAGE_KEY`. No vendor is bundled. Plain Vite supports the local tools. Use Netlify Functions to test live integrations.
 
 Adapters receive authenticated JSON POSTs with a provider bearer key. Research receives club, country and question. Assistant receives the question, settings without manager name and up to 12 recent entries. Require the adapter to explain tradeoffs, offer alternatives, respect restrictions, ask for missing edition details and separate facts from advice. Image receives a data URL only after submission. Extract text into editable notes and confirm before saving. Use approved retention terms and exclude personal information from free text and screenshots.
 
@@ -48,7 +48,7 @@ See the [independent playtest sheet](docs/BREAK_THE_PRESS_PLAYTEST.md). The othe
 
 ## Local development
 
-Use Node 24 and run `npm ci` followed by `npm run dev`. The homepage works without credentials. With the server on localhost port 5173 and Microsoft Edge installed, run `node tests/home.mjs` to check navigation, score drafts and standings at five viewport widths.
+Use Node 24 and run `npm ci` followed by `npm run dev`. The homepage works without credentials. With the server on localhost port 5173 and Microsoft Edge installed, run `node tests/home.mjs` to check navigation, score drafts and standings at six viewport widths.
 
 Run `npm run build` to type-check and generate the Netlify output in `dist`.
 
@@ -59,15 +59,19 @@ Publish the production build at the root of an HTTPS origin. Keep Netlify's SPA 
 - Android Chrome — open Profile, choose **Install Football Reforged** when offered and confirm. The browser menu may also offer **Install app** or **Add to Home screen**.
 - iPhone — in Safari, tap **Share**, then **Add to Home Screen**. Enable **Open as Web App** if available and tap **Add**.
 
-After the first successful worker installation, all 15 routes can open offline. The worker precaches build assets only. Demo matches, scores and standings are illustrative. Offline prediction drafts stay in the tab and never enter a background submission queue. Member prediction history needs a connection. Accept the update banner when ready to reload. Session storage keeps drafts for the same fixture in the current tab when available.
+The service worker caches the application shell and published schedule snapshot. Offline picks remain drafts on the device and never enter a submission queue. Member history requires connectivity.
 
 Run `npm run icons` to regenerate launch icons from the original mascot. After a production build, run `npm run test:pwa` with Edge installed. The test uses a temporary profile on loopback port 5198 and simulates installation events, server loss, network recovery and a worker update. Verify native launcher appearance, browser consent and iOS safe areas separately on physical devices.
 
-## Demo boundaries
+## Premier League Predictor
 
-The demo schedules fictional matches for tomorrow in Nairobi. Visitors can switch display zones in navigation. Picks, results and rankings are illustrative. Drafts survive a refresh in the same tab with session storage enabled. They are associated with a specific demo kickoff. Demo fixtures never write to Supabase. Member history uses the signed-in user's predictions and server-awarded points. No live ranking service is configured.
+The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27) supplies the 29 December and 1 January rounds in src/schedule.json. Recheck before release. The snapshot is finite and includes no live results. Guest drafts and unranked picks use local storage keyed by fixture identity. Local device time cannot establish competitive eligibility. Enter 0–20 per team. Exact scores earn 5, otherwise equal goal difference earns 3, otherwise correct outcome earns 2. All other picks earn zero.
 
-The starter sign-up and sign-in calls require a Supabase URL and public anonymous key in `.env.local` as shown in `.env.example`. Leave these unset for the offline demo. Never expose privileged keys in Vite.
+For reviewed fixture updates, run `node scripts/predictor-import.mjs path/to/verified.json` and review the generated SQL separately. Follow the snapshot schema with explicit offset timestamps, stable IDs, original round dates and verified finals only. Check affected row counts. The importer skips identity mismatches and protects existing non-scheduled fixtures from stale snapshots. Review reinstatements manually. No automated provider ingestion is configured.
+
+After approval only, follow docs/SUPABASE.md for prerequisites. For a database already through 20261228000100, the incremental command is `psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000200_predictor.sql` using an authenticated, verified target. Do not apply unrelated pending migrations without separate approval. Check the fixture import and member permissions before enabling VITE_PREDICTOR_ENABLED=true with both Supabase public variables. This enables schedule refresh from the central fixtures table, server-locked account saves and top 50 plus own rank. Future updates require a trusted fixture writer. Rebuild after configuration changes.
+
+Run `node tests/predictor.mjs`, `node tests/supabase.mjs` and `node tests/predictor-browser.mjs` alongside the app tests. Browser API fixtures and isolated PostgreSQL do not validate hosted settings.
 
 ## Fixture times and database setup
 
@@ -79,9 +83,10 @@ Guests store a choice locally. Signed-in members read and update their own profi
 
 Run `npm test` for DST, countdown and embedded PostgreSQL checks. Run `npm run test:timezone` with Edge installed for a browser test that starts Vite on port 5197 and intercepts Supabase requests with test responses.
 
-Password recovery, live fixture ingestion, member prediction submission, scoring and rankings remain future work.
+Password recovery and automated live fixture ingestion remain future work.
 
 ## Artwork
 
 Original Football Reforged mascot supplied by the project owner. [Stadium photograph on Unsplash](https://images.unsplash.com/photo-1522778119026-d647f0596c20).
 
+See [Supabase setup and private record sync](docs/SUPABASE.md).
