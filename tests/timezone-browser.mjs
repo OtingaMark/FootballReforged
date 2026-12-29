@@ -75,6 +75,10 @@ try {
     await page.getByLabel("Search timezones").fill(query);
     await page.getByRole("button", { name }).click();
   };
+  // Use one fixture across both routes even when another match in its round
+  // has already kicked off. Never depend on the workstation's calendar.
+  const instant = new Date("2026-12-30T19:29:00Z");
+  await page.clock.install({ time: instant });
   await page.goto(url);
   const fixture = page.locator(".match time").first();
   await page.getByText("Times shown in Nairobi (EAT)").waitFor();
@@ -98,7 +102,7 @@ try {
   await page.reload();
   await page.getByText("Times shown in New York").waitFor();
   await page.setViewportSize({ width: 1280, height: 900 });
-  const day = new Date().toISOString().slice(0, 10);
+  const day = instant.toISOString().slice(0, 10);
   let revealed = false;
   await page.route("**/.netlify/functions/press", async (route) => {
     if (route.request().method() === "POST") {
@@ -157,12 +161,13 @@ try {
   assert.equal(profile, "Europe/London");
   await page.reload();
   await page.getByText("Times shown in London").waitFor();
-  await page.locator(".match").first().click();
-  await page.clock.install();
+  const target = page
+    .locator(".match")
+    .filter({ has: page.locator('time[datetime="' + original + '"]') })
+    .first();
+  await target.click();
   await page.clock.fastForward(
-    Date.parse(await fixture.getAttribute("datetime")) -
-      (await page.evaluate(() => Date.now())) +
-      2000,
+    Date.parse(original) - (await page.evaluate(() => Date.now())) + 2000,
   );
   await page.getByText("Predictions closed").first().waitFor();
   await select("Kenya", /Africa\/Nairobi/);
