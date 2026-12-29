@@ -178,8 +178,14 @@ try {
   await page.getByLabel("Pivot #6").click();
   await page.getByLabel("Left wing #11").click();
   await page.getByText("Retry", { exact: true }).waitFor();
+  // Keep this round partially played even when the test runs after the season.
+  await page.clock.setFixedTime(new Date("2026-12-30T12:00:00Z"));
   await visit("/fixtures?match=0");
   const score = page.getByRole("spinbutton").first();
+  assert(
+    await score.isEnabled(),
+    "Next-match shortcut opened a closed fixture",
+  );
   await score.fill("4");
   const submit = page.getByText("Submit prediction");
   assert(await submit.isDisabled());

@@ -25,7 +25,11 @@ export function Picks({
   const [params] = useSearchParams();
   const [picked, choose] = useState("");
   const next = games.find((g) => open(g, now));
-  const selected = games.find((g) => g.id === params.get("match"));
+  // Earlier games in this round may already be locked. Resolve the next-match
+  // shortcut by eligibility, preserving explicit links to completed fixtures.
+  const requested = params.get("match");
+  const selected =
+    requested === "0" ? next : games.find((g) => g.id === requested);
   const rounds = [...new Set(games.map((g) => g.round_start))];
   const current =
     picked ||
@@ -106,13 +110,7 @@ export function Picks({
               Premier League · {g.season} · Round of {g.round_start}
             </small>
           )}
-          <Fixture
-            game={g}
-            now={now}
-            initial={
-              personal || selected === g || (!i && params.get("match") === "0")
-            }
-          />
+          <Fixture game={g} now={now} initial={personal || selected === g} />
           <Link className="more" to={"/match/" + g.id}>
             Match centre →
           </Link>
