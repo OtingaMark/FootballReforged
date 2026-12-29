@@ -35,13 +35,28 @@ try {
   await page.route("http://127.0.0.1:54321/**", (r) => {
     const req = r.request();
     const path = new URL(req.url()).pathname;
+    if (path.endsWith("/invite_info"))
+      return r.fulfill({
+        json: {
+          code: id,
+          opt: false,
+          program: {
+            launch: "2026-12-01",
+            ends: "2027-12-01",
+            enabled: true,
+            rate: 10,
+            version: 1,
+            terms: "Test",
+          },
+        },
+      });
     if (path.endsWith("/fixtures")) return r.fulfill({ json: games });
     if (path.endsWith("/predictions")) return r.fulfill({ json: picks });
     if (path.endsWith("/save_pick")) {
       writes++;
       const { game, h, a } = req.postDataJSON();
       assert.equal(req.headers().authorization, "Bearer test");
-      assert.equal(game, games[0].id);
+      assert.equal(game, games[170].id);
       if (writes === 1)
         return r.fulfill({ status: 403, json: { message: "denied" } });
       picks = [
@@ -50,7 +65,7 @@ try {
           home_score: h,
           away_score: a,
           points: 0,
-          fixtures: games[0],
+          fixtures: games[170],
         },
       ];
       return r.fulfill({ status: 204 });
@@ -78,6 +93,22 @@ try {
   await page.reload();
   await page.getByText(/Saved to account · 2–1/).waitFor();
   assert.equal(writes, 3);
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "share", {
+      value: async ({ url }) => sessionStorage.setItem("shared", url),
+    }),
+  );
+  await page.goto(server.resolvedUrls.local[0] + "predictor/rewards");
+  await page.getByText("Share or copy link").click();
+  const link = await page.evaluate(() => sessionStorage.getItem("shared"));
+  assert.equal(link, server.resolvedUrls.local[0] + "register?ref=" + id);
+  await page.goto(link);
+  await page.reload();
+  await page.locator("h1").waitFor();
+  assert.equal(
+    await page.evaluate(() => sessionStorage.getItem("fr.invite")),
+    id,
+  );
   console.log(
     "Member validation, denied save, retry, edit and account reload passed with intercepted requests",
   );

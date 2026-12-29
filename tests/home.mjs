@@ -6,6 +6,9 @@ const url = process.env.TEST_URL || "http://localhost:5173";
 const routes = {
   "/": "Break the",
   "/predictor": "Matchday",
+  "/predictor/league": "League centre",
+  "/network": "Reforged Network",
+  "/rules-privacy": "Predictor Rules",
   "/predictor/fixtures": "Fixtures",
   "/predictor/results": "Full time",
   "/predictor/history": "My matchday",
@@ -62,6 +65,20 @@ try {
       3,
     );
     assert.equal(await page.locator(".shelf a,.shelf button").count(), 0);
+    await nav("Predictor");
+    await nav("Reforged Network");
+    await check("/network");
+    assert.equal(
+      (await page
+        .locator("#menu [aria-current]")
+        .innerText()
+        .catch(() => "")) ||
+        (await page.locator("#menu [aria-current]").textContent()),
+      "Reforged Network",
+    );
+    await page.locator('main a[href="/rules-privacy"]').first().focus();
+    await page.keyboard.press("Enter");
+    await check("/rules-privacy");
     await nav("Predictor");
     await check("/predictor");
     const tab = (name) =>
