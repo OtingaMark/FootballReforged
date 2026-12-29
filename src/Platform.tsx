@@ -9,7 +9,9 @@ import { useNow } from "./Football";
 import { useSession } from "./session";
 import { TimeNotice } from "./Timezone";
 import { Recent } from "./Matchday";
-import { ForYou, following, useFollowing } from "./Following";
+import { ForYou } from "./Following";
+import { Segment } from "./Competition";
+import { countdown } from "./lib/time";
 
 export const practices = [
   {
@@ -213,17 +215,13 @@ export function GameHistory() {
   );
 }
 export function Home() {
-  const { items } = useFollowing();
   const { pref, games, user, verified } = useSession();
   const now = useNow();
+  const next = games.find((g) => open(g, now));
   return (
     <div className="wrap page home">
-      <ForYou />
-      <div className="line">
-        <small>Football Reforged / Featured game</small>
-        <Link to="/games">All games →</Link>
-      </div>
-      <Feature home />
+      <h1>Matchday</h1>
+      <Segment />
       <div className="columns">
         <section>
           <div className="line">
@@ -232,15 +230,19 @@ export function Home() {
           </div>
           <small>
             Premier League ·{" "}
-            {verified ? "Schedule" : "29 Dec 2026 schedule · updates unavailable"}
+            {verified
+              ? "Schedule"
+              : "29 Dec 2026 schedule · updates unavailable"}
           </small>
           <TimeNotice pref={pref} />
+          {next && (
+            <p>
+              Next deadline ·{" "}
+              {countdown(next.prediction_deadline ?? next.kickoff_at, now)}
+            </p>
+          )}
           {games
             .filter((g) => open(g, now))
-            .sort(
-              (a, b) =>
-                Number(following(b, items)) - Number(following(a, items)),
-            )
             .slice(0, 2)
             .map((game) => (
               <Fixture
@@ -255,8 +257,13 @@ export function Home() {
           </div>
           <Recent />
         </section>
-        <GameHistory />
+        <ForYou />
       </div>
+      <Link className="more" to="/games">
+        All games →
+      </Link>
+      <Feature />
+      <GameHistory />
     </div>
   );
 }

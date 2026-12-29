@@ -13,6 +13,7 @@ import {
 import { Menu, X, UserRound } from "lucide-react";
 import { TimezonePicker } from "./Timezone";
 import { Session, useSession, logo } from "./session";
+import { Competition } from "./Competition";
 import { Following, Discover, LastGame } from "./Following";
 import { MatchCentre } from "./MatchCentre";
 import { Matchday, Fixtures, Leaderboard, Results } from "./Matchday";
@@ -178,7 +179,9 @@ export default function App() {
     <BrowserRouter>
       <Session>
         <Following>
-          <Shell />
+          <Competition>
+            <Shell />
+          </Competition>
         </Following>
       </Session>
     </BrowserRouter>

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "msedge" });
 const url = process.env.TEST_URL || "http://localhost:5173";
 const routes = {
-  "/": "Break the",
+  "/": "Matchday",
   "/predictor": "Matchday",
   "/predictor/league": "League centre",
   "/network": "Reforged Network",

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Community } from "./Community";
+import { useBoardState } from "./Competition";
 import { useSession, type Draft } from "./session";
 import { useOnline } from "./Pwa";
 import { open, valid, tier, type Game } from "./predictor";
@@ -40,6 +41,8 @@ export function Fixture({
   const [busy, wait] = useState(false);
   const remote = history.find((p) => p.fixture_id === g.id);
   const account = !!user && enabled;
+  const board = useBoardState();
+  const week = account && board?.fixtures?.[g.id];
   const saved: Draft | undefined = account
     ? remote
       ? [String(remote.home_score), String(remote.away_score)]
@@ -103,6 +106,15 @@ export function Fixture({
         onClick={() => toggle(!expanded)}
       >
         <span className="pick-clubs">
+          <small>
+            {week &&
+            board?.state !== "scheduled" &&
+            (!remote || remote.second_half_entry)
+              ? "Competition · GW" + week
+              : week && board?.state === "open" && remote && editable
+                ? "PRACTICE · resubmit to enter GW" + week
+                : "PRACTICE"}
+          </small>
           <b>{g.home_team}</b>
           <b>{g.away_team}</b>
         </span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { TimeNotice } from "./Timezone";
 import { useSession } from "./session";
@@ -7,7 +7,7 @@ import { Fixture } from "./Fixture";
 import { enabled } from "./matches";
 import { open } from "./predictor";
 import { useOnline } from "./Pwa";
-import { supabase } from "./lib/supabase";
+import { Segment } from "./Competition";
 import "./predictor.css";
 
 export function Picks({
@@ -133,6 +133,7 @@ function Page({
     <div className="wrap page">
       <small>Premier League · Predictor</small>
       <h1>{title}</h1>
+      {!results && <Segment />}
       <TimeNotice pref={pref} />
       <div className="columns">
         <section>
@@ -167,65 +168,13 @@ export function Recent() {
     </div>
   );
 }
-type Row = { place: number; alias: string; total: number; mine: boolean };
 export function Leaderboard({ daily }: { daily: React.ReactNode }) {
-  const { verified, games, user } = useSession();
-  const [week, select] = useState("");
-  const [rows, set] = useState<Row[] | null>(null);
-  const season = games[games.length - 1]?.season;
-  useEffect(() => {
-    let active = true;
-    set(null);
-    if (verified && season && supabase)
-      void supabase
-        .rpc("predictor_table", { year_label: season, week: week || null })
-        .then(({ data, error }) => {
-          if (active && !error) set(data);
-        });
-    return () => {
-      active = false;
-    };
-  }, [verified, season, week, user?.id, games]);
   return (
     <div className="wrap page">
       <h1>Leaderboards</h1>
-      {daily}
-      <h2>Predictor</h2>
-      {!verified ? (
-        <p>Predictor rankings unavailable. Device picks are unranked.</p>
-      ) : (
-        <>
-          <label className="round-filter">
-            Standings
-            <select value={week} onChange={(e) => select(e.target.value)}>
-              <option value="">Season {season}</option>
-              {[
-                ...new Set(
-                  games
-                    .filter((g) => g.season === season)
-                    .map((g) => g.round_start),
-                ),
-              ].map((w) => (
-                <option key={w}>{w}</option>
-              ))}
-            </select>
-          </label>
-          <p>Top 50 and your position. Equal scores share rank.</p>
-          {!rows ? (
-            <p>Rankings unavailable or loading.</p>
-          ) : !rows.length ? (
-            <p>No scored picks yet.</p>
-          ) : (
-            rows.map((r) => (
-              <div className="line rank" key={r.alias}>
-                #{r.place} {r.alias} {r.mine && "· You"}
-                <b>{r.total} pts</b>
-              </div>
-            ))
-          )}
-        </>
-      )}
+      <Segment table />
       <Rules />
+      {daily}
     </div>
   );
 }

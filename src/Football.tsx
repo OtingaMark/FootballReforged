@@ -20,7 +20,10 @@ export function Rules() {
     <aside className="rules">
       <h2>How to play</h2>
       <p>One pick per fixture. Enter 0–20 goals per side.</p>
-      <p>Scoring rules are being verified.</p>
+      <p>
+        5 exact score · 3 correct goal difference · 2 correct outcome · 0
+        otherwise. Only the highest match counts.
+      </p>
       <small>Predictions close at the displayed deadline.</small>
     </aside>
   );
