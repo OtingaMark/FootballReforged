@@ -47,6 +47,7 @@ export default defineConfig({
         ],
         navigateFallback: "/index.html",
         navigateFallbackAllowlist: [
+          /^\/games\/(football-iq|squad-builder|crossbar-challenge)\/?(?:\?.*)?$/,
           /^\/circle\/?(?:\?.*)?$/,
           /^\/(discover|pools|match\/[\w-]+)\/?(?:\?.*)?$/,
           /^\/(network|rules-privacy)\/?(?:\?.*)?$/,

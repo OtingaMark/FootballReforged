@@ -238,6 +238,9 @@ export function Discover() {
         "Break the Press": "break-the-press",
         "Pattern XI": "pattern-xi",
         "Career Mode Companion": "career-mode-companion",
+        "Football IQ": "football-iq",
+        "Squad Builder": "squad-builder",
+        "Crossbar Challenge": "crossbar-challenge",
       })
         .filter(([name]) => term && name.toLowerCase().includes(term))
         .map(([name, path]) => (
@@ -362,7 +365,7 @@ export function LastGame() {
   useEffect(() => {
     try {
       if (
-        /^\/games\/(pattern-xi|break-the-press|career-mode-companion)(\/[-a-z]+)?$/.test(
+        /^\/games\/(pattern-xi|break-the-press|career-mode-companion|football-iq|squad-builder|crossbar-challenge)(\/[-a-z]+)?$/.test(
           pathname,
         )
       )

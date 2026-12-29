@@ -11,7 +11,7 @@ import { TimeNotice } from "./Timezone";
 import { Recent } from "./Matchday";
 import { ForYou, following, useFollowing } from "./Following";
 
-export const upcoming = [
+export const practices = [
   {
     id: "football-iq",
     name: "Football IQ",
@@ -160,12 +160,15 @@ export function GamesHub() {
         <p>Plan your rebuild, set challenges and keep a season journal.</p>
       </Link>
       <div className="shelf">
-        {upcoming.map(({ id, name, genre, icon: Icon }) => (
+        {practices.map(({ id, name, genre, icon: Icon }) => (
           <article data-game={id} key={id}>
             <Icon size={28} aria-hidden />
-            <small>Coming soon</small>
+            <small>Practice beta</small>
             <h3>{name}</h3>
             <p>{genre}</p>
+            <Link className="more follow" to={"/games/" + id}>
+              Play {name} →
+            </Link>
           </article>
         ))}
       </div>

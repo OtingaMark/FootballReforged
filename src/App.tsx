@@ -24,6 +24,7 @@ import { Game } from "./game/Game";
 import { Banner } from "./Advertising";
 import {
   GamesHub,
+  practices,
   Home,
   PredictorLinks,
   GameRanks,
@@ -106,6 +107,13 @@ function Shell() {
         {pathname.startsWith("/predictor/") && <PredictorLinks />}
         <Routes>
           <Route path="/games" element={<GamesHub />} />
+          {practices.map((g) => (
+            <Route
+              key={g.id}
+              path={"/games/" + g.id}
+              element={<Practice title={g.name} id={g.id} />}
+            />
+          ))}
           <Route path="/games/pattern-xi" element={<Pattern />} />
           <Route path="/games/career-mode-companion" element={<Companion />} />
           <Route path="/games/break-the-press/:mode?" element={<Game />} />
@@ -166,6 +174,7 @@ function Shell() {
   );
 }
 import { League } from "./League";
+import { Practice } from "./PracticeRound";
 import { RulesPrivacy } from "./RulesPrivacy";
 import { Rewards } from "./Rewards";
 export default function App() {
