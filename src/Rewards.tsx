@@ -1,274 +1,202 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "./session";
+import { useOnline } from "./Pwa";
 import { supabase } from "./lib/supabase";
-import { useNow } from "./Football";
 import { Timestamp } from "./matches";
-type Info = {
-  code: string;
-  opt: boolean;
-  program?: {
-    launch: string;
-    ends: string;
-    enabled: boolean;
-    terms: string;
-    rate: number;
-    version: number;
-  };
-  growth?: { active: number; measured: string };
-  history?: {
-    date: string;
-    coins: number;
-    cents: number;
-    status: string;
-    version: number;
-  }[];
-  top?: { fan: string; pos: number; successful: number }[];
+
+type Account = {
+  balance: number;
+  code: string | null;
+  active: boolean;
+  closed: boolean;
+  eligible: boolean;
+  qualified: number;
+  history:
+    | {
+        date: string;
+        source: string;
+        amount: number;
+        status: string;
+        explanation: string;
+      }[]
+    | null;
 };
-export function Rewards() {
-  return (
-    <article className="wrap page policy">
-      <h1>Reforged Network</h1>
-      <p>
-        Referrals are inactive. Coins are recognition only and have no cash
-        value. There are no payouts or redemptions.
-      </p>
-      <p>
-        The proposed three active days within 14 days rule is pending approval.
-        Any future rewards require separate approval and published terms.
-      </p>
-      <Link to="/rules-privacy">Rules &amp; Privacy</Link>
-    </article>
-  );
+
+export function Balance({ summary = false }: { summary?: boolean }) {
+  const { user } = useSession();
+  const online = useOnline();
+  if (!user)
+    return <Link to="/login">Sign in to see your private FRC balance</Link>;
+  if (!online) return <p>Reconnect for private rewards.</p>;
+  // Remount before the next account paints, including pending requests.
+  return <Ledger key={user.id} summary={summary} />;
 }
-// Kept outside the launch route pending operator approval.
-export function Panel({ signed }: { signed: boolean }) {
+function Ledger({ summary }: { summary: boolean }) {
   const { pref } = useSession();
-  const [info, set] = useState<Info>();
+  const [info, set] = useState<Account>();
+  const [busy, wait] = useState(true);
   const [message, say] = useState("");
-  const [span, change] = useState(1);
-  const [year, choose] = useState(Math.max(2026, new Date().getFullYear() - 1));
-  const [rows, show] = useState<
-    {
-      fan: string;
-      place: number;
-      score: number;
-      breakdown: number[];
-      mine: boolean;
-    }[]
-  >();
-  const now = useNow();
+  const [revision, refresh] = useState(0);
   useEffect(() => {
-    let active = true;
-    if (signed && supabase)
-      void supabase.rpc("invite_info", {}).then((r) => {
-        if (active && r.data) set(r.data as Info);
+    let live = true;
+    if (!supabase) {
+      wait(false);
+      return;
+    }
+    void supabase
+      .rpc("my_rewards", {})
+      .abortSignal(AbortSignal.timeout(10000))
+      .then(({ data, error }) => {
+        if (!live) return;
+        set(
+          !error && data && typeof (data as Account).balance === "number"
+            ? (data as Account)
+            : undefined,
+        );
+        wait(false);
       });
     return () => {
-      active = false;
+      live = false;
     };
-  }, [signed]);
-  useEffect(() => {
-    let active = true;
-    show(undefined);
-    if (supabase)
-      void supabase.rpc("honours", { y: year, span }).then((r) => {
-        if (active && r.data) show(r.data);
-      });
-    return () => {
-      active = false;
-    };
-  }, [span, year]);
-  const p = info?.program,
-    h = info?.history || [];
-  const active =
-    p?.enabled && Date.parse(p.launch) <= now && Date.parse(p.ends) > now;
-  const link = location.origin + "/register?ref=" + info?.code;
-  async function share() {
+  }, [revision]);
+  async function create() {
+    if (!supabase || busy) return;
+    wait(true);
+    say("");
+    const { error } = await supabase
+      .rpc("create_referral", {})
+      .abortSignal(AbortSignal.timeout(10000));
+    if (error)
+      say(
+        "Link creation unavailable. Check your eligibility or try again later.",
+      );
+    refresh((n) => n + 1);
+  }
+  if (!info)
+    return (
+      <p role="status">
+        {busy
+          ? "Checking FRC…"
+          : "Private FRC balance and referral status unavailable."}
+      </p>
+    );
+  const link = info.code ? location.origin + "/register?ref=" + info.code : "";
+  async function share(native: boolean) {
     try {
-      if (navigator.share) await navigator.share({ url: link });
-      else await navigator.clipboard.writeText(link);
-      say("Link shared or copied.");
+      if (native) await navigator.share({ url: link });
+      else {
+        await navigator.clipboard.writeText(link);
+        say("Link copied.");
+      }
     } catch {
-      say("Select the link to copy manually.");
+      say("Select the link to copy it manually.");
     }
   }
   return (
-    <div className="wrap page">
-      <small>Football Reforged · Free to join</small>
-      <h1>Reforged Network</h1>
-      <h2>Connect. Play. Grow Together.</h2>
-      <Link className="more" to="/rules-privacy">
-        Rules & Privacy
-      </Link>
-      <p>
-        Help grow our football community. No payment, investment or ad views
-        required. Coins cannot be redeemed. Future rewards depend on approval
-        and funding.
-      </p>
-      <div className="columns">
-        <section>
-          <h2>Invest in us. We invest in you.</h2>
-          <p>
-            {p ? (
-              <>
-                <Timestamp utc={p.launch} zone={pref.zone} /> –{" "}
-                <Timestamp utc={p.ends} zone={pref.zone} /> ·{" "}
-                {active
-                  ? Math.ceil((Date.parse(p.ends) - now) / 86400000) +
-                    " days left"
-                  : now >= Date.parse(p.ends)
-                    ? "Ended"
-                    : "Inactive"}{" "}
-                · Version {p.version} · {p.terms}
-              </>
-            ) : (
-              "Launch dates pending confirmation."
-            )}
-          </p>
-          <p>
-            A new member must register through your link, verify email, complete
-            their profile and pass anti-abuse review. Proposed minimum pending
-            approval: submit eligible predictions on three distinct UTC dates
-            within 14 days of registration. Each must lock in time. Incomplete
-            invitations expire. One credit per genuine person.
-          </p>
-          <p>Recognition only. Coins have no cash value.</p>
-          {!signed ? (
-            <Link className="more" to="/login">
-              Sign in to view referrals
-            </Link>
-          ) : !info ? (
-            <p>Referral records unavailable.</p>
+    <section className="frc">
+      <small>Private balance · Football Reforged Coins</small>
+      <div className="line">
+        <strong>{info.balance} FRC</strong>
+        {summary && <Link to="/network">Transaction history →</Link>}
+      </div>
+      {summary ? (
+        link && (
+          <Link to="/network">My referrals · {info.qualified} qualified</Link>
+        )
+      ) : (
+        <>
+          <h2>Transaction history</h2>
+          {info.history?.length ? (
+            info.history.map((t, i) => (
+              <article key={i}>
+                <Timestamp utc={t.date} zone={pref.zone} />
+                <p>
+                  {t.source} · {t.amount > 0 ? "+" : ""}
+                  {t.amount} FRC · {t.status}
+                </p>
+                <small>{t.explanation}</small>
+              </article>
+            ))
           ) : (
+            <p>No transactions yet.</p>
+          )}
+          <h2>Referrals</h2>
+          {info.closed && (
+            <p>
+              Referral link creation is currently closed. Existing referral
+              links created before the milestone remain active under the
+              programme terms.
+            </p>
+          )}
+          <p>
+            {info.active ? "Programme open" : "Referrals are inactive."} ·{" "}
+            {info.qualified} qualified
+          </p>
+          {link ? (
             <>
-              {active && (
+              <input
+                aria-label="Personal referral link"
+                readOnly
+                value={link}
+                onFocus={(e) => e.target.select()}
+              />
+              {info.active && (
                 <>
-                  <input
-                    aria-label="Referral link"
-                    readOnly
-                    value={link}
-                    onFocus={(e) => e.target.select()}
-                  />
-                  <button className="primary" onClick={share}>
-                    Share or copy link
-                  </button>
+                  <button onClick={() => share(false)}>Copy link</button>
+                  {navigator.share !== undefined && (
+                    <button onClick={() => share(true)}>Share link</button>
+                  )}
                 </>
               )}
-              <h2>{h.reduce((n, x) => n + x.coins, 0)} coins</h2>
-              {[
-                "qualified",
-                "pending",
-                "review",
-                "expired",
-                "rejected",
-                "reversed",
-              ].map((s) => (
-                <span key={s}>
-                  {s} {h.filter((x) => x.status === s).length} ·{" "}
-                </span>
-              ))}
-              {h.map((x, i) => (
-                <p key={i}>
-                  <Timestamp utc={x.date} zone={pref.zone} /> · {x.status} ·{" "}
-                  {x.coins} coins · v{x.version}
-                </p>
-              ))}
-              <label>
-                <input
-                  type="checkbox"
-                  checked={info.opt}
-                  onChange={async (e) => {
-                    const consent = e.target.checked;
-                    const r = await supabase?.rpc("invite_opt", { consent });
-                    if (r && !r.error) set({ ...info, opt: consent });
-                    else say("Preference unavailable.");
-                  }}
-                />{" "}
-                Optional campaign emails
-              </label>
-              <p role="status">{message}</p>
-            </>
-          )}
-          <h2>Community growth</h2>
-          <p>
-            Unique cleared members with a valid prediction in the last 30 days.
-            At 100,000 we review eligibility and funding.
-          </p>
-          {info?.growth ? (
-            <>
-              <progress max={100000} value={info.growth.active} />
-              <p>
-                {info.growth.active} / 100,000 ·{" "}
-                <Timestamp utc={info.growth.measured} zone={pref.zone} />
-              </p>
             </>
           ) : (
-            <p>Verified count unavailable.</p>
+            !info.closed &&
+            info.active &&
+            (info.eligible ? (
+              <button className="primary" disabled={busy} onClick={create}>
+                Create my referral link
+              </button>
+            ) : (
+              <p>Verification and eligibility review required.</p>
+            ))
           )}
-          <h2>Campaign top 10</h2>
-          <p>
-            Successful referrals only. Ties share rank. Extra recognition
-            requires closing review and published terms.
-          </p>
-          {info?.top?.map((x) => (
-            <p key={x.fan}>
-              #{x.pos} {x.fan} · {x.successful}
-            </p>
-          )) ?? "No confirmed rankings."}
-        </section>
+          <p role="status">{message}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function Rewards() {
+  return (
+    <div className="wrap page">
+      <small>Reforged Rewards</small>
+      <h1>Reforged Network</h1>
+      <div className="columns">
         <section>
-          <h2>Season honours</h2>
-          <label className="round-filter">
-            Ending season
-            <select value={year} onChange={(e) => choose(+e.target.value)}>
-              {Array.from(
-                { length: new Date().getFullYear() - 2025 },
-                (_, i) => (
-                  <option key={i} value={2026 + i}>
-                    {2026 + i}/{2027 + i}
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
-          <label className="round-filter">
-            Consecutive seasons
-            <select value={span} onChange={(e) => change(+e.target.value)}>
-              {[1, 2, 5].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
+          <Balance />
+        </section>
+        <section className="frc">
+          <h2>How FRC works</h2>
           <p>
-            {year - span + 1} to {year + 1} · Scored participation required each
-            season.
+            FRC are promotional points only. No cash value, purchases,
+            transfers, investment or redemption. No weekly coin payouts.
           </p>
-          {rows?.length
-            ? rows.map((r) => (
-                <p key={r.fan}>
-                  #{r.place} {r.mine ? "You" : r.fan} ·{" "}
-                  {r.breakdown.join(" + ")} = {r.score} pts{" "}
-                  {span === 1 && r.place <= 5 && "· Season Top Five"}
-                </p>
-              ))
-            : "Awaiting confirmed final standings."}
-          <h2>Programme timeline</h2>
           <p>
-            Activation checklist · Terms, privacy, fraud review, legal
-            clearance, funding and fulfilment must be approved. Redemption is
-            disabled.
+            Only the verified GW20–38 champion could receive a competition
+            award. No prize amount is approved. Reaching 100,000 verified active
+            users would trigger review only.
           </p>
-          <details>
-            <summary>Terms, privacy & support</summary>
-            <p>
-              Only the invite status and credits are shared with the inviter.
-              Duplicate, abusive or test accounts are excluded. Optional emails
-              can be disabled above. Closure, dispute and support arrangements
-              must be published before launch. No prizes or payments have been
-              promised.
-            </p>
-          </details>
+          <p>
+            New links close at 50,000 verified active users. The proposed
+            referral terms require three active UTC dates in 14 days. Approval
+            and programme dates are pending.
+          </p>
+          <Link to="/rules-privacy">Rules &amp; Privacy</Link>
+          <h2>Community</h2>
+          <Link to="/discover">Discover clubs and follow teams →</Link>
+          <p>Private pools and friend requests are unavailable.</p>
         </section>
       </div>
     </div>

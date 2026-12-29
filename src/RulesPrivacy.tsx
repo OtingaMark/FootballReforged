@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 export function RulesPrivacy() {
   return (
     <article className="wrap page policy">
-      <small>Football Reforged · Last updated 29 December 2026</small>
+      <small>DRAFT — LEGAL REVIEW REQUIRED · 29 December 2026</small>
       <h1>Predictor Rules, Community Standards & Privacy</h1>
       <p>
         Football Reforged is an independent football community. Play for
@@ -11,6 +11,13 @@ export function RulesPrivacy() {
         official league or club affiliation.
       </p>
       <h2>Making a prediction</h2>
+      <p>
+        Only approved Premier League 2026/27 GW20–38 account entries after
+        opening count. Practice never qualifies. Each competitive pick closes at
+        kickoff. Ties use exact scores, then correct non-exact margins, then
+        stable account order. Only a verified champion could receive FRC after
+        final review. No amount has been approved.
+      </p>
       <p>
         Check the teams and time zone before you play. Enter 0–20 goals per
         side. Guest picks stay on this browser and are unranked. Offline edits
@@ -41,8 +48,11 @@ export function RulesPrivacy() {
       </p>
       <h2>Reforged Network</h2>
       <p>
-        Referrals are inactive. Coins are platform points. They confer no
-        ownership, cryptocurrency, deposit, interest or investment return.
+        New link creation requires an explicit request and closes at 50,000
+        verified active users. Existing links remain subject to programme terms.
+        A signup link can send a referral code to Supabase when registering.
+        Coins are platform points. They confer no ownership, cryptocurrency,
+        deposit, interest or investment return.
       </p>
       <p>
         The proposed first-year campaign is pending approval. A new member would

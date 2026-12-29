@@ -6,6 +6,8 @@ import { TimeNotice, TimezonePicker } from "./Timezone";
 import { Timestamp } from "./matches";
 import { Picks } from "./Matchday";
 import { Summary } from "./Following";
+import { Balance } from "./Rewards";
+import { useBoardState } from "./Competition";
 import { InstallPanel, useOnline } from "./Pwa";
 
 export function History({ completed = false }: { completed?: boolean }) {
@@ -51,8 +53,8 @@ export function History({ completed = false }: { completed?: boolean }) {
               {g.home_team} {final ? g.home_score + "–" + g.away_score : "vs"}{" "}
               {g.away_team}
             </h3>
-            Your pick {h}–{a} ·{" "}
-            {final ? outcome + " · " + points + " pts" : g.status}
+            {rows[i].second_half_entry ? "Competition" : "PRACTICE"} · Your pick{" "}
+            {h}–{a} · {final ? outcome + " · " + points + " pts" : g.status}
           </article>
         );
       })}
@@ -94,7 +96,7 @@ export function Dashboard() {
             </span>
             <span>
               {finished.reduce((sum, p) => sum + p.points, 0)}
-              <small>Points</small>
+              <small>All picks · includes practice</small>
             </span>
             <span>
               {finished.length
@@ -123,8 +125,9 @@ export function Dashboard() {
 }
 
 export function Profile({ games }: { games: React.ReactNode }) {
+  const mine = useBoardState()?.rows?.find((r) => r.mine);
   const online = useOnline();
-  const { user, pref } = useSession();
+  const { user, pref, history } = useSession();
   const [error, setError] = useState("");
   const name =
     user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Guest";
@@ -132,6 +135,20 @@ export function Profile({ games }: { games: React.ReactNode }) {
     <div className="wrap page">
       <small>Profile & settings</small>
       <Summary />
+      {user && <Badge key={user.id} owner={user.id} />}
+      {user && (
+        <>
+          <Balance summary />
+          <Link to="/dashboard">
+            {history.length} saved picks · View performance
+          </Link>
+          {mine && (
+            <p>
+              GW20–38 · #{mine.place} · {mine.total} pts
+            </p>
+          )}
+        </>
+      )}
       <div className="flex items-center gap-5">
         <img className="w-20 rounded-full" src={logo} alt="" />
         <h1>{String(name)}</h1>
@@ -190,6 +207,35 @@ export function Profile({ games }: { games: React.ReactNode }) {
   );
 }
 
+function Badge({ owner }: { owner: string }) {
+  const key = "fr.badge." + owner;
+  const [show, set] = useState(() => {
+    try {
+      return localStorage.getItem(key) === "yes";
+    } catch {
+      return false;
+    }
+  });
+  return (
+    <label>
+      <input
+        type="checkbox"
+        checked={show}
+        onChange={(e) => {
+          set(e.target.checked);
+          try {
+            localStorage.setItem(key, e.target.checked ? "yes" : "no");
+          } catch {
+            /* Session only when storage is disabled. */
+          }
+        }}
+      />{" "}
+      {show
+        ? "Reforger · badge on this device"
+        : "Show Reforger badge on this device"}
+    </label>
+  );
+}
 export function Auth({ register = false }: { register?: boolean }) {
   const online = useOnline();
   const [params] = useSearchParams();
@@ -214,6 +260,10 @@ export function Auth({ register = false }: { register?: boolean }) {
             options: {
               data: {
                 display_name: data.get("name"),
+                // Attribution is evaluated by the signup trigger, never by the client.
+                ...(params.get("ref")?.match(/^[0-9a-f-]{36}$/)
+                  ? { referral: params.get("ref") }
+                  : {}),
               },
             },
           })

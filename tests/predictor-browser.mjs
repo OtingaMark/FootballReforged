@@ -41,6 +41,27 @@ try {
         return r.fulfill({ status: 403, json: { message: "denied" } });
       return r.fulfill({ json: [{ entity: "club:CHE" }] });
     }
+    if (path.endsWith("/second_half"))
+      return r.fulfill({ json: { state: "scheduled" } });
+    if (path.endsWith("/my_rewards"))
+      return r.fulfill({
+        json: {
+          balance: 10,
+          active: false,
+          qualified: 1,
+          closed: true,
+          code: id,
+          history: [
+            {
+              date: "2026-12-01T10:00:00Z",
+              source: "Referral",
+              amount: 10,
+              status: "Posted",
+              explanation: "Verified referral",
+            },
+          ],
+        },
+      });
     if (path.endsWith("/invite_info"))
       return r.fulfill({
         json: {
@@ -118,10 +139,16 @@ try {
     await page.evaluate(() => localStorage.getItem("fr.follow.guest.v1")),
     '["club:ARS"]',
   );
-  // Even an enabled mock programme cannot turn on referrals at launch.
+  // An inactive programme preserves an old code without inviting new signups.
   await page.goto(server.resolvedUrls.local[0] + "predictor/rewards");
   await page.getByText(/Referrals are inactive/).waitFor();
-  assert.equal(await page.getByText("Share or copy link").count(), 0);
+  await page.getByText("10 FRC", { exact: true }).waitFor();
+  await page.getByText(/Referral link creation is currently closed/).waitFor();
+  assert.equal(await page.getByText("Create my referral link").count(), 0);
+  assert.equal(
+    await page.getByLabel("Personal referral link").inputValue(),
+    server.resolvedUrls.local[0] + "register?ref=" + id,
+  );
   await page.goto(server.resolvedUrls.local[0] + "register?ref=" + id);
   await page.reload();
   await page.locator("h1").waitFor();
