@@ -1,5 +1,7 @@
 # GW20 release gate · HOLD
 
+Before entering results review the [scoring cutoff](PREDICTION_SCORING_RULES.md) for 20261229000900_goal_credit.sql after 20261229000800. Confirm the finished-fixture inventory, rehearse concurrent writers and preserve historical awards.
+
 [Prior deployment record](LAUNCH-CHECKLIST.md) remains the baseline. New migration 20261229000800_second_half.sql follows 20261229000700_launch_restrictions.sql. Neither local file presence nor isolated success demonstrates hosted state. No production release or migration in this update.
 
 - [x] Rehearse a populated synthetic upgrade, provider validation and client-denial tests.

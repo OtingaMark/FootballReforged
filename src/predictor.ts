@@ -87,13 +87,33 @@ export function splits(games: Game[], club: string, played: number) {
     };
   });
 }
-// Explain the best matching tier. PostgreSQL awards competitive points.
-export function tier(h: number, a: number, x: number, y: number) {
-  return h === x && a === y
-    ? "Exact score"
-    : h - a === x - y
-      ? "Goal difference"
-      : Math.sign(h - a) === Math.sign(x - y)
-        ? "Correct outcome"
-        : "Miss";
+// Preview only. A stored award always wins, including pre-upgrade finals.
+export function previewPoints(h: number, a: number, x: number, y: number) {
+  if (h === x && a === y) return 5;
+  if (h - a === x - y) return 3;
+  if (Math.sign(h - a) === Math.sign(x - y)) return 2;
+  return h === x || a === y ? 1 : 0;
+}
+export function tier(
+  h: number,
+  a: number,
+  x: number,
+  y: number,
+  award?: number,
+) {
+  const points = previewPoints(h, a, x, y);
+  if (award !== undefined && points !== award)
+    return "Recorded award · current rules differ or pick was ineligible";
+  switch (points) {
+    case 5:
+      return "Exact score";
+    case 3:
+      return "Correct goal difference";
+    case 2:
+      return "Correct outcome";
+    case 1:
+      return h === x ? "Correct home goals" : "Correct away goals";
+    default:
+      return "No matching tier";
+  }
 }

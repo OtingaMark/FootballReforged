@@ -2,7 +2,7 @@
 
 ## Release review · 29 December 2026
 
-The dedicated Reforged Network route is /network. The old /predictor/rewards URL forwards query and fragment. /rules-privacy is the public notice. The snapshot contains 380 unique pairings and 20 clubs. Server locks and aggregate publication use prediction_deadline when present, otherwise kickoff_at. Review early deadlines whenever kickoff changes. Existing non-stacking 5/3/2/0 settlement remains unchanged until the owner resolves the additive alternative.
+The dedicated Reforged Network route is /network. The old /predictor/rewards URL forwards query and fragment. /rules-privacy is the public notice. The snapshot contains 380 unique pairings and 20 clubs. Server locks and aggregate publication use prediction_deadline when present, otherwise kickoff_at. Review early deadlines whenever kickoff changes. Use the [versioned scoring rules](PREDICTION_SCORING_RULES.md) for new settlements.
 
 Proposed defaults are three distinct UTC submission dates during the first 14 × 24 hours after registration. Each corresponding prediction must lock before expiry, remain valid and belong to the invited member. The latest saved submission replaces earlier edits. One fixture can count only once. Game sessions and browsing do not count. Trusted operators must clear identities, exclude suspicious or test activity, and review reversals. Programme versions pin required_days and window_days. Review and update public text before activating a different threshold. Automatically hold invitations beyond 20 per host per hour for review. Limit member writes to 60 per minute. Configure Supabase Auth registration limits and bot prevention separately before launch.
 
@@ -25,7 +25,7 @@ Inspect the target migration history. Follow SUPABASE.md for prerequisites. Afte
     psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229000300_history.sql
     psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229000400_recognition.sql
 
-Verify the fixture IDs, import reviewed data, test anonymous and two-account access and confirm server time before setting VITE_PREDICTOR_ENABLED=true with the public Supabase settings. Consensus uses final eligible rows and freezes on the first post-deadline request or before a post-deadline prediction deletion. Rescheduling invalidates that aggregate. The current cutoff controls reschedules. Suppress modes below three participants or two votes per mode. Rank equal points together. Scoring remains 5/3/2/0.
+Verify the fixture IDs, import reviewed data, test anonymous and two-account access and confirm server time before setting VITE_PREDICTOR_ENABLED=true with the public Supabase settings. Consensus uses final eligible rows and freezes on the first post-deadline request or before a post-deadline prediction deletion. Rescheduling invalidates that aggregate. The current cutoff controls reschedules. Suppress modes below three participants or two votes per mode. Rank equal points together. Scoring is 5/3/2/1/0 for new finals.
 
 ## Programme remains disabled
 

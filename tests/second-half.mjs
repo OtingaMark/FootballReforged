@@ -101,6 +101,9 @@ export async function verify(db, a, b) {
   const board = async () => (await read("second_half()")).rows;
   assert.equal((await board()).length, 1);
   assert.equal((await board())[0].total, 10);
+  // A wrong outcome with one correct side counts once in standings too.
+  await run("update fixtures set home_score=0 where id='case-1'");
+  assert.equal((await board())[0].total, 6);
   await run(
     "update fixtures set home_score=2 where id='case-1';update fixtures set home_score=2 where id='case-1'",
   );
