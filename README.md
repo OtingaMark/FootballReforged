@@ -65,7 +65,9 @@ Run `npm run icons` to regenerate launch icons from the original mascot. After a
 
 ## Premier League Predictor
 
-The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27) supplies the 29 December and 1 January rounds in src/schedule.json. Recheck before release. The snapshot is finite and includes no live results. Guest drafts and unranked picks use local storage keyed by fixture identity. Local device time cannot establish competitive eligibility. Enter 0–20 per team. Exact scores earn 5, otherwise equal goal difference earns 3, otherwise correct outcome earns 2. All other picks earn zero.
+See [Predictor release and operator checklist](docs/PREDICTOR-2026.md). Reforged Network lives at `/network` and Rules & Privacy at `/rules-privacy`. The current scoring implementation below awaits owner confirmation.
+
+The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27) supplies the 380-fixture 2026/27 snapshot in src/schedule.json. Recheck before release. The snapshot is finite and includes no live results. Guest drafts and unranked picks use local storage keyed by fixture identity. Local device time cannot establish competitive eligibility. Enter 0–20 per team. Exact scores earn 5, otherwise equal goal difference earns 3, otherwise correct outcome earns 2. All other picks earn zero.
 
 For reviewed fixture updates, run `node scripts/predictor-import.mjs path/to/verified.json` and review the generated SQL separately. Follow the snapshot schema with explicit offset timestamps, stable IDs, original round dates and verified finals only. Check affected row counts. The importer skips identity mismatches and protects existing non-scheduled fixtures from stale snapshots. Review reinstatements manually. No automated provider ingestion is configured.
 
