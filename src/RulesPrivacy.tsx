@@ -26,9 +26,10 @@ export function RulesPrivacy() {
         Schedules, statistics and results can be delayed, missing or corrected
         during provider interruptions and maintenance. A reschedule can change
         the deadline. Postponed, abandoned and cancelled games block
-        submissions. Final treatment of disrupted games and the points formula
-        are under review. Only confirmed finals settle account points.
-        Corrections may change standings. Other games have separate scores.
+        submissions. Points do not stack. An exact score earns 5, the correct
+        goal difference earns 3, the correct outcome earns 2 and other picks
+        earn 0. Only confirmed finals settle account points. Corrections may
+        change standings. Other games have separate scores.
       </p>
       <h2>What others can see</h2>
       <p>
@@ -40,8 +41,7 @@ export function RulesPrivacy() {
       </p>
       <h2>Reforged Network</h2>
       <p>
-        Joining is optional and free. “Invest in us. We invest in you.” is a
-        slogan about participation. Coins are platform points. They confer no
+        Referrals are inactive. Coins are platform points. They confer no
         ownership, cryptocurrency, deposit, interest or investment return.
       </p>
       <p>
@@ -55,11 +55,8 @@ export function RulesPrivacy() {
         credits may be withheld or reversed.
       </p>
       <p>
-        The proposed award is 10 coins per qualified person. The suggested 100
-        coins per USD 1 benchmark is inactive and carries no guaranteed cash
-        value. Redemption is disabled. Reaching 100,000 verified active members
-        over 30 days would trigger review only. Top-ten privileges and extra
-        rewards depend on approved terms and funding.
+        Coins have no cash value. Redemption is disabled. Future rewards require
+        separate approval and published terms.
       </p>
       <h2>Community standards</h2>
       <p>
@@ -78,48 +75,39 @@ export function RulesPrivacy() {
       <h2>Privacy and controls</h2>
       <p>
         Follows are private. Guest choices, recent practice scores and the last
-        game route use this browser. Signed-in follows use your account. The
-        optional handle you publish in <Link to="/circle">My circle</Link>
-        can be found by exact search. Friends can see weekly completion only
-        when you enable sharing. Your connections stay private. Reports are
-        restricted to operators. Blocking ends the connection and shared goal.
-      </p>
-      <p>
-        Anyone with an active pool code can join until it expires or is revoked.
-        Members see aliases, ranks and settled totals for the whole season.
-        Share codes privately. In-app alerts are optional. The inbox shows the
-        latest 50 from the last 30 days. Quiet hours and category settings are
-        in My circle.
+        game route use this browser. Account follows require a verified service.
+        Private pools, friend search, requests and inbox alerts are unavailable.
       </p>
       <p>
         Netlify hosts the site. Supabase provides account services. Email,
         authentication records and profile details support sign-in and settings.
         Where enabled, predictions, points and season records support settlement
-        and rankings. Restricted referral records include attribution, activity
-        evidence, review decisions and credits. Inviters can see status and
-        credit history without invitee identities or private picks. Treat a
-        shared invite link as visible to its recipients.
+        and rankings. Previously recorded referral activity and credits may
+        remain on the server.
       </p>
       <p>
         Browser storage keeps sessions, preferences, time zone, drafts and
-        device picks. A referral code can persist for the tab during signup. The
-        installed app caches static files. Clearing site data may sign you out
-        and erase local picks. It does not delete server records. Sign out on
-        shared devices.
+        device picks. The installed app caches static files. Clearing site data
+        may sign you out and erase local picks. It does not delete server
+        records. Sign out on shared devices.
       </p>
       <p>
         Use <Link to="/profile">Profile</Link> for settings,{" "}
         <Link to="/dashboard">My picks</Link> for history and{" "}
-        <Link to="/network">Reforged Network</Link> for optional email
-        preferences. Access controls restrict private records, but security
-        cannot be guaranteed.
+        <Link to="/network">Reforged Network</Link> for programme status. Access
+        controls restrict private records, but security cannot be guaranteed.
       </p>
       <p>
-        Support and privacy contacts for access, correction, deletion,
-        restriction, objections and compromised accounts are pending
-        publication. Retention periods, age eligibility, processing regions and
-        dispute procedures remain under review. Updates will appear here with a
-        revised date. Your statutory rights remain unaffected.
+        For public bug reports use{" "}
+        <a href="https://github.com/OtingaMark/FootballReforged/issues/new">
+          GitHub Issues
+        </a>
+        . Never include personal data, credentials or private records. A private
+        channel for account access, correction and deletion is pending. There is
+        no self-service account deletion. Retention periods, age eligibility,
+        processing regions and dispute procedures remain under review. Updates
+        will appear here with a revised date. Your statutory rights remain
+        unaffected.
       </p>
       <Link to="/predictor">← Return to Predictor</Link>
     </article>
