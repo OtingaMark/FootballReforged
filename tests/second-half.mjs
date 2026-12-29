@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+
+// Synthetic fixture IDs and the operator role exist only in the in-memory database.
+export async function verify(db, a, b) {
+  const run = (sql) => db.exec(sql);
+  const read = async (expr) =>
+    (await db.query("select " + expr + " as value")).rows[0].value;
+  const user = (id) =>
+    run('set role authenticated; set "request.jwt.claim.sub"=\'' + id + "'");
+  const c = b.slice(0, -1) + "3",
+    d = b.slice(0, -1) + "4";
+  await run("set role anon");
+  assert.equal((await read("second_half()")).state, "scheduled");
+  for (const sql of [
+    "select my_rewards()",
+    "select create_referral()",
+    "select loyalty.award_champion()",
+    "select * from loyalty.frc",
+  ])
+    await assert.rejects(run(sql), /permission/);
+  await user(a);
+  const legacy = await read("my_rewards()");
+  assert.equal(legacy.balance, 0);
+  assert.equal(legacy.history.length, 2);
+  assert(legacy.code);
+  for (const sql of [
+    "insert into loyalty.champion default values",
+    "delete from loyalty.ledger",
+    "update loyalty.segment set prize=100",
+    "select loyalty.run()",
+    "select invite_info()",
+    "select my_rewards('bad')",
+    "select create_referral(20)",
+    "update predictions set second_half_entry=true",
+  ])
+    await assert.rejects(run(sql), /permission|does not exist/);
+  await user(b);
+  assert.equal((await read("my_rewards()")).history, null);
+  await run(
+    "reset role; insert into auth.users values ('" +
+      c +
+      "','one@sample.invalid','{}'),('" +
+      d +
+      "','two@sample.invalid','{}'); update loyalty.members set verified=true,cleared=true,onboarded=true,person=gen_random_uuid() where member in ('" +
+      c +
+      "','" +
+      d +
+      "'); insert into loyalty.measurements values(now(),49999)",
+  );
+  await user(c);
+  assert.equal((await read("my_rewards()")).code, null);
+  const code = await read("create_referral()");
+  assert.equal(await read("create_referral()"), code);
+  await run(
+    "reset role; insert into loyalty.measurements values(now(),50000),(now()+interval '1 second',50001)",
+  );
+  assert.equal(await read("(select count(*) from loyalty.cutoff)"), 1);
+  await user(d);
+  await assert.rejects(run("select create_referral()"), /unavailable/);
+  await user(c);
+  assert.equal(await read("create_referral()"), code);
+  // A signup through an existing link still works after creation closes.
+  const invited = b.slice(0, -1) + "5";
+  await run(
+    `reset role; insert into auth.users values ('${invited}','postcutoff@sample.invalid',jsonb_build_object('referral','${code}'))`,
+  );
+  assert.equal(
+    await read(`(select host from loyalty.invites where guest='${invited}')`),
+    c,
+  );
+  await run("select loyalty.run()");
+  await run(
+    "reset role; insert into fixtures(id,league,season,round_start,home_team,away_team,kickoff_at) select 'case-'||n,'Premier League','2026/27','2027-01-05','A','B',now()+interval '1 day' from generate_series(1,190)n",
+  );
+  await assert.rejects(run("select loyalty.advance('open','test')"), /Verify/);
+  for (const gw of [19, 39])
+    await assert.rejects(
+      run(
+        "insert into loyalty.mapping values('case-1','abc'," + gw + ",'test')",
+      ),
+      /check/,
+    );
+  await run(
+    "insert into loyalty.mapping select 'case-'||n,n::text,20+(n-1)/10,'test' from generate_series(1,190)n",
+  );
+  await user(b);
+  await run(
+    "select save_pick('case-1',1,0);reset role;select loyalty.advance('open','test')",
+  );
+  await user(a);
+  await run(
+    "select save_pick('case-1',1,0);select save_pick('case-190',1,0);reset role",
+  );
+  await assert.rejects(
+    run("select loyalty.advance('locked','test')"),
+    /finals/,
+  );
+  await run(
+    "update fixtures set status='finished',kickoff_at=clock_timestamp(),home_score=1,away_score=0 where id like 'case-%'",
+  );
+  const board = async () => (await read("second_half()")).rows;
+  assert.equal((await board()).length, 1);
+  assert.equal((await board())[0].total, 10);
+  await run(
+    "update fixtures set home_score=2 where id='case-1';update fixtures set home_score=2 where id='case-1'",
+  );
+  assert.equal((await board())[0].total, 7);
+  await run(
+    "select loyalty.advance('locked','test');select loyalty.advance('settling','test');select loyalty.advance('complete','test');select loyalty.award_champion()",
+  );
+  assert.equal(await read("(select count(*) from loyalty.champion)"), 0);
+  await run(
+    "update fixtures set home_score=1 where id='case-1';update loyalty.segment set prize=7,approved_by='test';select loyalty.award_champion();select loyalty.award_champion()",
+  );
+  assert.equal((await board())[0].total, 7);
+  await user(a);
+  assert.equal((await read("my_rewards()")).balance, 7);
+  await user(b);
+  assert.equal((await read("my_rewards()")).balance, 0);
+  await run("reset role");
+  console.log(
+    "GW boundaries, practice isolation, corrections, freeze, private FRC and cutoff passed",
+  );
+}

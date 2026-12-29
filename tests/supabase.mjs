@@ -41,7 +41,7 @@ grant usage on schema auth to authenticated,anon;`);
   for (const file of [
     "schema.sql",
     ...readdirSync("supabase/migrations")
-      .filter((f) => f.endsWith(".sql"))
+      .filter((f) => f.endsWith(".sql") && f < "20261229000800")
       .sort()
       .map((f) => "migrations/" + f),
   ])
@@ -422,8 +422,13 @@ grant usage on schema auth to authenticated,anon;`);
     0,
   );
   assert(!JSON.stringify(report).includes("ffffffff-ffff"));
+  // Upgrade populated legacy accounts and exercise the new release boundaries.
   await exec(
-    "reset role;update loyalty.program set launch=now()-interval '13 months';select loyalty.close_campaign('test')",
+    readFileSync("supabase/migrations/20261229000800_second_half.sql", "utf8"),
+  );
+  await (await import("./second-half.mjs")).verify(db, a, b);
+  await exec(
+    "reset role;update loyalty.program set launch=now()-interval '13 months';select loyalty.run();select loyalty.close_campaign('test')",
   );
   await assert.rejects(
     exec("select loyalty.close_campaign('test')"),
