@@ -55,6 +55,22 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      invite_info: { Args: Record<never, never>; Returns: unknown };
+      invite_opt: { Args: { consent: boolean }; Returns: undefined };
+      honours: {
+        Args: { y: number; span: number };
+        Returns: {
+          fan: string;
+          place: number;
+          score: number;
+          breakdown: number[];
+          mine: boolean;
+        }[];
+      };
+      community_pick: {
+        Args: { game: string };
+        Returns: { n: number; votes: number; scores: string[] } | null;
+      };
       save_pick: {
         Args: { game: string; h: number; a: number };
         Returns: undefined;
