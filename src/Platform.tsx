@@ -163,7 +163,7 @@ export function GamesHub() {
         {practices.map(({ id, name, genre, icon: Icon }) => (
           <article data-game={id} key={id}>
             <Icon size={28} aria-hidden />
-            <small>Practice beta</small>
+            <small>Practice beta · Local, unranked</small>
             <h3>{name}</h3>
             <p>{genre}</p>
             <Link className="more follow" to={"/games/" + id}>
@@ -232,7 +232,7 @@ export function Home() {
           </div>
           <small>
             Premier League ·{" "}
-            {verified ? "Schedule" : "Published schedule · updates unavailable"}
+            {verified ? "Schedule" : "29 Dec 2026 schedule · updates unavailable"}
           </small>
           <TimeNotice pref={pref} />
           {games
@@ -269,7 +269,6 @@ export function PredictorLinks() {
         ["/fixtures", "Fixtures"],
         ["/results", "Results"],
         ["/dashboard", "My picks"],
-        ["/pools", "Pools"],
         ["/predictor/league", "League"],
         ["/rules-privacy", "Rules & Privacy"],
         ["/leaderboard", "Standings"],

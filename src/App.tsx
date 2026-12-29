@@ -14,8 +14,6 @@ import { Menu, X, UserRound } from "lucide-react";
 import { TimezonePicker } from "./Timezone";
 import { Session, useSession, logo } from "./session";
 import { Following, Discover, LastGame } from "./Following";
-import { Pools } from "./Pools";
-import { Circle } from "./Circle";
 import { MatchCentre } from "./MatchCentre";
 import { Matchday, Fixtures, Leaderboard, Results } from "./Matchday";
 import { Dashboard, Profile, Auth } from "./Account";
@@ -129,8 +127,6 @@ function Shell() {
           />
           <Route path="/network" element={<Rewards />} />
           <Route path="/discover" element={<Discover />} />
-          <Route path="/pools" element={<Pools />} />
-          <Route path="/circle" element={<Circle />} />
           <Route path="/match/:id" element={<MatchCentre />} />
           <Route path="/rules-privacy" element={<RulesPrivacy />} />
           <Route path="/fixtures" element={<Fixtures />} />
@@ -178,13 +174,6 @@ import { Practice } from "./PracticeRound";
 import { RulesPrivacy } from "./RulesPrivacy";
 import { Rewards } from "./Rewards";
 export default function App() {
-  const referral = new URLSearchParams(location.search).get("ref");
-  if (referral && /^[a-f0-9-]{36}$/.test(referral))
-    try {
-      sessionStorage.setItem("fr.invite", referral);
-    } catch {
-      /* The signup URL still carries attribution. */
-    }
   return (
     <BrowserRouter>
       <Session>

@@ -16,6 +16,8 @@ import { useNow } from "./Football";
 import { countdown } from "./lib/time";
 import "./companion.css";
 
+// Enable only after two-account checks on the hosted follows policies.
+const accountFollows = import.meta.env.VITE_ACCOUNT_FOLLOWS === "true";
 const storage = "fr.follow.guest.v1";
 const catalog: Record<string, string> = {
   PL: "Premier League",
@@ -57,6 +59,13 @@ export function Following({ children }: { children: ReactNode }) {
     let alive = true;
     const db = supabase;
     if (!owner) set({ items: local(), busy: !ready, status: "" });
+    else if (!accountFollows)
+      set({
+        owner,
+        items: [],
+        busy: true,
+        status: "Account follows are unavailable.",
+      });
     else if (!db || !online)
       set({
         owner,
@@ -194,7 +203,11 @@ export function Discover() {
       <h1>Your football</h1>
       <p>
         Choose clubs, the competition or available scorers.{" "}
-        {user ? "Saved to your account." : "Saved on this device."}
+        {user
+          ? accountFollows
+            ? "Account preferences."
+            : "Browse only."
+          : "Saved on this device."}
       </p>
       <div className="line">
         <Link className="more" to="/">
@@ -214,14 +227,6 @@ export function Discover() {
           placeholder="Club, player, match or game"
         />
       </label>
-      {term && user && (
-        <Link
-          className="more"
-          to={"/circle?handle=" + encodeURIComponent(term)}
-        >
-          Look up an exact public handle →
-        </Link>
-      )}
       <p role="status">{status || items.length + " following"}</p>
       {term &&
         games
@@ -309,9 +314,6 @@ export function ForYou() {
   return (
     <section className="your-football">
       <small>Watch. Predict. Compete. Reforge.</small>
-      <Link className="more" to="/circle">
-        Friends & inbox →
-      </Link>
       <div className="line">
         <h2>Your football</h2>
         <Link to="/discover">Discover →</Link>
@@ -352,7 +354,6 @@ export function ForYou() {
           }{" "}
           account picks within 7 days
         </Link>
-        <Link to="/pools">Private pools →</Link>
       </div>
     </section>
   );

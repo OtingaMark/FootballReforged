@@ -26,10 +26,23 @@ type Info = {
   top?: { fan: string; pos: number; successful: number }[];
 };
 export function Rewards() {
-  const { user } = useSession();
-  return <Panel key={user?.id || "guest"} signed={!!user} />;
+  return (
+    <article className="wrap page policy">
+      <h1>Reforged Network</h1>
+      <p>
+        Referrals are inactive. Coins are recognition only and have no cash
+        value. There are no payouts or redemptions.
+      </p>
+      <p>
+        The proposed three active days within 14 days rule is pending approval.
+        Any future rewards require separate approval and published terms.
+      </p>
+      <Link to="/rules-privacy">Rules &amp; Privacy</Link>
+    </article>
+  );
 }
-function Panel({ signed }: { signed: boolean }) {
+// Kept outside the launch route pending operator approval.
+export function Panel({ signed }: { signed: boolean }) {
   const { pref } = useSession();
   const [info, set] = useState<Info>();
   const [message, say] = useState("");
@@ -120,15 +133,7 @@ function Panel({ signed }: { signed: boolean }) {
             within 14 days of registration. Each must lock in time. Incomplete
             invitations expire. One credit per genuine person.
           </p>
-          <p>
-            Proposed award · 10 coins per qualifying referral.{" "}
-            {p
-              ? "Future benchmark USD " +
-                (p.rate / 100).toFixed(2) +
-                " per 10 coins"
-              : "Proposed minimum benchmark · 100 coins = USD 1, or USD 0.10 per referral"}
-            . No cash guarantee.
-          </p>
+          <p>Recognition only. Coins have no cash value.</p>
           {!signed ? (
             <Link className="more" to="/login">
               Sign in to view referrals
@@ -151,11 +156,6 @@ function Panel({ signed }: { signed: boolean }) {
                 </>
               )}
               <h2>{h.reduce((n, x) => n + x.coins, 0)} coins</h2>
-              <p>
-                Future reward value · USD{" "}
-                {(h.reduce((n, x) => n + x.cents, 0) / 100).toFixed(2)} · Not
-                yet redeemable
-              </p>
               {[
                 "qualified",
                 "pending",

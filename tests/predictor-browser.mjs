@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 process.env.VITE_SUPABASE_URL = "http://127.0.0.1:54321";
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_only";
+process.env.VITE_ACCOUNT_FOLLOWS = "true";
 process.env.VITE_PREDICTOR_ENABLED = "true";
 const server = await createServer({
   server: { port: 5296 },
@@ -117,21 +118,16 @@ try {
     await page.evaluate(() => localStorage.getItem("fr.follow.guest.v1")),
     '["club:ARS"]',
   );
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, "share", {
-      value: async ({ url }) => sessionStorage.setItem("shared", url),
-    }),
-  );
+  // Even an enabled mock programme cannot turn on referrals at launch.
   await page.goto(server.resolvedUrls.local[0] + "predictor/rewards");
-  await page.getByText("Share or copy link").click();
-  const link = await page.evaluate(() => sessionStorage.getItem("shared"));
-  assert.equal(link, server.resolvedUrls.local[0] + "register?ref=" + id);
-  await page.goto(link);
+  await page.getByText(/Referrals are inactive/).waitFor();
+  assert.equal(await page.getByText("Share or copy link").count(), 0);
+  await page.goto(server.resolvedUrls.local[0] + "register?ref=" + id);
   await page.reload();
   await page.locator("h1").waitFor();
   assert.equal(
     await page.evaluate(() => sessionStorage.getItem("fr.invite")),
-    id,
+    null,
   );
   console.log(
     "Member validation, denied save, retry, edit and account reload passed with intercepted requests",

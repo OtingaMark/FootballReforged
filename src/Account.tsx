@@ -132,9 +132,6 @@ export function Profile({ games }: { games: React.ReactNode }) {
     <div className="wrap page">
       <small>Profile & settings</small>
       <Summary />
-      <Link className="more" to="/circle">
-        Friends, inbox & season review →
-      </Link>
       <div className="flex items-center gap-5">
         <img className="w-20 rounded-full" src={logo} alt="" />
         <h1>{String(name)}</h1>
@@ -217,15 +214,6 @@ export function Auth({ register = false }: { register?: boolean }) {
             options: {
               data: {
                 display_name: data.get("name"),
-                referral: (() => {
-                  try {
-                    return (
-                      params.get("ref") || sessionStorage.getItem("fr.invite")
-                    );
-                  } catch {
-                    return null;
-                  }
-                })(),
               },
             },
           })

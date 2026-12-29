@@ -9,8 +9,8 @@ const routes = {
   "/predictor/league": "League centre",
   "/network": "Reforged Network",
   "/discover": "Your football",
-  "/pools": "Private pools",
-  "/circle": "My circle",
+  "/pools": "Offside",
+  "/circle": "Offside",
   "/match/pl-2627-hull-city-leeds-united": "Match centre",
   "/rules-privacy": "Predictor Rules",
   "/predictor/fixtures": "Fixtures",
@@ -88,7 +88,9 @@ try {
     await check("/games");
     assert.equal(await page.locator("[data-game]").count(), 6);
     assert.equal(
-      await page.getByText("Practice beta", { exact: true }).count(),
+      await page
+        .getByText("Practice beta · Local, unranked", { exact: true })
+        .count(),
       3,
     );
     assert.equal(await page.locator(".shelf a").count(), 3);
