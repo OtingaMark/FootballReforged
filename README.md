@@ -2,6 +2,8 @@
 
 Watch. Predict. Compete. Reforge.
 
+[Scoring rules](docs/PREDICTION_SCORING_RULES.md) · [Product roadmap](docs/PRODUCT_EXPERIENCE_ROADMAP.md) · [Voices pilot plan](docs/REFORGED_VOICES_PILOT.md)
+
 ## Latest game updates
 
 Open `/games/break-the-press/learn` for the six Training Ground lessons. Apply `004_press_learning.sql` and `005_press_reveals.sql` after 003. Confirming a Daily Press solution makes that day practice-only and removes the member's ranked result. Guest restrictions rely on local storage.
@@ -67,7 +69,7 @@ Run `npm run icons` to regenerate launch icons from the original mascot. After a
 
 See [Predictor release and operator checklist](docs/PREDICTOR-2026.md). Reforged Network lives at `/network` and Rules & Privacy at `/rules-privacy`. The current scoring implementation below awaits owner confirmation.
 
-The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27) supplies the 380-fixture 2026/27 snapshot in src/schedule.json. Recheck before release. The snapshot is finite and includes no live results. Guest drafts and unranked picks use local storage keyed by fixture identity. Local device time cannot establish competitive eligibility. Enter 0–20 per team. Exact scores earn 5, otherwise equal goal difference earns 3, otherwise correct outcome earns 2. All other picks earn zero.
+The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27) supplies the 380-fixture 2026/27 snapshot in src/schedule.json. Recheck before release. The snapshot is finite and includes no live results. Guest drafts and unranked picks use local storage keyed by fixture identity. Local device time cannot establish competitive eligibility. Enter 0–20 per team. Exact scores earn 5, otherwise equal goal difference earns 3, otherwise correct outcome earns 2, otherwise matching either team’s goals earns 1 (zero included). All other picks earn zero.
 
 For reviewed fixture updates, run `node scripts/predictor-import.mjs path/to/verified.json` and review the generated SQL separately. Follow the snapshot schema with explicit offset timestamps, stable IDs, original round dates and verified finals only. Check affected row counts. The importer skips identity mismatches and protects existing non-scheduled fixtures from stale snapshots. Review reinstatements manually. No automated provider ingestion is configured.
 
