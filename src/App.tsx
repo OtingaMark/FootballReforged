@@ -15,6 +15,7 @@ import { TimezonePicker } from "./Timezone";
 import { Session, useSession, logo } from "./session";
 import { Following, Discover, LastGame } from "./Following";
 import { Pools } from "./Pools";
+import { Circle } from "./Circle";
 import { MatchCentre } from "./MatchCentre";
 import { Matchday, Fixtures, Leaderboard, Results } from "./Matchday";
 import { Dashboard, Profile, Auth } from "./Account";
@@ -121,6 +122,7 @@ function Shell() {
           <Route path="/network" element={<Rewards />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/pools" element={<Pools />} />
+          <Route path="/circle" element={<Circle />} />
           <Route path="/match/:id" element={<MatchCentre />} />
           <Route path="/rules-privacy" element={<RulesPrivacy />} />
           <Route path="/fixtures" element={<Fixtures />} />

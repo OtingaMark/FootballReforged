@@ -20,3 +20,9 @@ Pool membership is private. Share only with intended recipients. The URL fragmen
 Review 20261229000500_companion.sql after the earlier Predictor migrations. Rehearse in isolation. For rollback disable routes first, revoke pool_action and follows access and preserve membership data for owner review. No production changes. Review privacy notice and retention before enabling accounts.
 
 Run node tests/supabase.mjs for ownership and invitation tests. Run npm run build before npm run test:pwa. Run node tests/home.mjs against local Vite or TEST_URL pointing at a preview. Use the same browser and viewport when comparing navigation timings. Bundle warnings are lab observations only.
+
+## B · My circle
+
+Review 20261229000600_circle.sql after Foundations. /circle is linked from Profile and Home. Handles are optional, fixed and exact-match only. Twelve social requests per minute per member. Lists stay private. Friend goal visibility and in-app alerts default off. Quiet hours use the profile timezone saved with preferences. The 50 newest updates are visible for 30 days. Schedule companion.sweep() under a restricted operator account for reminders, settlement notices and retention before activation. Monitor job failure and duration externally. No email, push, direct messages or contact imports. Reports are private operator records. Suspensions require a trusted reviewer and an approved moderation policy. No public admin UI.
+
+Weekly partner goals use a settled match in the current UTC week. Skipping carries no penalty. The recap preview contains aggregate season numbers only. Local database tests exercise both accounts and block enforcement. Revoke circle execution and remove links before rolling back. Retain operator evidence pending policy review.

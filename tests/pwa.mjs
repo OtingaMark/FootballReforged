@@ -77,6 +77,7 @@ try {
     "/predictor",
     "/discover",
     "/pools",
+    "/circle",
     "/match/pl-2627-hull-city-leeds-united",
     "/fixtures",
     "/results",

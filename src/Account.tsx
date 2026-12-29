@@ -132,6 +132,9 @@ export function Profile({ games }: { games: React.ReactNode }) {
     <div className="wrap page">
       <small>Profile & settings</small>
       <Summary />
+      <Link className="more" to="/circle">
+        Friends, inbox & season review →
+      </Link>
       <div className="flex items-center gap-5">
         <img className="w-20 rounded-full" src={logo} alt="" />
         <h1>{String(name)}</h1>

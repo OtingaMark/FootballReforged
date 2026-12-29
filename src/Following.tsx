@@ -298,6 +298,9 @@ export function ForYou() {
   return (
     <section className="your-football">
       <small>Watch. Predict. Compete. Reforge.</small>
+      <Link className="more" to="/circle">
+        Friends & inbox →
+      </Link>
       <div className="line">
         <h2>Your football</h2>
         <Link to="/discover">Discover →</Link>

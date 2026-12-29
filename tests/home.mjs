@@ -10,6 +10,7 @@ const routes = {
   "/network": "Reforged Network",
   "/discover": "Your football",
   "/pools": "Private pools",
+  "/circle": "My circle",
   "/match/pl-2627-hull-city-leeds-united": "Match centre",
   "/rules-privacy": "Predictor Rules",
   "/predictor/fixtures": "Fixtures",
