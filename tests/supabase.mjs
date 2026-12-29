@@ -57,6 +57,33 @@ grant usage on schema auth to authenticated,anon;`);
   await exec(
     `insert into auth.users values ('${a}','private@example.org','{}'),('${b}','second@example.org','{}');set role authenticated;set "request.jwt.claim.sub"='${a}'`,
   );
+  // Check the final release privileges before enabling dormant paths only
+  // inside this disposable database for behavioural regression tests.
+  for (const role of ["anon", "authenticated"]) {
+    await exec("set role " + role);
+    for (const call of [
+      "public.circle('read','','')",
+      "pool_action('list')",
+      "companion.sweep()",
+      "companion.allowed('pool',1)",
+      "companion.goal(null,current_date)",
+      "companion.notify(null,'a','b','c')",
+    ])
+      await assert.rejects(exec("select " + call), /permission denied/);
+    for (const table of [
+      "companion.roster",
+      "companion.links",
+      "companion.blocks",
+      "companion.alerts",
+      "companion.reports",
+    ])
+      await assert.rejects(exec("select * from " + table), /permission denied/);
+  }
+  await exec("set role anon");
+  await assert.rejects(exec("select * from follows"), /permission denied/);
+  await exec(
+    "reset role; select companion.sweep(); grant execute on function public.circle, public.pool_action to authenticated; set role authenticated",
+  );
   await exec(`insert into follows values('${a}','club:ARS')`);
   await assert.rejects(
     exec(`insert into follows values('${b}','PL')`),
