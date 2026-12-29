@@ -14,6 +14,7 @@ export async function verify(db, a, b) {
   for (const sql of [
     "select my_rewards()",
     "select create_referral()",
+    "select save_checked_pick('case-1',1,0,now(),false)",
     "select loyalty.award_champion()",
     "select * from loyalty.frc",
   ])
@@ -84,12 +85,52 @@ export async function verify(db, a, b) {
     "insert into loyalty.mapping select 'case-'||n,n::text,20+(n-1)/10,'test' from generate_series(1,190)n",
   );
   await user(b);
+  const checked = (id, competitive, h = 1) =>
+    run(
+      `select save_checked_pick('${id}',${h},0,(select kickoff_at from fixtures where id='${id}'),${competitive})`,
+    );
+  await checked("case-1", false);
+  await run("reset role;select loyalty.advance('open','test')");
+  await user(b);
+  await assert.rejects(checked("case-1", false, 2), /competition changed/);
+  assert.equal(
+    await read(
+      "(select home_score from predictions where fixture_id='case-1')",
+    ),
+    1,
+  );
+  await user(a);
+  await assert.rejects(
+    run("select save_checked_pick('case-1',0,0,now(),true)"),
+    /competition changed/,
+  );
+  assert.equal(
+    await read("(select count(*) from predictions where fixture_id='case-1')"),
+    0,
+  );
+  await checked("case-1", true);
+  await checked("case-190", true);
   await run(
-    "select save_pick('case-1',1,0);reset role;select loyalty.advance('open','test')",
+    "reset role;update fixtures set kickoff_at=clock_timestamp() where id='case-1'",
+  );
+  await user(a);
+  await run("set time zone 'America/New_York'");
+  await assert.rejects(checked("case-1", true), /closed/i);
+  // The later fixture in the very same week must still accept edits.
+  await checked("case-2", true, 0);
+  await run("set time zone 'Africa/Nairobi'");
+  await checked("case-2", true, 2);
+  await run(
+    "reset role;set time zone 'UTC';update fixtures set status='abandoned' where id='case-2'",
+  );
+  await user(a);
+  await assert.rejects(checked("case-2", true), /closed/i);
+  await run(
+    "reset role;update fixtures set status='scheduled',kickoff_at=now()+interval '2 days' where id='case-2'",
   );
   await user(a);
   await run(
-    "select save_pick('case-1',1,0);select save_pick('case-190',1,0);reset role",
+    "select save_checked_pick('case-2',2,2,kickoff_at,true) from fixtures where id='case-2';reset role",
   );
   await assert.rejects(
     run("select loyalty.advance('locked','test')"),

@@ -427,6 +427,9 @@ grant usage on schema auth to authenticated,anon;`);
     readFileSync("supabase/migrations/20261229000800_second_half.sql", "utf8"),
   );
   await (await import("./scoring.mjs")).scoring(db, a);
+  await exec(
+    readFileSync("supabase/migrations/20261230000100_checked_pick.sql", "utf8"),
+  );
   await (await import("./second-half.mjs")).verify(db, a, b);
   await exec(
     "reset role;update loyalty.program set launch=now()-interval '13 months';select loyalty.run();select loyalty.close_campaign('test')",

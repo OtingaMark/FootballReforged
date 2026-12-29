@@ -88,8 +88,14 @@ export type Database = {
         Args: { game: string };
         Returns: { n: number; votes: number; scores: string[] } | null;
       };
-      save_pick: {
-        Args: { game: string; h: number; a: number };
+      save_checked_pick: {
+        Args: {
+          game: string;
+          h: number;
+          a: number;
+          expected_kickoff: string;
+          competitive: boolean;
+        };
         Returns: undefined;
       };
       predictor_table: {

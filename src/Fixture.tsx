@@ -43,6 +43,13 @@ export function Fixture({
   const account = !!user && enabled;
   const board = useBoardState();
   const week = account && board?.fixtures?.[g.id];
+  const competitive = !!week && board?.state === "open";
+  const unavailable =
+    account &&
+    (!verified ||
+      !board ||
+      !!error ||
+      (!!week && board.state !== "scheduled" && !competitive));
   const saved: Draft | undefined = account
     ? remote
       ? [String(remote.home_score), String(remote.away_score)]
@@ -99,12 +106,24 @@ export function Fixture({
       store({ saved: scores });
       return;
     }
-    if (!verified || !supabase || error) return;
+    if (unavailable || !supabase) return;
     wait(true);
     try {
       const reply = await supabase
-        .rpc("save_pick", { game: g.id, h: +scores[0], a: +scores[1] })
+        .rpc("save_checked_pick", {
+          game: g.id,
+          h: +scores[0],
+          a: +scores[1],
+          expected_kickoff: g.kickoff_at,
+          competitive,
+        })
         .abortSignal(AbortSignal.timeout(12000));
+      if (reply.error?.code === "P0001") {
+        say(
+          "Pick not saved. Check the updated kickoff and competition status before retrying.",
+        );
+        return;
+      }
       if (reply.error) throw Error();
       store({});
       reload();
@@ -126,13 +145,15 @@ export function Fixture({
       >
         <span className="pick-clubs">
           <small>
-            {week &&
-            board?.state !== "scheduled" &&
-            (!remote || remote.second_half_entry)
-              ? "Competition · GW" + week
-              : week && board?.state === "open" && remote && editable
-                ? "PRACTICE · resubmit to enter GW" + week
-                : "PRACTICE"}
+            {account && !board
+              ? "Entry status unconfirmed"
+              : week &&
+                  board?.state !== "scheduled" &&
+                  (!remote || remote.second_half_entry)
+                ? "Competition · GW" + week
+                : week && board?.state === "open" && remote && editable
+                  ? "PRACTICE · resubmit to enter GW" + week
+                  : "PRACTICE"}
           </small>
           <b>{g.home_team}</b>
           <b>{g.away_team}</b>
@@ -263,13 +284,7 @@ export function Fixture({
           </div>
           <button
             className="primary disabled:opacity-50"
-            disabled={
-              !editable ||
-              !ready ||
-              busy ||
-              !online ||
-              (account && (!verified || !!error))
-            }
+            disabled={!editable || !ready || busy || !online || unavailable}
           >
             {busy ? "Saving…" : "Submit prediction"}
           </button>
@@ -277,8 +292,8 @@ export function Fixture({
             {message ||
               (!online
                 ? "Offline · drafts only"
-                : account && (!verified || error)
-                  ? "Account sync unavailable"
+                : unavailable
+                  ? "Account submission unavailable · drafts only"
                   : entry.draft
                     ? "Unsaved changes · draft on device"
                     : saved

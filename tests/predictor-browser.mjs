@@ -31,6 +31,7 @@ try {
     id,
   );
   const games = JSON.parse(readFileSync("src/schedule.json", "utf8"));
+  let boardAvailable = false;
   let picks = [],
     writes = 0;
   await page.route("http://127.0.0.1:54321/**", (r) => {
@@ -42,7 +43,11 @@ try {
       return r.fulfill({ json: [{ entity: "club:CHE" }] });
     }
     if (path.endsWith("/second_half"))
-      return r.fulfill({ json: { state: "scheduled" } });
+      return r.fulfill(
+        boardAvailable
+          ? { json: { state: "scheduled" } }
+          : { status: 503, json: { message: "unavailable" } },
+      );
     if (path.endsWith("/my_rewards"))
       return r.fulfill({
         json: {
@@ -79,9 +84,14 @@ try {
       });
     if (path.endsWith("/fixtures")) return r.fulfill({ json: games });
     if (path.endsWith("/predictions")) return r.fulfill({ json: picks });
-    if (path.endsWith("/save_pick")) {
+    if (path.endsWith("/save_checked_pick")) {
       writes++;
-      const { game, h, a } = req.postDataJSON();
+      const { game, h, a, competitive, expected_kickoff } = req.postDataJSON();
+      assert.equal(competitive, false);
+      assert.equal(
+        Date.parse(expected_kickoff),
+        Date.parse(games[170].kickoff_at),
+      );
       assert.equal(req.headers().authorization, "Bearer test");
       assert.equal(game, games[170].id);
       if (writes === 1)
@@ -102,6 +112,11 @@ try {
   await page.goto(server.resolvedUrls.local[0] + "predictor");
   await page.getByText(/Schedule connected/).waitFor();
   await page.locator(".match").first().click();
+  await page.getByText("Competition status unconfirmed").waitFor();
+  assert(await page.getByText("Submit prediction").isDisabled());
+  boardAvailable = true;
+  await page.getByText("Retry competition check").click();
+  await page.getByText("Competition locked").waitFor();
   const [home, away] = await page.getByRole("spinbutton").all();
   const send = () => page.getByText("Submit prediction").click();
   await home.fill("21");

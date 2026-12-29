@@ -20,6 +20,23 @@ type Board = {
   rows: { place: number; alias: string; total: number; mine: boolean }[] | null;
 };
 const Context = createContext<Board | null>(null);
+// An unavailable RPC must not be interpreted as an open or practice window.
+function isBoard(value: unknown): value is Board {
+  const data = value as Board | null;
+  return (
+    !!data &&
+    ["scheduled", "open", "locked", "settling", "complete"].includes(
+      data.state,
+    ) &&
+    (data.state === "scheduled" ||
+      (!!data.fixtures &&
+        typeof data.fixtures === "object" &&
+        Object.values(data.fixtures).every(
+          (gw) => Number.isInteger(gw) && gw >= 20 && gw <= 38,
+        ))) &&
+    (data.rows == null || Array.isArray(data.rows))
+  );
+}
 export const useBoardState = () => useContext(Context);
 
 export function Competition({ children }: { children: ReactNode }) {
@@ -37,8 +54,7 @@ export function Competition({ children }: { children: ReactNode }) {
       .rpc("second_half", {})
       .abortSignal(AbortSignal.timeout(10000))
       .then(({ data, error }) => {
-        if (live)
-          set(!error && data ? { owner, data: data as Board } : undefined);
+        if (live) set(!error && isBoard(data) ? { owner, data } : undefined);
       });
     return () => {
       live = false;
@@ -56,7 +72,20 @@ export function Competition({ children }: { children: ReactNode }) {
 export function Segment({ table = false }: { table?: boolean }) {
   const board = useBoardState(),
     now = useNow(),
-    { pref, history, ready, error } = useSession();
+    { pref, history, ready, error, refresh } = useSession();
+  if (enabled && !board)
+    return (
+      <section className="segment">
+        <h2>Competition status unconfirmed</h2>
+        <p>
+          Account submissions are paused until the schedule and competition are
+          verified. Drafts stay on this device.
+        </p>
+        <button type="button" className="more" onClick={refresh}>
+          Retry competition check
+        </button>
+      </section>
+    );
   const settled = history
     .filter(
       (p) =>
