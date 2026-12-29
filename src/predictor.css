@@ -1,8 +1,43 @@
 .feed {
+  overflow-wrap: anywhere;
   margin: 14px 0;
   color: #a5aec0;
   font-size: 0.9rem;
   line-height: 1.6;
+}
+.policy {
+  max-width: 760px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.policy h1 {
+  font-size: clamp(34px, 5vw, 60px);
+  line-height: 1.05;
+}
+.policy h2 {
+  margin: 1.4em 0 0.4em;
+}
+.policy p {
+  margin: 1em 0;
+  color: #d1d8e4;
+}
+.policy a {
+  text-decoration: underline;
+  color: #fff;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  header nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+  header .bar {
+    gap: 10px;
+  }
+}
+@media (min-width: 1280px) {
+  header nav {
+    gap: 16px;
+  }
 }
 .feed a {
   text-decoration: underline;

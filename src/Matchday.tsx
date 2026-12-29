@@ -62,7 +62,7 @@ export function Picks({
               <a href="https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27">
                 Premier League
               </a>{" "}
-              · 28 Dec 2026. Changes and results require an update.
+              · 29 Dec 2026. Changes and results require an update.
             </>
           )}
           {online && enabled && !verified && (
@@ -137,6 +137,9 @@ function Page({
         </section>
         <section>
           <Rules />
+          <Link className="more" to="/predictor/league">
+            League table & club schedules →
+          </Link>
           <Link className="more" to="/dashboard">
             My picks →
           </Link>

@@ -3,6 +3,7 @@ import { Pattern } from "./pattern/Route";
 import { Companion } from "./career/Career";
 import {
   BrowserRouter,
+  Navigate,
   Routes,
   Route,
   NavLink,
@@ -30,12 +31,13 @@ const pages = [
   ["/games", "Games"],
   ["/predictor", "Predictor"],
   ["/leaderboard", "Leaderboards"],
+  ["/network", "Reforged Network"],
   ["/profile", "Profile"],
 ];
 function Shell() {
   const { user, pref } = useSession();
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   useEffect(() => {
     setOpen(false);
     document.title =
@@ -107,6 +109,13 @@ function Shell() {
           <Route path="/predictor/results" element={<Results />} />
           <Route path="/predictor/history" element={<Dashboard />} />
           <Route path="/predictor" element={<Matchday />} />
+          <Route path="/predictor/league" element={<League />} />
+          <Route
+            path="/predictor/rewards"
+            element={<Navigate replace to={"/network" + search + hash} />}
+          />
+          <Route path="/network" element={<Rewards />} />
+          <Route path="/rules-privacy" element={<RulesPrivacy />} />
           <Route path="/fixtures" element={<Fixtures />} />
           <Route path="/results" element={<Results />} />
           <Route
@@ -138,6 +147,7 @@ function Shell() {
         <div className="wrap flex flex-wrap justify-between items-center gap-5">
           <span>Football Reforged · Mark Otinga</span>
           <Link to="/fixtures">Make a prediction</Link>
+          <Link to="/rules-privacy">Rules & Privacy</Link>
           <Link to={user ? "/dashboard" : "/register"}>
             {user ? "My dashboard" : "Join the league"}
           </Link>
@@ -146,7 +156,17 @@ function Shell() {
     </>
   );
 }
+import { League } from "./League";
+import { RulesPrivacy } from "./RulesPrivacy";
+import { Rewards } from "./Rewards";
 export default function App() {
+  const referral = new URLSearchParams(location.search).get("ref");
+  if (referral && /^[a-f0-9-]{36}$/.test(referral))
+    try {
+      sessionStorage.setItem("fr.invite", referral);
+    } catch {
+      /* The signup URL still carries attribution. */
+    }
   return (
     <BrowserRouter>
       <Session>

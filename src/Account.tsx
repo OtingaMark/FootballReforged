@@ -171,6 +171,9 @@ export function Profile({ games }: { games: React.ReactNode }) {
           <TimeNotice pref={pref} />
           <TimezonePicker pref={pref} closeMenu={() => {}} />
           <InstallPanel />
+          <Link className="more" to="/network">
+            Reforged Network · Season honours
+          </Link>
         </section>
         <section>
           <h2>Prediction history</h2>
@@ -206,7 +209,20 @@ export function Auth({ register = false }: { register?: boolean }) {
       const result = register
         ? await supabase.auth.signUp({
             ...credentials,
-            options: { data: { display_name: data.get("name") } },
+            options: {
+              data: {
+                display_name: data.get("name"),
+                referral: (() => {
+                  try {
+                    return (
+                      params.get("ref") || sessionStorage.getItem("fr.invite")
+                    );
+                  } catch {
+                    return null;
+                  }
+                })(),
+              },
+            },
           })
         : await supabase.auth.signInWithPassword(credentials);
       if (result.error) setMessage(result.error.message);
@@ -230,6 +246,13 @@ export function Auth({ register = false }: { register?: boolean }) {
             alt="Football Reforged"
           />
           <h1>{title}</h1>
+          {register && (
+            <p>
+              Invited? Signup alone earns no credit. The proposed rule requires
+              eligible locked predictions on three UTC dates within 14 days and
+              verification. <Link to="/rules-privacy">Rules & Privacy</Link>
+            </p>
+          )}
           {game && (
             <p>
               Return to your fixture.{" "}

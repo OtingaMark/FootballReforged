@@ -259,6 +259,8 @@ export function PredictorLinks() {
         ["/fixtures", "Fixtures"],
         ["/results", "Results"],
         ["/dashboard", "My picks"],
+        ["/predictor/league", "League"],
+        ["/rules-privacy", "Rules & Privacy"],
         ["/leaderboard", "Standings"],
       ].map(([url, name]) => (
         <NavLink key={url} to={url}>
