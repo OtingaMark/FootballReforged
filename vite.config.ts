@@ -47,6 +47,7 @@ export default defineConfig({
         ],
         navigateFallback: "/index.html",
         navigateFallbackAllowlist: [
+          /^\/(discover|pools|match\/[\w-]+)\/?(?:\?.*)?$/,
           /^\/(network|rules-privacy)\/?(?:\?.*)?$/,
           /^\/predictor\/(fixtures|results|history|league|rewards)\/?(?:\?.*)?$/,
           /^\/games\/pattern-xi\/?(?:\?.*)?$/,

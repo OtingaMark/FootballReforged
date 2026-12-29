@@ -9,6 +9,7 @@ import { useNow } from "./Football";
 import { useSession } from "./session";
 import { TimeNotice } from "./Timezone";
 import { Recent } from "./Matchday";
+import { ForYou, following, useFollowing } from "./Following";
 
 export const upcoming = [
   {
@@ -209,10 +210,12 @@ export function GameHistory() {
   );
 }
 export function Home() {
+  const { items } = useFollowing();
   const { pref, games, user, verified } = useSession();
   const now = useNow();
   return (
     <div className="wrap page home">
+      <ForYou />
       <div className="line">
         <small>Football Reforged / Featured game</small>
         <Link to="/games">All games →</Link>
@@ -231,6 +234,10 @@ export function Home() {
           <TimeNotice pref={pref} />
           {games
             .filter((g) => open(g, now))
+            .sort(
+              (a, b) =>
+                Number(following(b, items)) - Number(following(a, items)),
+            )
             .slice(0, 2)
             .map((game) => (
               <Fixture
@@ -259,6 +266,7 @@ export function PredictorLinks() {
         ["/fixtures", "Fixtures"],
         ["/results", "Results"],
         ["/dashboard", "My picks"],
+        ["/pools", "Pools"],
         ["/predictor/league", "League"],
         ["/rules-privacy", "Rules & Privacy"],
         ["/leaderboard", "Standings"],

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import clubs from "./clubs.json";
+import { Follow } from "./Following";
 import { splits } from "./predictor";
 import { Link } from "react-router-dom";
 import { useSession } from "./session";
@@ -20,7 +21,9 @@ export function League() {
     players: Player[];
     time: number;
   }>();
-  const [club, select] = useState("");
+  const [club, select] = useState(
+    new URLSearchParams(location.search).get("club") || "",
+  );
   const [status, report] = useState("Loading standings…");
   const names: Record<string, string> = clubs;
   useEffect(() => {
@@ -76,6 +79,7 @@ export function League() {
             All clubs
           </button>
           <h2>{names[club]}</h2>
+          <Follow id={"club:" + club} label={names[club]} />
           {splits(games, club, selected.n[0])?.map((s) => (
             <p key={s.venue}>
               {s.venue} · {s.wins}W {s.draws}D {s.losses}L · Clean sheets{" "}
@@ -96,7 +100,7 @@ export function League() {
                 [g.home_code, g.away_code].includes(club),
             )
             .map((g) => (
-              <div className="line" key={g.id}>
+              <Link to={"/match/" + g.id} className="line" key={g.id}>
                 <span>
                   {g.home_team} v {g.away_team}
                   <small>
@@ -109,7 +113,7 @@ export function League() {
                   </small>
                 </span>
                 <Timestamp utc={g.kickoff_at} zone={pref.zone} />
-              </div>
+              </Link>
             ))}
         </>
       ) : (
@@ -160,6 +164,7 @@ export function League() {
           {data?.players.length ? (
             data.players.map((p) => (
               <p key={p.id}>
+                <Follow id={"player:" + p.id} label={p.name} />
                 {p.name} · {p.club} · Goals {p.goals ?? "—"} · Assists{" "}
                 {p.assists ?? "—"} · Apps {p.apps ?? "—"}
               </p>

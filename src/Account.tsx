@@ -5,6 +5,7 @@ import { logo, useSession } from "./session";
 import { TimeNotice, TimezonePicker } from "./Timezone";
 import { Timestamp } from "./matches";
 import { Picks } from "./Matchday";
+import { Summary } from "./Following";
 import { InstallPanel, useOnline } from "./Pwa";
 
 export function History({ completed = false }: { completed?: boolean }) {
@@ -130,6 +131,7 @@ export function Profile({ games }: { games: React.ReactNode }) {
   return (
     <div className="wrap page">
       <small>Profile & settings</small>
+      <Summary />
       <div className="flex items-center gap-5">
         <img className="w-20 rounded-full" src={logo} alt="" />
         <h1>{String(name)}</h1>
@@ -227,7 +229,10 @@ export function Auth({ register = false }: { register?: boolean }) {
         : await supabase.auth.signInWithPassword(credentials);
       if (result.error) setMessage(result.error.message);
       else if (result.data.session)
-        navigate(game ? "/fixtures" + search : "/dashboard", { replace: true });
+        navigate(
+          game ? "/fixtures" + search : register ? "/discover" : "/dashboard",
+          { replace: true },
+        );
       else setMessage("Check your email to confirm your account.");
     } catch {
       setMessage("Couldn’t connect. Please try again.");

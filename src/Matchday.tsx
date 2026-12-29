@@ -113,6 +113,9 @@ export function Picks({
               personal || selected === g || (!i && params.get("match") === "0")
             }
           />
+          <Link className="more" to={"/match/" + g.id}>
+            Match centre →
+          </Link>
         </div>
       ))}
     </>

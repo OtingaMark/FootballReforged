@@ -13,6 +13,9 @@ import {
 import { Menu, X, UserRound } from "lucide-react";
 import { TimezonePicker } from "./Timezone";
 import { Session, useSession, logo } from "./session";
+import { Following, Discover, LastGame } from "./Following";
+import { Pools } from "./Pools";
+import { MatchCentre } from "./MatchCentre";
 import { Matchday, Fixtures, Leaderboard, Results } from "./Matchday";
 import { Dashboard, Profile, Auth } from "./Account";
 import { AppStatus } from "./Pwa";
@@ -95,6 +98,7 @@ function Shell() {
       </header>
       <AppStatus />
       <main tabIndex={-1} id="content">
+        <LastGame />
         {["/predictor", "/fixtures", "/results", "/dashboard"].includes(
           pathname,
         ) && <PredictorLinks />}
@@ -115,6 +119,9 @@ function Shell() {
             element={<Navigate replace to={"/network" + search + hash} />}
           />
           <Route path="/network" element={<Rewards />} />
+          <Route path="/discover" element={<Discover />} />
+          <Route path="/pools" element={<Pools />} />
+          <Route path="/match/:id" element={<MatchCentre />} />
           <Route path="/rules-privacy" element={<RulesPrivacy />} />
           <Route path="/fixtures" element={<Fixtures />} />
           <Route path="/results" element={<Results />} />
@@ -170,7 +177,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <Session>
-        <Shell />
+        <Following>
+          <Shell />
+        </Following>
       </Session>
     </BrowserRouter>
   );
