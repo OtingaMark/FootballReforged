@@ -57,6 +57,40 @@ grant usage on schema auth to authenticated,anon;`);
   await exec(
     `insert into auth.users values ('${a}','private@example.org','{}'),('${b}','second@example.org','{}');set role authenticated;set "request.jwt.claim.sub"='${a}'`,
   );
+  await exec(`insert into follows values('${a}','club:ARS')`);
+  await assert.rejects(
+    exec(`insert into follows values('${b}','PL')`),
+    /row-level/,
+  );
+  const pool = async (op, id = null, v = "") =>
+    (await db.query("select pool_action($1,$2,$3) as result", [op, id, v]))
+      .rows[0].result;
+  const { id: pid } = await pool("create", null, "Friends");
+  const { code } = await pool("view", pid);
+  const switchTo = (member) => exec(`set "request.jwt.claim.sub"='${member}'`);
+  await switchTo(b);
+  assert.equal((await db.query("select * from follows")).rows.length, 0);
+  assert((await pool("view", pid)).error);
+  assert((await pool("join", null, "invalid")).error);
+  await pool("join", null, code);
+  await pool("join", null, code);
+  assert.equal((await pool("view", pid)).rows.length, 2);
+  assert.equal((await pool("view", pid)).code, null);
+  assert((await pool("close", pid)).error);
+  await switchTo(a);
+  await pool(
+    "transfer",
+    pid,
+    (await pool("view", pid)).rows.find((r) => !r.mine).ticket,
+  );
+  await pool("leave", pid);
+  assert((await pool("join", null, code)).error);
+  await switchTo(b);
+  assert((await pool("close", pid)).ok);
+  await switchTo(a);
+  console.log(
+    "Follow isolation, pool membership, replay, transfer and revocation passed",
+  );
   const insert = (member, best) =>
     exec(
       `insert into pattern_records(member,challenge,best) values ('${member}','lead-v2',${best}) on conflict(member,challenge) do update set member=excluded.member,challenge=excluded.challenge,best=excluded.best`,

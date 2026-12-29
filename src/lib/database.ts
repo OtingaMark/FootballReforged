@@ -30,6 +30,7 @@ export type RecordRow = { member: string; challenge: string; best: number };
 export type Database = {
   public: {
     Tables: {
+      follows: Table<{ member: string; entity: string }>;
       profiles: Table<
         { id: string; display_name: string; preferred_timezone: string | null },
         never,
@@ -55,6 +56,15 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      pool_action: {
+        Args: {
+          op: string;
+          pid?: string;
+          value_text?: string;
+          details?: string;
+        };
+        Returns: unknown;
+      };
       invite_info: { Args: Record<never, never>; Returns: unknown };
       invite_opt: { Args: { consent: boolean }; Returns: undefined };
       honours: {
