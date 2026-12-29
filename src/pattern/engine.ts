@@ -1,7 +1,9 @@
+import { opening, advance, queue, type Rhythm } from "./rhythm.ts";
 export const width = 5;
 export type Cell = null | "player" | "block";
 export type Game = {
   board: Cell[];
+  rhythm?: Rhythm;
   turn: number;
   count: number;
   last: number[][];
@@ -33,16 +35,29 @@ export function start(day = ""): Game {
   }
   return { board, turn: 0, count: 0, last: [], over: false };
 }
+export function endless(seed: number): Game {
+  return { ...start(), rhythm: opening(seed) };
+}
+export function pieces(g: Game) {
+  return g.rhythm ? queue(g.rhythm) : upcoming(g.turn);
+}
+export function current(g: Game) {
+  return g.rhythm ? Number(g.rhythm.left[0]) : size(g.turn);
+}
 // A pitch entirely filled with singles would always clear. A fixed pair
 // every fourth turn gives a real stopping condition without rotation.
 export const size = (turn: number) => (turn % 4 === 3 ? 2 : 1);
 export function preview(g: Game, i: number) {
-  const cells = size(g.turn) === 1 ? [i] : [i, i + 1];
+  const length = current(g);
+  const cells =
+    length === 1 ? [i] : length === 2 ? [i, i + 1] : [i, i + 5, i + 10];
   const reason =
     !Number.isInteger(i) || i < 0 || i >= g.board.length
       ? "Choose a square on the pitch."
-      : cells.length === 2 && i % width === width - 1
-        ? "The pair needs space on the right."
+      : (length === 3 ? i >= 15 : (i % width) + length > width)
+        ? length === 2
+          ? "The pair needs space on the right."
+          : "Start the trio higher up."
         : cells.some((j) => g.board[j] === "block")
           ? "A defender blocks this move."
           : cells.some((j) => g.board[j] !== null)
@@ -57,16 +72,25 @@ export function play(g: Game, i: number): Game {
   if (g.over || reason) return g;
   const board = g.board.slice();
   for (const j of cells) board[j] = "player";
-  // Score each mask once, then remove the union so shared players clear once.
-  const last = masks.filter(
+  // Endless: the tapped shirt starts one play, in top-to-bottom, left-to-right
+  // window order. Supporting shirts cannot activate a second pattern.
+  // Fixed campaign, Daily and Arena v1 keep their published union scoring.
+  const matches = masks.filter(
     (m) =>
       m.some((j) => cells.includes(j)) && m.every((j) => board[j] === "player"),
   );
-  for (const j of new Set(last.flat())) board[j] = null;
+  const last: number[][] = [];
+  for (const m of matches) {
+    if (g.rhythm && !m.includes(i)) continue;
+    last.push(m);
+    for (const j of m) board[j] = null;
+    if (g.rhythm) break;
+  }
   const next = {
     board,
     last,
     count: g.count + last.length,
+    ...(g.rhythm ? { rhythm: advance(g.rhythm) } : {}),
     turn: g.turn + 1,
     over: false,
   };
@@ -95,7 +119,8 @@ export function explain(g: Game, i: number) {
   if (h.over) return "This move leaves no space for the next piece.";
   if (legal(h).some((j) => play(h, j).last.length))
     return "This leaves a scoring move for the next piece.";
-  if (size(h.turn) === 2)
+  if (current(h) === 3) return "This keeps a row of three spaces open.";
+  if (current(h) === 2)
     return "This keeps two side-by-side spaces for the pair.";
   return "This leaves room for the next player.";
 }
