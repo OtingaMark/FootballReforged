@@ -1,0 +1,129 @@
+import { chromium } from "playwright-core";
+import { createServer } from "vite";
+import assert from "node:assert/strict";
+
+// Use the real auth client with intercepted loopback responses only.
+const endpoint = "http://127.0.0.1:54321";
+process.env.VITE_SUPABASE_URL = endpoint;
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_only";
+process.env.VITE_ACCOUNT_FOLLOWS = "true";
+const server = await createServer({
+  server: { port: 5297, strictPort: true },
+  cacheDir: "node_modules/.auth-vite",
+});
+await server.listen();
+let browser;
+try {
+  browser = await chromium.launch({ channel: "msedge" });
+  const page = await browser.newPage({ viewport: { width: 320, height: 820 } });
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.name));
+  const user = {
+    id: crypto.randomUUID(),
+    email: "mock@example.invalid",
+    user_metadata: { display_name: "Fixture Fan" },
+    created_at: new Date().toISOString(),
+  };
+  const token = () => crypto.randomUUID();
+  let signups = 0,
+    logins = 0,
+    logouts = 0,
+    following = false;
+  await page.route(endpoint + "/**", (route) => {
+    const req = route.request(),
+      path = new URL(req.url()).pathname;
+    const ok = (json) => route.fulfill({ json });
+    if (path.endsWith("/signup")) {
+      signups++;
+      return ok(user);
+    }
+    if (path.endsWith("/token")) {
+      if (++logins === 1)
+        return route.fulfill({
+          status: 400,
+          json: { message: "Invalid credentials" },
+        });
+      return ok({
+        user,
+        access_token: token(),
+        refresh_token: token(),
+        expires_in: 3600,
+        token_type: "bearer",
+      });
+    }
+    if (path.endsWith("/logout")) {
+      logouts++;
+      return route.fulfill({ status: 204 });
+    }
+    if (path.endsWith("/user")) return ok(user);
+    if (path.endsWith("/follows")) {
+      if (req.method() === "POST") following = true;
+      if (req.method() === "DELETE") following = false;
+      return ok(following ? [{ entity: "club:ARS" }] : []);
+    }
+    if (path.endsWith("/my_rewards"))
+      return ok({ balance: 7, qualified: 0, history: [] });
+    return ok([]);
+  });
+  const go = (path) => page.goto(server.resolvedUrls.local[0] + path);
+  const email = page.locator("input[name=email]"),
+    password = page.locator("input[name=password]"),
+    submit = page.locator("form button.primary");
+  const pass = crypto.randomUUID();
+  await go("register");
+  await page.locator("input[name=name]").fill("Fixture Fan");
+  await email.fill("invalid");
+  await password.fill(pass);
+  await submit.click();
+  assert.equal(signups, 0);
+  await email.fill(user.email);
+  await password.fill("");
+  await password.pressSequentially("abc");
+  await submit.click();
+  assert.equal(signups, 0);
+  await password.fill(pass);
+  await submit.click();
+  await page.getByText(/Check your email/).waitFor();
+  assert.equal(signups, 1);
+  await go("login");
+  await email.fill(user.email);
+  await password.fill(pass);
+  await submit.click();
+  await page.getByText("Invalid credentials").waitFor();
+  await submit.click();
+  await page.waitForURL("**/dashboard");
+  await go("discover");
+  const follow = page.getByRole("button", {
+    name: "Follow Arsenal",
+    exact: true,
+  });
+  await follow.click();
+  await page
+    .locator('[aria-label="Follow Arsenal"][aria-pressed=true]:enabled')
+    .waitFor();
+  await page.reload();
+  await page
+    .locator('[aria-label="Follow Arsenal"][aria-pressed=true]:enabled')
+    .waitFor();
+  await follow.click();
+  await page
+    .locator('[aria-label="Follow Arsenal"][aria-pressed=false]:enabled')
+    .waitFor();
+  assert.equal(following, false);
+  await go("profile");
+  await page.getByText("7 FRC", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("heading", { name: "Guest", exact: true }).waitFor();
+  assert.equal(logouts, 1);
+  await page.reload();
+  await page.getByRole("heading", { name: "Guest", exact: true }).waitFor();
+  assert.equal(await page.getByText("7 FRC", { exact: true }).count(), 0);
+  assert.deepEqual(errors, []);
+  console.log(
+    "Intercepted signup validation, login retry, persistence, follow/unfollow and private balance logout passed",
+  );
+} finally {
+  await browser?.close();
+  await server.close();
+}
