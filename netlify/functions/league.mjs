@@ -65,17 +65,22 @@ async function update() {
   const data = await get("scorers").catch(() => null);
   const players =
     data?.season?.startDate?.startsWith("2026-") &&
-    data.competition?.code === "PL"
+    data.competition?.code === "PL" &&
+    Array.isArray(data.scorers)
       ? data.scorers
           .filter(
             (p) =>
-              p.player?.id &&
-              p.player.name &&
-              rows.some((r) => r.id === p.team.id),
+              Number.isSafeInteger(p.player?.id) &&
+              typeof p.player.name === "string" &&
+              rows.some((r) => r.id === p.team?.id && r.code === p.team?.tla),
           )
           .map((p) => ({
             id: p.player.id,
             name: p.player.name,
+            position:
+              typeof p.player.position === "string"
+                ? p.player.position
+                : undefined,
             club: p.team.tla,
             goals: p.goals,
             assists: p.assists,

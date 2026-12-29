@@ -62,6 +62,13 @@ try {
         .click();
     }
     await page.goto(url + "/discover");
+    await page.getByLabel("Search football").fill("Arsenal");
+    await page.getByRole("link", { name: "Arsenal", exact: true }).click();
+    await page.getByRole("link", { name: "Predict the next match →" }).click();
+    await page
+      .getByRole("heading", { name: "Match centre", exact: true })
+      .waitFor();
+    await page.goto(url + "/discover");
     const follow = page.getByRole("button", {
       name: "Follow Arsenal",
       exact: true,

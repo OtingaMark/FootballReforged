@@ -149,6 +149,12 @@ function Desk() {
                   <input
                     className="finder"
                     name="fan"
+                    defaultValue={
+                      s.handle
+                        ? new URLSearchParams(location.search).get("handle") ||
+                          ""
+                        : ""
+                    }
                     required
                     minLength={4}
                     maxLength={20}

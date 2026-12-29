@@ -214,6 +214,14 @@ export function Discover() {
           placeholder="Club, player, match or game"
         />
       </label>
+      {term && user && (
+        <Link
+          className="more"
+          to={"/circle?handle=" + encodeURIComponent(term)}
+        >
+          Look up an exact public handle →
+        </Link>
+      )}
       <p role="status">{status || items.length + " following"}</p>
       {term &&
         games

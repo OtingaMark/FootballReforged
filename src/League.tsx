@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import clubs from "./clubs.json";
 import { Follow } from "./Following";
 import { splits } from "./predictor";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { open } from "./predictor";
 import { useSession } from "./session";
 import { Timestamp } from "./matches";
 type Row = { code: string; pos: number; n: number[]; form?: string };
@@ -13,6 +14,7 @@ type Player = {
   goals?: number;
   assists?: number;
   apps?: number;
+  position?: string;
 };
 export function League() {
   const { games, pref } = useSession();
@@ -21,8 +23,13 @@ export function League() {
     players: Player[];
     time: number;
   }>();
-  const [club, select] = useState(
-    new URLSearchParams(location.search).get("club") || "",
+  const [params, route] = useSearchParams();
+  const club = params.get("club") || "";
+  const select = (code: string) => route(code ? { club: code } : {});
+  const player = params.get("player");
+  const profile = data?.players.find((p) => String(p.id) === player);
+  const next = games.find(
+    (g) => [g.home_code, g.away_code].includes(club) && open(g, Date.now()),
   );
   const [status, report] = useState("Loading standings…");
   const names: Record<string, string> = clubs;
@@ -73,12 +80,47 @@ export function League() {
           status + " Choose a club to see its schedule."
         )}
       </p>
-      {selected ? (
+      {player ? (
+        <section>
+          <Link to="/predictor/league">All clubs</Link>
+          {profile ? (
+            <>
+              <h2>{profile.name}</h2>
+              <Follow id={"player:" + profile.id} label={profile.name} />
+              <Link className="more" to={"?club=" + profile.club}>
+                {names[profile.club]} →
+              </Link>
+              <p>{profile.position || "Position unavailable"}</p>
+              <div className="stats">
+                <span>
+                  {profile.goals ?? "—"}
+                  <small>Goals</small>
+                </span>
+                <span>
+                  {profile.assists ?? "—"}
+                  <small>Assists</small>
+                </span>
+                <span>
+                  {profile.apps ?? "—"}
+                  <small>Appearances</small>
+                </span>
+              </div>
+            </>
+          ) : (
+            <p>Player profile unavailable.</p>
+          )}
+        </section>
+      ) : selected ? (
         <>
           <button className="more" onClick={() => select("")}>
             All clubs
           </button>
           <h2>{names[club]}</h2>
+          {next && (
+            <Link className="more" to={"/match/" + next.id}>
+              Predict the next match →
+            </Link>
+          )}
           <Follow id={"club:" + club} label={names[club]} />
           {splits(games, club, selected.n[0])?.map((s) => (
             <p key={s.venue}>
@@ -165,8 +207,11 @@ export function League() {
             data.players.map((p) => (
               <p key={p.id}>
                 <Follow id={"player:" + p.id} label={p.name} />
-                {p.name} · {p.club} · Goals {p.goals ?? "—"} · Assists{" "}
-                {p.assists ?? "—"} · Apps {p.apps ?? "—"}
+                <Link className="more" to={"?player=" + p.id}>
+                  {p.name}
+                </Link>{" "}
+                · {p.club} · Goals {p.goals ?? "—"} · Assists {p.assists ?? "—"}{" "}
+                · Apps {p.apps ?? "—"}
               </p>
             ))
           ) : (
