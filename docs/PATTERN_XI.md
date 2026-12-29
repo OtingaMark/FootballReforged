@@ -9,22 +9,24 @@ Make triangles. Clear players. Score points. Beat your best before the next piec
 ● · ●       · ● ·
 ```
 
-Each shape occupies three squares in a 3×2 window. Dots are unrestricted. Score 100 per completed triangle, clear the union once, leave every other shirt alone. The dashed outline remains until the next selection. Help shows both shapes. A star indicates a suggested destination. Tap the left square of a pair. Undo reverses the most recent non-tutorial placement outside Arena, keeping personal records.
+## Endless · lead shirt v2
 
-The old six shapes, role requirements, rotating pieces, discard cost, multipliers and changing pressure have been retired from both modes. Single shirts alone can never run out of legal moves because a full pitch would contain triangles. Every fourth turn supplies a horizontal pair, with no skip or replacement. Crosses stay fixed. Daily adds two fixed markers using the UTC date. Unlimited retries and undo are allowed. Best scores are local and unverified. Simple Mode uses separate records so old multiplier scores remain untouched.
+Select the whole piece. Tap the lead shirt's square. A single uses that square, a pair also fills its right neighbour and a trio also fills the next two squares below it. All squares must be open. Only the tapped shirt can trigger a triangle. Check the two diagrams above in each 3×2 window, top row first then left to right. The first match containing the lead shirt clears exactly three shirts and earns 100 points. A shape made by support players alone has no effect. Nothing cascades. A dotted square is a legal anchor, a star is a suggested footprint, gold borders indicate teammates in a scoring move.
 
-## Independent test pending
+The 5×5 board has 4×3 windows and two vertical orientations, so a completely filled unrestricted pitch contains 24 triangles. No sideways tips. With six fixed defenders only 14 masks remain. A full pitch contains triangles but cannot play a piece, and existing shapes never cause a clear by themselves. All 524,288 occupancy subsets of the playable 19 squares give 1 no-fit state for singles, 33,800 for pairs and 301,056 for trios. Of these, 1, 33,234 and 252,023 respectively contain triangles. These counts describe geometry, not reachability. A fully occupied post-move state cannot be reached if the last lead square necessarily completes a triangle. A completely full board is unnecessary for loss. For example, leave just the centre empty, play a single there and require a horizontal pair. Even after the one clear, the three open cells are not neighbours in a row. The round ends.
 
-Use a fresh profile at 360px. Observe silently. Ask the tester afterwards to explain the objective, points, disappearing shirts and end condition. Record time to first explanation (target 10 seconds), time to first triangle (20 seconds), any missed taps or confusion around pairs, and whether they voluntarily choose Play Again. Repeat with reduced motion. Check if players notice the queue, plan beyond the first clear, anticipate a blocked pair, understand Undo and return to a harder level. Observe enjoyment and frustration after 10–15 minutes. No human results have been recorded.
+The old +200 move on zero-based cells 6, 8, 16, 18 plus 12 cleared five cells. Neighbour 5 stayed. The previous wording about connected players was wrong. The old hint repeated its turn-three position and piece phase on turn 15, gaining 500 points. Clearing the whole union and recycling a fixed four-turn cycle made this possible. The new move clears 6, 8 and 12, leaving 16, 18 and 5.
 
-## Design decision before implementation
+## Preview and challenge rhythm
 
-Starting on clean main at b13d903, eight commits ahead. The two 3×2 masks already agree with the lesson and help. Three corners of a 2×2 do not score. Both diagonals must meet at the apex. New masks score simultaneously, clearing their union. A legal move need not lead to another triangle. The previous fourth-turn constraint was predictable in code but invisible before it arrived. Show the next two pieces, connect hints to real options, and preserve the previous selection and hint on undo.
+A fresh seed controls future phases, independent of score, player history and board position. Now / Next / Then are immutable projections of that state. The only end test is no legal placement for Now after the previous clear. No swaps, waiting or turn cap. Undo restores the previous sequence state without rerolling. The first three singles guide the same triangle and the fourth is a pair. All later placements are the player's choice.
 
-A level number fixes its learning objective, board constraints, score target, action sequence and move budget. No performance or history adjusts difficulty. Use horizontal and vertical reflections, including the correct left anchor for reflected pairs, so strategies correspond exactly across layouts. Verify solvability and decision difficulty by enumerating legal continuations and comparing variants. Keep active attempts stable. Reserve a separate fixed, versioned challenge for rankings. No personal level may enter that competition.
-## What a move means
+- Normal lasts 6–7 turns with singles and spaced pairs. The first normal leads into hard. Later normal phases lead to hard or intense.
+- Hard lasts five moves with concentrated pairs. It leads to intense on 7 of 10 draw values, normal on two and recovery on one.
+- Intense lasts 4–5 moves. Two vertical trios in sequence reward leaving separate columns. It leads to recovery on six draw values, normal on three or hard on one.
+- Recovery lasts 3–4 turns, including a pair. It leads back to hard or intense. It grants neither points nor safety.
 
-Every player sees Single, Single, Single, Pair on repeat. Now, Next and Then show up to three actual remaining turns. A pair places two adjacent players together. One unused square alone cannot fit a pair. Input stays live during clears. The three lesson moves use normal scoring. Control passes to the player with the first pair. Free play ends only when the current piece fits nowhere. A hint selects a move without playing it. Gold borders identify teammates in a suggested finish. Open play checks immediate clears, next-turn chances and remaining space. Campaign hints search for a winning continuation and warn when the budget is insufficient. Undo restores the preceding board, turn, queue, selection, hint, move log and score. It cancels transient effects. Earned personal records persist.
+The new Endless record has its own storage bucket. Old free-play records remain visible in Help. Personal bests never affect the draw. Daily (UTC), campaign and Arena v1 retain their published rules below. In those modes each newly completed triangle scores 100 and the union clears once. No unrelated connected shirt clears.
 
 ## Academy v1
 
@@ -49,20 +51,27 @@ The browser keeps the seed, completed level bests and one active move list per g
 
 Rankings → Start Arena uses the fixed Endless opening, 24 moves maximum, the standard cycle and 100 per triangle. No hints or undo. A dead pitch ends early. The cap makes sessions comparable even if players sustain a loop indefinitely. Endless, Daily and campaign scores have no submission path. A finished Arena result updates a separate local device best. To publish, sign in before playing, finish online, open Rankings and submit a public nickname. Names start with a letter and use 3–16 ASCII letters, digits or underscores. Submit another completed run to update a name. Offline results are local, with no automatic upload.
 
-Deployments require the existing Supabase auth project, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, server-only SUPABASE_SERVICE_ROLE_KEY, migration 007_pattern_arena.sql and the pattern Netlify function. Vite alone cannot provide live ranks. No service key goes into the client. The server resolves identity from the bearer token, rejects extra fields or mismatched versions and replays the entire move list before calling a service-only database function. RLS blocks client reads and writes. The highest score wins. Repeating a lower or equal score cannot lower a best. The database throttles successful writes to one per member per five seconds. Use an upstream quota for request floods. Replay proves legality, not human authorship or absence of external assistance.
+Deployments require the existing Supabase auth project, VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, server-only SUPABASE_SERVICE_ROLE_KEY, migration 007_pattern_arena.sql and the pattern Netlify function. Vite alone cannot provide live ranks. No service key goes into the client. The server resolves identity from the bearer token, rejects extra fields or mismatched versions and replays the entire move list before calling a service-only database function. RLS blocks client reads and writes. The highest score wins. Repeating a lower or equal score cannot lower a best. The database throttles successful writes to one per member per five seconds. Use an upstream quota for request floods. Replay proves legality, not human authorship or absence of external assistance.
 
 The page function ranks by descending points with shared ties (1, 2, 2, 4), alphabetical presentation within ties and a direct count of higher scores for the current member. Pages display 20 rows plus one lookahead for paging. Responses expose only nickname, points, rank and a self flag. Fetches bypass caches. Offline and missing-service states do not invent scores. For new competitive rules create a new version, update the database constraint and functions and retain historical rows separately.
 
-## Validation
+## Balance tests
 
-The fixed Endless board was simulated with 1,000 seeds per policy and a 40-move cap. Greedy samples four options. Lookahead also samples three replies per candidate. Random selects one legal move. The simulation measures short runs and does not estimate uncapped round length.
+Run node tests/pattern-pressure.mjs and npm run test:pattern-sim. Tests use the engine for each chosen placement and independently cross-check the scoring and resulting occupancy with bit masks. Four policies per seed use random legal moves, best immediate score, best two-ply score preserving a legal third piece, or two-ply with additional weight on future legal slots. Ties use seeded draws. No policy sees beyond Then. In 160-run pilots, the space policy lasted to the 1,000-turn simulation guard 36 times with disjoint clears, three times with a single clear triggered by any new shirt and zero with the lead rule. Horizontal trios had already failed the shorter pilot. These comparisons motivated limiting activation, rather than simply increasing pair frequency.
 
-| Policy | Mean moves | Turns with clears | Dead boards | End before move 8 | Score P10 / median / P90 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Random | 39.567 | 30% | 29 | 1 | 1500 / 1700 / 1900 |
-| Greedy | 40 | 35% | 0 | 0 | 1500 / 1600 / 1800 |
-| Lookahead | 40 | 32% | 0 | 0 | 1600 / 1800 / 2000 |
+Final sample of 1,000 seeds per policy. Every run reached a genuine no-fit state before the simulation guard. No multi-clears or automated cascades occurred. Scores below show p10 / median / p90. Occupancy is mean percent of playable squares after turns 1–10, 11–30 and later among surviving runs. Slots count legal anchors before moves in those intervals.
 
-All 29 stops still had open squares but no horizontal pair. Retain the cycle provisionally because it gives planning value and has no random surprise. The simulated median for greedy fell below random despite more frequent clears. This is consistent with the value of simultaneous triangles. It does not prove human strategy or enjoyment. Watch for long repetitive sequences in Endless and forced openings in Levels.
+| Policy | Mean / median / max turns | Points | Triangles / cells per move | Score again after scoring | Occupancy % | Slots | 100+ turns |
+|---|---|---|---|---|---|---|---|
+| Random | 14.62 / 13 / 47 | 100 / 300 / 700 | .25 / .74 | 27.3% | 29 / 49 / 48 | 11.4 / 6.4 / 6.6 | 0 |
+| Greedy | 26.22 / 23 / 160 | 400 / 900 / 2100 | .43 / 1.29 | 39.5% | 17 / 27 / 29 | 13 / 9.7 / 8.9 | 1 |
+| Lookahead | 82.55 / 63 / 485 | 1200 / 3300 / 9000 | .52 / 1.57 | 32.5% | 9 / 19 / 21 | 14.5 / 10.5 / 10 | 287 |
+| Space | 113.43 / 87 / 664 | 1500 / 4700 / 12800 | .54 / 1.61 | 33.8% | 9 / 19 / 21 | 14.6 / 10.8 / 10.3 | 442 |
 
-**Checks run locally** — npm test, npm run test:pattern-sim, npm run test:pattern (including the separate ranking browser script), npm run test:pwa, npm run test:timezone, npm run test:career, npm run test:learning, npm run test:game, node tests/home.mjs, node tests/platform.mjs and npm run build. The production build includes TypeScript. Edge checks cover 360px touch and desktop mouse, including reduced motion, reload, hint, undo, level completion and offline play. Ranking tests use intercepted browser responses, simulated authentication and an isolated PostgreSQL database. No deployed Supabase project or human participants were involved.
+Eight random runs ended before move eight and none of the other policies did. In table order, 0%, 3%, 54.1% and 69.2% reached 3,000. Strict best improvements among 950 follow-up runs per policy in groups of 20 were 114, 127, 123 and 125. These are simulated observations only. For random play 97 of 142 recovery entries survived the whole phase versus 83 of 619 intense entries. Among space-aware runs, normal/hard/intense/recovery phases occurred 4,586 / 6,527 / 8,545 / 5,189 times. Long runs remain possible. The search cannot prove every strategy eventually loses.
+
+## Human playtest pending
+
+On a fresh 360px phone, observe without coaching. Ask what the objective is, which shirt activates a clear, what stays, how the queue changed, when a column mattered, and why play ended. Time the guided triangle. Check whether the opening feels welcoming, the hard stages reward planning, recovery leaves choices, a record feels earned and another run is voluntary. Repeat with mute and reduced motion. No independent results for this revision.
+
+See [Supabase setup and private record sync](SUPABASE.md).

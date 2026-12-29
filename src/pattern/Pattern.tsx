@@ -1,3 +1,4 @@
+import { useRecords } from "./useRecords";
 import { useSession } from "../session";
 import { Rankings } from "./Rankings";
 import { limit, version } from "./arena";
@@ -22,21 +23,29 @@ import {
   start,
   play,
   preview,
-  size,
+  endless,
+  current,
+  legal,
   partners,
   hint,
   explain,
-  upcoming,
+  pieces,
   type Game,
 } from "./engine";
 import { read, write } from "./storage";
 
+const newRun = () => endless(crypto.getRandomValues(new Uint32Array(1))[0]);
+const labels = ["", "Single", "Pair →", "Trio ↓"];
 export function Pattern() {
   const { user, ready } = useSession();
   const scope = "fr.pattern.journey.v1." + (user?.id || "guest");
-  return ready ? <Desk key={scope} scope={scope} /> : <p>Opening pitch…</p>;
+  return ready || user ? (
+    <Desk key={scope} scope={scope} owner={user?.id} />
+  ) : (
+    <p>Opening pitch…</p>
+  );
 }
-function Desk({ scope }: { scope: string }) {
+function Desk({ scope, owner }: { scope: string; owner?: string }) {
   const [progress, save] = useState(() => loadProgress(scope));
   const [level, choose] = useState<Level>();
   const [arena, compete] = useState(false);
@@ -53,10 +62,10 @@ function Desk({ scope }: { scope: string }) {
     if (!saveProgress(scope, p)) warn(true);
   }
 
-  const [prefs, setPrefs] = useState(() => read());
+  const [prefs, setPrefs] = useState(() => read("", owner));
   const [day, date] = useState("");
   const [best, record] = useState(prefs.best);
-  const [game, set] = useState(() => start());
+  const [game, set] = useState(newRun);
   const [previous, remember] = useState<Game>();
   const [training, teach] = useState(!prefs.taught);
   const [selected, select] = useState(false);
@@ -78,9 +87,35 @@ function Desk({ scope }: { scope: string }) {
     else dialog.current?.close();
   }, [panel]);
   const target = training ? guide[game.turn] : marked;
-  const support = partners(game, target);
-  const pair = size(game.turn) === 2;
+  const support = partners(game, target >= 0 ? target : selected ? hover : -1);
+  const shape = current(game),
+    pair = shape === 2,
+    trio = shape === 3;
+  const places = legal(game).length;
+  const [openingBest, baseline] = useState(prefs.best);
   const score = game.count * 100;
+  const syncDay = day || new Date().toISOString().slice(0, 10);
+  const sync = useRecords(
+    owner,
+    scope,
+    syncDay,
+    JSON.stringify([progress.records, best, arena]),
+    save,
+  );
+  useEffect(() => {
+    if (!owner || sync.status !== "Records synced") return;
+    const local = read("", owner);
+    setPrefs((existing) => ({
+      ...existing,
+      best: Math.max(local.best, existing.best),
+    }));
+    const restored = level
+      ? progress.records[level.id] || 0
+      : read(arena ? version : day, owner).best;
+    record((prev) => Math.max(prev, restored));
+    baseline((prev) => Math.max(prev, restored > best ? restored : prev));
+  }, [sync.status, owner, progress.records, level, day, arena, best]);
+
   const won = !!level && game.count >= level.target;
   const ended =
     game.over ||
@@ -91,7 +126,7 @@ function Desk({ scope }: { scope: string }) {
   const ghost = selected && hover >= 0 ? preview(game, hover) : null;
   function store(next: typeof prefs) {
     setPrefs(next);
-    warn(!write(next));
+    warn(!write(next, "", owner));
   }
   function sound() {
     if (!prefs.sound) return;
@@ -132,7 +167,13 @@ function Desk({ scope }: { scope: string }) {
     beat(false);
     if (l) persist(advance(progress, l, history));
     reset();
-    set(l ? replay(l, progress.seed, history)! : start(stamp));
+    set(
+      l
+        ? replay(l, progress.seed, history)!
+        : ranked || stamp
+          ? start(stamp)
+          : newRun(),
+    );
     date(stamp);
     remember(
       l && history.length
@@ -146,15 +187,15 @@ function Desk({ scope }: { scope: string }) {
       personal: false,
     };
     teach(lesson);
-    record(
-      l
-        ? progress.records[l.id] || 0
-        : ranked
-          ? read(version).best
-          : stamp
-            ? read(stamp).best
-            : prefs.best,
-    );
+    const prior = l
+      ? progress.records[l.id] || 0
+      : ranked
+        ? read(version, owner).best
+        : stamp
+          ? read(stamp, owner).best
+          : prefs.best;
+    record(prior);
+    baseline(prior);
     if (!lesson && !prefs.taught) store({ ...prefs, taught: true });
   }
   function again() {
@@ -213,10 +254,10 @@ function Desk({ scope }: { scope: string }) {
     }
     if (level) return;
     if (arena) {
-      if (high > best) warn(!write({ ...prefs, best: high }, version));
+      if (high > best) warn(!write({ ...prefs, best: high }, version, owner));
       return;
     }
-    if (day && high > best) warn(!write({ ...prefs, best: high }, day));
+    if (day && high > best) warn(!write({ ...prefs, best: high }, day, owner));
     if (!day && (finished || high > best))
       store({ ...prefs, best: high, taught: finished || prefs.taught });
   }
@@ -227,12 +268,16 @@ function Desk({ scope }: { scope: string }) {
         ? "Place players to make a triangle. Tap ★."
         : "Tap a player."
       : selected
-        ? pair
-          ? "Tap the left square of an empty pair."
-          : "Tap a dotted square."
-        : pair
-          ? "Tap the pair. It needs two empty squares side by side."
-          : "Tap a player.");
+        ? trio
+          ? "Tap the top square of three empty spaces."
+          : pair
+            ? "Tap the left square of an empty pair."
+            : "Tap a dotted square."
+        : trio
+          ? "Select the trio. Leave three spaces in a column."
+          : pair
+            ? "Tap the pair. It needs two empty squares side by side."
+            : "Tap a player.");
   return (
     <section className={"xi" + (level ? " xi-level" : "")}>
       <div className="xi-head">
@@ -270,7 +315,9 @@ function Desk({ scope }: { scope: string }) {
               " moves left · No hints or undo"
             : training
               ? "Make a triangle with 3 players. Complete it to score and clear the pitch."
-              : "Keep scoring until no piece fits. Beat your best score."}
+              : game.rhythm
+                ? "Only the shirt you tap can finish a triangle. One clear per move."
+                : "Keep scoring until no piece fits. Beat your best score."}
       </p>
       <div className="xi-pitch">
         {game.board.map((c, i) => {
@@ -279,7 +326,7 @@ function Desk({ scope }: { scope: string }) {
           const cleared = !selected && game.last.some((m) => m.includes(i));
           const shadow =
             ghost?.cells.includes(i) &&
-            Math.floor(i / width) === Math.floor(hover / width);
+            (trio || Math.floor(i / width) === Math.floor(hover / width));
           return (
             <button
               key={i}
@@ -309,6 +356,9 @@ function Desk({ scope }: { scope: string }) {
               onBlur={() => aim(-1)}
               onClick={() => place(i)}
             >
+              {shadow && !ghost?.reason && hover === i && game.rhythm && (
+                <small className="xi-lead">1</small>
+              )}
               {c === "player" ? (
                 <Shirt />
               ) : c === "block" ? (
@@ -351,10 +401,13 @@ function Desk({ scope }: { scope: string }) {
             </strong>{" "}
             {last === 1
               ? "The three players clear."
-              : "All connected players clear."}
+              : new Set(game.last.flat()).size +
+                " players cleared. Shared players count once."}
           </>
         ) : null}
-        {personal && <small>New personal best</small>}
+        {personal && (
+          <small>New personal best · +{best - openingBest} this run</small>
+        )}
         {!ended && <p>{message}</p>}
       </div>
       {ended ? (
@@ -370,9 +423,11 @@ function Desk({ scope }: { scope: string }) {
           </h2>
           <p>
             {game.over
-              ? pair
-                ? "No two empty squares sit side by side."
-                : "No open square remains."
+              ? trio
+                ? "No column has three consecutive empty spaces."
+                : pair
+                  ? "No two empty squares sit side by side."
+                  : "No open square remains."
               : won
                 ? "Target reached!"
                 : arena
@@ -380,7 +435,7 @@ function Desk({ scope }: { scope: string }) {
                   : "Try a different opening."}
           </p>
           <p>
-            {score} points · {game.count} triangles
+            {score} points · Best {best} · {game.count} triangles
           </p>
           {arena && (
             <button onClick={() => open("Rankings")}>Rankings & submit</button>
@@ -394,15 +449,14 @@ function Desk({ scope }: { scope: string }) {
       ) : (
         <>
           <div className="xi-queue" aria-label="Piece order">
-            {upcoming(game.turn)
+            {pieces(game)
               .slice(
                 0,
                 (level?.budget ?? (arena ? limit : Infinity)) - game.turn,
               )
               .map((n, i) => (
                 <span key={i}>
-                  {["Now", "Next", "Then"][i]}{" "}
-                  <b>{n === 1 ? "Single" : "Pair"}</b>
+                  {["Now", "Next", "Then"][i]} <b>{labels[n]}</b>
                 </span>
               ))}
           </div>
@@ -416,9 +470,21 @@ function Desk({ scope }: { scope: string }) {
             }}
           >
             {!selected && "↓ "}
-            {pair ? "Select pair" : "Tap a player"}
-            <Shirt />
+            {trio ? "Select trio ↓" : pair ? "Select pair" : "Tap a player"}
+            {!trio && <Shirt />}
             {pair && <Shirt />}
+            {trio && (
+              <span className="xi-column" aria-hidden="true">
+                <Shirt />
+                <Shirt />
+                <Shirt />
+              </span>
+            )}
+            {!training && (
+              <small className="xi-options">
+                {places} {places === 1 ? "fit" : "fits"}
+              </small>
+            )}
           </button>
           {!arena && (
             <div className="xi-tools">
@@ -479,6 +545,12 @@ function Desk({ scope }: { scope: string }) {
           <button onClick={() => open("Rankings")}>Rankings</button>
         </div>
       )}
+      <p className="xi-sub" role="status">
+        {sync.status}
+      </p>
+      {sync.status.startsWith("Sync failed") && (
+        <button onClick={sync.retry}>Retry sync</button>
+      )}
       {warning && (
         <p role="alert">Storage unavailable. Records last for this visit.</p>
       )}
@@ -487,7 +559,7 @@ function Desk({ scope }: { scope: string }) {
         <h2>{panel}</h2>
         {panel === "Rankings" && (
           <Rankings
-            best={arena ? best : read(version).best}
+            best={arena ? best : read(version, owner).best}
             run={arena && ended ? moves : undefined}
             start={() => restart("", false, undefined, true)}
           />
@@ -564,16 +636,24 @@ function Desk({ scope }: { scope: string }) {
               ))}
             </div>
             <p>
-              Only the shirts in triangles clear. Each triangle scores once,
-              even if they share a shirt.
+              {game.rhythm
+                ? "Tap the lead square. Only its shirt can score. Clear one triangle for 100 points, checking from top to bottom, then left to right. Supporting shirts stay unless part of that clear. There are no chain reactions."
+                : "Only the shirts in triangles clear. Each triangle scores once, even if they share a shirt."}
             </p>
             <p>
-              Every fourth move is a pair. Check Next and Then before filling
-              gaps. Tap its left square. No room for the next piece ends the
+              {game.rhythm
+                ? "Endless alternates open play with tighter stretches and occasional recovery. Your score never changes the draw. Pair → fills two across. Trio ↓ fills three down."
+                : "Every fourth move is a horizontal pair."}{" "}
+              Check Next and Then. Tap the left or top square. No fit ends the
               round. An × blocks a square.
             </p>
           </>
         )}
+        {game.rhythm &&
+          panel === "How to play" &&
+          read("classic", owner).best > 0 && (
+            <p>Previous rules · Best {read("classic", owner).best}</p>
+          )}
         <button onClick={() => open("")}>Resume</button>
         {(panel === "Paused" || panel === "How to play") && (
           <>

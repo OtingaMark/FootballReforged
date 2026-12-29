@@ -3,7 +3,7 @@ import { createServer } from "vite";
 import assert from "node:assert/strict";
 // Browser fixtures are confined to this test. No real users or score service are contacted.
 process.env.VITE_SUPABASE_URL = "http://127.0.0.1:54321";
-process.env.VITE_SUPABASE_ANON_KEY = "test-only";
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_only";
 const server = await createServer({
   server: { port: 5207, strictPort: false },
   cacheDir: "node_modules/.pattern-vite",
@@ -37,7 +37,7 @@ try {
       },
     });
   });
-  await page.goto(server.resolvedUrls.local[0]+"games/pattern-xi");
+  await page.goto(server.resolvedUrls.local[0] + "games/pattern-xi");
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Skip lesson");
@@ -52,6 +52,55 @@ try {
   assert.equal(await page.locator(".xi-rank").count(), 20);
   await click("Next page");
   await page.getByText(/#21 Test20/).waitFor();
+  // Exercise the real client against a local test session, including failed recovery.
+  const member = "00000000-0000-0000-0000-000000000001";
+  let fail = true;
+  const uploads = [];
+  await page.route("http://127.0.0.1:54321/**", async (route) => {
+    const req = route.request();
+    if (req.url().includes("/pattern_records")) {
+      if (fail)
+        return route.fulfill({ status: 403, json: { message: "denied" } });
+      if (req.method() === "POST") {
+        uploads.push(...req.postDataJSON());
+        return route.fulfill({ status: 201, body: "" });
+      }
+      return route.fulfill({
+        json: [{ member, challenge: "lead-v2", best: 800 }, ...uploads],
+      });
+    }
+    return route.fulfill({ json: [] });
+  });
+  await page.evaluate((id) => {
+    localStorage.setItem(
+      "sb-127-auth-token",
+      JSON.stringify({
+        user: { id },
+        access_token: "test",
+        refresh_token: "test",
+        expires_at: Date.now() / 1000 + 3600,
+      }),
+    );
+    localStorage.setItem(
+      "fr.pattern.simple.v1.member." + id + ".lead-v2",
+      JSON.stringify({ taught: true, best: 100 }),
+    );
+    localStorage.setItem(
+      "fr.pattern.simple.v1.member." + id + ".arena-v1",
+      JSON.stringify({ best: 300 }),
+    );
+  }, member);
+  await page.reload();
+  await click("Retry sync");
+  fail = false;
+  await page.getByText("Records synced", { exact: true }).waitFor();
+  await page.getByText("800", { exact: true }).first().waitFor();
+  assert.deepEqual(uploads, [{ member, challenge: "arena-v1", best: 300 }]);
+  await page.context().setOffline(true);
+  await page.getByText("Offline · local only", { exact: true }).waitFor();
+  await page.context().setOffline(false);
+  await page.getByText("Records synced", { exact: true }).waitFor();
+  assert.equal(uploads.length, 1);
   console.log(
     "Ranking loading, empty, error and paging passed with intercepted responses",
   );

@@ -1,11 +1,11 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import { start, play, legal } from "../src/pattern/engine.ts";
+import { endless, play, legal, pieces } from "../src/pattern/engine.ts";
 // Find a short, repeatable full round using only the same actions as a visitor.
 let seed = 37,
   path = [];
 for (let attempt = 0; attempt < 50; attempt++) {
-  let g = start(),
+  let g = endless(19),
     moves = [];
   for (let step = 0; step < 60 && !g.over; step++) {
     const a = legal(g);
@@ -27,6 +27,11 @@ try {
       reducedMotion: width === 360 ? "reduce" : "no-preference",
     });
     page.setDefaultTimeout(5000);
+    await page.addInitScript(() => {
+      const fill = crypto.getRandomValues.bind(crypto);
+      crypto.getRandomValues = (a) =>
+        a instanceof Uint32Array && a.length === 1 ? a.fill(19) : fill(a);
+    });
     await page.goto("http://localhost:5173/games/pattern-xi");
     const tap = (l) => (width === 360 ? l.tap() : l.click());
     const button = (name) => page.getByRole("button", { name, exact: true });
@@ -63,7 +68,16 @@ try {
       await page.locator(".xi-head strong").last().innerText(),
       "100",
     );
-    for (const i of path) await place(i);
+    let expected = endless(19);
+    for (const i of path) {
+      const labels = await page.locator(".xi-queue b").allTextContents();
+      assert.deepEqual(
+        labels,
+        pieces(expected).map((n) => ["", "Single", "Pair →", "Trio ↓"][n]),
+      );
+      await place(i);
+      expected = play(expected, i);
+    }
     await page.getByText("No more moves", { exact: true }).waitFor();
     await tap(button("Play Again"));
     assert.equal(
@@ -94,7 +108,9 @@ try {
     await tap(button("Resume level 2"));
     assert.deepEqual(await squares(), layout);
     await tap(button("Rankings"));
-    await page.getByText("Global rankings are not configured here.").waitFor();
+    await page
+      .getByText(/Global rankings are not configured here|Rankings unavailable/)
+      .waitFor();
     await page.context().setOffline(true);
     await page.getByText(/Offline. Global positions/).waitFor();
     await page.context().setOffline(false);

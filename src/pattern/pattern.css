@@ -309,3 +309,39 @@
 .xi-map button:focus-visible {
   outline-offset: -3px;
 }
+.xi .xi-options {
+  font: 700 12px var(--font-sans);
+  color: #fff;
+  background: #0b14285c;
+  padding: 4px 7px;
+  border-radius: 8px;
+}
+.xi-queue span {
+  white-space: nowrap;
+}
+.xi-queue b {
+  display: inline-block;
+}
+@media (max-width: 380px) {
+  .xi-queue {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+  .xi button.xi-tray {
+    gap: 4px;
+  }
+}
+.xi-pitch .xi-lead {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: 12px;
+}
+.xi-column {
+  display: grid;
+  gap: 1px;
+}
+.xi .xi-column .lucide-shirt {
+  width: 13px;
+  height: 13px;
+}
