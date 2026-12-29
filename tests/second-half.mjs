@@ -136,19 +136,38 @@ export async function verify(db, a, b) {
     run("select loyalty.advance('locked','test')"),
     /finals/,
   );
+  // B gets 3+2+2. The earlier practice exact score must not add another 5.
+  await user(b);
+  await run(`select save_checked_pick(id,2,case when id='case-3' then 1 else 0 end,kickoff_at,true)
+    from fixtures where id in ('case-3','case-4','case-5');reset role`);
   await run(
     "update fixtures set status='finished',kickoff_at=clock_timestamp(),home_score=1,away_score=0 where id like 'case-%'",
   );
   const board = async () => (await read("second_half()")).rows;
-  assert.equal((await board()).length, 1);
-  assert.equal((await board())[0].total, 10);
+  assert.deepEqual(
+    (await board()).map((r) => r.total),
+    [10, 7],
+  );
+  assert(!JSON.stringify(await board()).includes(b));
   // A wrong outcome with one correct side counts once in standings too.
   await run("update fixtures set home_score=0 where id='case-1'");
-  assert.equal((await board())[0].total, 6);
+  assert.deepEqual(
+    (await board()).map((r) => r.total),
+    [7, 6],
+  );
   await run(
     "update fixtures set home_score=2 where id='case-1';update fixtures set home_score=2 where id='case-1'",
   );
-  assert.equal((await board())[0].total, 7);
+  // A wins the tie on exact scores despite B having a correct margin.
+  await user(a);
+  assert.deepEqual(
+    (await board()).map((r) => [r.total, r.mine]),
+    [
+      [7, true],
+      [7, false],
+    ],
+  );
+  await run("reset role");
   await run(
     "select loyalty.advance('locked','test');select loyalty.advance('settling','test');select loyalty.advance('complete','test');select loyalty.award_champion()",
   );
