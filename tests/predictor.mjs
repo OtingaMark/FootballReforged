@@ -6,13 +6,24 @@ const games = normalise(
   JSON.parse(readFileSync("src/schedule.json", "utf8")),
   0,
 );
-assert.equal(games.length, 20);
-const g = games[0],
+assert.equal(games.length, 380);
+assert.equal(new Set(games.map((g) => g.home_team)).size, 20);
+assert.equal(
+  new Set(games.map((g) => g.home_team + "/" + g.away_team)).size,
+  380,
+);
+const g = games[170],
   k = Date.parse(g.kickoff_at);
 assert.match(displayTime(g.kickoff_at, "Africa/Nairobi"), /22:30/);
 assert.equal(open(g, k - 1), true);
 assert.equal(open(g, k), false);
-assert.equal(open({ ...g, kickoff_at: games[2].kickoff_at }, k), true);
+const early = { ...g, prediction_deadline: new Date(k - 60000).toISOString() };
+assert(open(early, k - 60001));
+assert(!open(early, k - 60000));
+assert.throws(() =>
+  normalise([{ ...g, prediction_deadline: "2026-01-01" }], 0),
+);
+assert.equal(open({ ...g, kickoff_at: games[172].kickoff_at }, k), true);
 for (const status of [
   "live",
   "finished",

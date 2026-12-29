@@ -3,8 +3,18 @@ import { displayTime } from "./lib/time";
 import { supabase } from "./lib/supabase";
 import { normalise, type Game } from "./predictor";
 import snapshot from "./schedule.json";
+import clubs from "./clubs.json";
+// Resolve legacy rows at ingestion. Club pages use canonical codes.
+const codes = new Map(Object.entries(clubs).map(([id, name]) => [name, id]));
+function identify(g: Game) {
+  return {
+    ...g,
+    home_code: codes.get(g.home_team),
+    away_code: codes.get(g.away_team),
+  };
+}
 import { useOnline } from "./Pwa";
-export const schedule = normalise(snapshot, Date.now());
+export const schedule = normalise(snapshot, Date.now()).map(identify);
 export const enabled =
   import.meta.env.VITE_PREDICTOR_ENABLED === "true" && !!supabase;
 export function useSchedule() {
@@ -33,7 +43,7 @@ export function useSchedule() {
           .limit(900)
           .abortSignal(AbortSignal.timeout(12000));
         if (error || !data?.length) throw Error();
-        const fresh = normalise(data, Date.now());
+        const fresh = normalise(data, Date.now()).map(identify);
         if (active) {
           set(fresh);
           mark(true);
