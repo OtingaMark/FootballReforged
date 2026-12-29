@@ -8,6 +8,9 @@ const routes = {
   "/predictor": "Matchday",
   "/predictor/league": "League centre",
   "/network": "Reforged Network",
+  "/discover": "Your football",
+  "/pools": "Private pools",
+  "/match/pl-2627-hull-city-leeds-united": "Match centre",
   "/rules-privacy": "Predictor Rules",
   "/predictor/fixtures": "Fixtures",
   "/predictor/results": "Full time",
@@ -57,6 +60,22 @@ try {
         .getByRole("link", { name, exact: true })
         .click();
     }
+    await page.goto(url + "/discover");
+    const follow = page.getByRole("button", {
+      name: "Follow Arsenal",
+      exact: true,
+    });
+    await follow.click();
+    await page.reload();
+    await page
+      .locator('button[aria-label="Follow Arsenal"][aria-pressed=true]')
+      .waitFor();
+    await page.getByRole("link", { name: "Done", exact: true }).click();
+    await page
+      .locator(".your-football")
+      .getByText(/Arsenal/)
+      .first()
+      .waitFor();
     await nav("Games");
     await check("/games");
     assert.equal(await page.locator("[data-game]").count(), 6);

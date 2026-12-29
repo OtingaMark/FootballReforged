@@ -1,0 +1,22 @@
+# Football companion release inventory
+
+Base predictor-network at 45f9442. Source inventory only. Production state has separate approval gates.
+
+| Area | Base capability | Gap and release |
+| --- | --- | --- |
+| Home and Profile | Fixed game feature, shared timezone, picks and local game history | A adds private follows, discovery, relevant games, fixtures and last game route |
+| Predictor | Snapshot, UTC locks, optional account settlement, aggregate pick | A adds private pools and match links |
+| League | Conditional standings and top scorers | Player data depends on existing plan. Events, lineups and advanced metrics unavailable |
+| Social | Referral and recognition preparation | Friends, alerts, challenges and season recap require separate work |
+| Games | Break the Press, Pattern XI and Career Companion | Football IQ, Squad Builder and Crossbar listed as future concepts. LIFE XI excluded |
+| Notifications | Connection and install banners | No delivery infrastructure enabled |
+
+## A · Foundations
+
+Use /discover for optional onboarding or Profile to edit. /match/:id uses existing fixtures and the same pick control. /pools uses the existing identity. Guest follows stay under fr.follow.guest.v1. Account follows are owner-only, have no public visibility option and roll back on failed saves. The last game link resumes a route. Each game controls its own saved state.
+
+Pool membership is private. Share only with intended recipients. The URL fragment carries the seven-day invitation. Owners can rotate it, revoke it, remove members, transfer ownership or close admission. Leave before joining other groups if at the 25 pool limit. Up to 50 members per pool. Eight create/join attempts per account per minute. Standings include the entire Premier League 2026/27 season using stored settlement points. Equal totals share ranks. Movement compares current membership with scores before the latest settled round. Closed groups retain season results and allow non-owner exits. Account deletion cascades through owned pools, so transfer first.
+
+Review 20261229000500_companion.sql after the earlier Predictor migrations. Rehearse in isolation. For rollback disable routes first, revoke pool_action and follows access and preserve membership data for owner review. No production changes. Review privacy notice and retention before enabling accounts.
+
+Run node tests/supabase.mjs for ownership and invitation tests. Run npm run build before npm run test:pwa. Run node tests/home.mjs against local Vite or TEST_URL pointing at a preview. Use the same browser and viewport when comparing navigation timings. Bundle warnings are lab observations only.

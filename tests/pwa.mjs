@@ -75,6 +75,9 @@ try {
   const routes = [
     "/",
     "/predictor",
+    "/discover",
+    "/pools",
+    "/match/pl-2627-hull-city-leeds-united",
     "/fixtures",
     "/results",
     "/leaderboard",
