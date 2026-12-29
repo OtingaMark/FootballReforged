@@ -56,6 +56,10 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      circle: {
+        Args: { op: string; fan?: string; detail?: string };
+        Returns: unknown;
+      };
       pool_action: {
         Args: {
           op: string;

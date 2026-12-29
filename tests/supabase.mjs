@@ -88,6 +88,44 @@ grant usage on schema auth to authenticated,anon;`);
   await switchTo(b);
   assert((await pool("close", pid)).ok);
   await switchTo(a);
+  const circle = async (op, who = "", detail = "") =>
+    (await db.query("select circle($1,$2,$3) r", [op, who, detail])).rows[0].r;
+  assert((await circle("handle", "admin")).error);
+  assert((await circle("handle", "striker")).ok);
+  await switchTo(b);
+  assert((await circle("handle", "keeper")).ok);
+  assert(
+    (
+      await circle(
+        "preferences",
+        "",
+        JSON.stringify({
+          alerts: ["friends"],
+          quiet: 0,
+          wake: 0,
+          zone: "Africa/Nairobi",
+        }),
+      )
+    ).ok,
+  );
+  await switchTo(a);
+  await circle("request", "keeper");
+  await circle("request", "keeper");
+  assert(!(await circle("read")).inbox);
+  await switchTo(b);
+  assert.equal((await circle("read")).inbox.length, 1);
+  await circle("accept", "striker");
+  assert.equal((await circle("read")).links[0].goal, null);
+  await circle("challenge", "striker");
+  await switchTo(a);
+  await circle("play", "keeper");
+  assert.equal((await circle("read")).links[0].together, true);
+  await circle("report", "keeper", "Test report");
+  await circle("block", "keeper");
+  await switchTo(b);
+  assert((await circle("request", "striker")).error);
+  await assert.rejects(exec("select * from companion.reports"), /permission/);
+  await switchTo(a);
   console.log(
     "Follow isolation, pool membership, replay, transfer and revocation passed",
   );
