@@ -245,11 +245,21 @@ export function Home() {
             .filter((g) => open(g, now))
             .slice(0, 2)
             .map((game) => (
-              <Fixture
-                key={(user?.id || "guest") + game.id}
-                game={game}
-                now={now}
-              />
+              <div key={(user?.id || "guest") + game.id}>
+                <Fixture game={game} now={now} />
+                <Link
+                  className="match-jump"
+                  to={"/match/" + game.id}
+                  aria-label={
+                    "Match centre for " +
+                    game.home_team +
+                    " v " +
+                    game.away_team
+                  }
+                >
+                  Match centre →
+                </Link>
+              </div>
             ))}
           <div className="line">
             <Link to="/fixtures">All fixtures →</Link>

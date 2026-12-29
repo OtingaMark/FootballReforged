@@ -56,7 +56,17 @@ export function Competition({ children }: { children: ReactNode }) {
 export function Segment({ table = false }: { table?: boolean }) {
   const board = useBoardState(),
     now = useNow(),
-    { pref } = useSession();
+    { pref, history, ready, error } = useSession();
+  const settled = history
+    .filter(
+      (p) =>
+        p.second_half_entry &&
+        p.fixtures.status === "finished" &&
+        board?.fixtures?.[p.fixture_id],
+    )
+    .sort((a, b) => a.fixtures.kickoff_at.localeCompare(b.fixtures.kickoff_at));
+  const last = settled[settled.length - 1];
+  const week = last && board?.fixtures?.[last.fixture_id];
   const scheduled = !board || board.state === "scheduled";
   const me = board?.rows?.find((r) => r.mine);
   return (
@@ -99,6 +109,32 @@ export function Segment({ table = false }: { table?: boolean }) {
             <p>
               Your rank · #{me.place} · {me.total} pts
             </p>
+          )}
+          {ready && !error && week && board.state !== "complete" && (
+            <details className="score-help">
+              <summary>
+                GW{week} ·{" "}
+                {settled
+                  .filter((p) => board.fixtures?.[p.fixture_id] === week)
+                  .reduce((n, p) => n + p.points, 0)}{" "}
+                pts · My form
+              </summary>
+              <p>
+                {settled.length} settled ·{" "}
+                {Math.round(
+                  (100 * settled.filter((p) => p.points === 5).length) /
+                    settled.length,
+                )}
+                % exact
+              </p>
+              <p>
+                Recent points, oldest first ·{" "}
+                {settled
+                  .slice(-5)
+                  .map((p) => p.points)
+                  .join(" → ")}
+              </p>
+            </details>
           )}
           {table &&
             (!board.rows?.length ? (

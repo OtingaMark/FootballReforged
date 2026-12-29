@@ -39,6 +39,8 @@ function local() {
   }
 }
 const Context = createContext({
+  club: "",
+  favourite: (_club: string) => {},
   items: [] as string[],
   busy: true,
   status: "",
@@ -49,6 +51,27 @@ export function Following({ children }: { children: ReactNode }) {
   const { user, ready } = useSession(),
     online = useOnline();
   const owner = user?.id;
+  const key = "fr.club." + (owner || "guest");
+  const [selection, pick] = useState({ key: "", club: "" });
+  useEffect(() => {
+    try {
+      const value = localStorage.getItem(key) || "";
+      pick({
+        key,
+        club: Object.prototype.hasOwnProperty.call(clubs, value) ? value : "",
+      });
+    } catch {
+      pick({ key, club: "" });
+    }
+  }, [key]);
+  function favourite(club: string) {
+    pick({ key, club });
+    try {
+      localStorage.setItem(key, club);
+    } catch {
+      /* Remains available until reload. */
+    }
+  }
   const [state, set] = useState<{
     owner?: string;
     items: string[];
@@ -133,6 +156,8 @@ export function Following({ children }: { children: ReactNode }) {
           ? state
           : { items: [], busy: true, status: "" }),
         change,
+        club: selection.key === key ? selection.club : "",
+        favourite,
       }}
     >
       {children}
@@ -288,9 +313,22 @@ export function Discover() {
   );
 }
 export function Summary() {
-  const { items, status } = useFollowing();
+  const { items, status, club, favourite } = useFollowing();
   return (
     <>
+      <label className="fan-choice">
+        Favourite club on this device
+        <select value={club} onChange={(e) => favourite(e.target.value)}>
+          <option value="">No favourite</option>
+          {Object.entries(clubs)
+            .sort((a, b) => a[1].localeCompare(b[1]))
+            .map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+        </select>
+      </label>
       <Link className="more" to="/discover">
         Manage follows →
       </Link>
@@ -299,30 +337,47 @@ export function Summary() {
           items
             .map((id) => catalog[id] || "Player #" + id.slice(7))
             .join(" · ") ||
-          "Follow a club to personalise Home."}
+          (club
+            ? "Your favourite appears on Home."
+            : "Follow a club to personalise Home.")}
       </p>
     </>
   );
 }
 export function ForYou() {
-  const { games, pref, history } = useSession(),
-    { items } = useFollowing(),
+  const { games, pref, verified } = useSession(),
+    { items, club } = useFollowing(),
     now = useNow();
-  const list = games.filter((g) => following(g, items));
+  const favourite = (g: Game) =>
+    !!club && [g.home_code, g.away_code].includes(club);
+  const list = games
+    .filter((g) => favourite(g) || following(g, items))
+    .sort((a, b) => Number(favourite(b)) - Number(favourite(a)));
   const next = list.filter((g) => open(g, now)).slice(0, 3);
-  const recent = list.filter((g) => g.status === "finished").slice(-2);
+  const recent = verified
+    ? list
+        .filter((g) => g.status === "finished")
+        .sort((a, b) => b.kickoff_at.localeCompare(a.kickoff_at))
+        .slice(0, 2)
+    : [];
   return (
     <section className="your-football">
-      <small>Watch. Predict. Compete. Reforge.</small>
+      <small>
+        {club
+          ? catalog["club:" + club] + " · Favourite"
+          : "Personalise matchday"}
+      </small>
       <div className="line">
         <h2>Your football</h2>
         <Link to="/discover">Discover →</Link>
       </div>
-      {!items.length ? (
-        <p>Pick your clubs to see fixtures here.</p>
+      {!items.length && !club ? (
+        <Link className="more" to="/profile">
+          Choose a favourite club →
+        </Link>
       ) : (
         <>
-          {next.length > 0 && <h3>Coming up</h3>}
+          {next.length > 0 && <h3>Upcoming &amp; recent</h3>}
           {[...next, ...recent].map((g) => (
             <Link key={g.id} className="line" to={"/match/" + g.id}>
               <span>
@@ -333,7 +388,7 @@ export function ForYou() {
               </span>
               <b>
                 {g.status === "finished"
-                  ? g.home_score + "–" + g.away_score
+                  ? "FT · " + g.home_score + "–" + g.away_score
                   : countdown(g.prediction_deadline || g.kickoff_at, now)}
               </b>
             </Link>
@@ -344,16 +399,8 @@ export function ForYou() {
         </>
       )}
       <div className="line">
-        <Link to="/dashboard">
-          Your week ·{" "}
-          {
-            history.filter(
-              (p) =>
-                Math.abs(Date.parse(p.fixtures.kickoff_at) - now) < 604800000,
-            ).length
-          }{" "}
-          account picks within 7 days
-        </Link>
+        <Link to="/dashboard">My picks →</Link>
+        <Link to="/network">Reforged Network →</Link>
       </div>
     </section>
   );

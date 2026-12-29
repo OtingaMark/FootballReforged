@@ -61,6 +61,11 @@ try {
         .getByRole("link", { name, exact: true })
         .click();
     }
+    await page.goto(url + "/profile");
+    await page.getByLabel("Favourite club on this device").selectOption("ARS");
+    await page.goto(url + "/");
+    await page.getByText("Arsenal · Favourite").waitFor();
+    await check("/");
     await page.goto(url + "/discover");
     await page.getByLabel("Search football").fill("Arsenal");
     await page.getByRole("link", { name: "Arsenal", exact: true }).click();
@@ -151,6 +156,16 @@ try {
     await tab("Fixtures");
     await page.locator(".match").first().click();
     const score = page.getByRole("spinbutton").first();
+    await page.locator(".score-help summary").first().press("Enter");
+    await page
+      .getByText(/First match only/)
+      .first()
+      .waitFor();
+    await page.locator(".adjust button").nth(1).click();
+    assert.equal(await score.inputValue(), "1");
+    await page.locator(".adjust button").first().click();
+    assert.equal(await score.inputValue(), "0");
+    await check("/fixtures");
     await score.fill("4");
     await page.getByRole("spinbutton").last().fill("2");
     await page.getByText("Submit prediction").click();

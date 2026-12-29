@@ -12,7 +12,7 @@ import {
 } from "react-router-dom";
 import { Menu, X, UserRound } from "lucide-react";
 import { TimezonePicker } from "./Timezone";
-import { Session, useSession, logo } from "./session";
+import { Session, useSession } from "./session";
 import { Competition } from "./Competition";
 import { Following, Discover, LastGame } from "./Following";
 import { MatchCentre } from "./MatchCentre";
@@ -62,7 +62,8 @@ function Shell() {
       >
         <div className="wrap bar">
           <Link className="brand" to="/" onClick={() => setOpen(false)}>
-            <img src={logo} alt="" />
+            {/* Reuse the launch icon instead of decoding the 512px install asset. */}
+            <img src="/icons/mascot-192.png" alt="" />
             <span>
               Football
               <br />
