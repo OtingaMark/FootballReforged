@@ -88,10 +88,31 @@ try {
     await check("/games");
     assert.equal(await page.locator("[data-game]").count(), 6);
     assert.equal(
-      await page.getByText("Coming soon", { exact: true }).count(),
+      await page.getByText("Practice beta", { exact: true }).count(),
       3,
     );
-    assert.equal(await page.locator(".shelf a,.shelf button").count(), 0);
+    assert.equal(await page.locator(".shelf a").count(), 3);
+    if (width === 360 || width === 1440) {
+      await page.getByText(/Play Football IQ/).click();
+      for (let i = 0; i < 6; i++) {
+        await page.locator(".mini button.follow").first().click();
+        await page.locator(".mini button.primary").click();
+      }
+      await page.getByText("Play again").click();
+      await page.goto(url + "/games/squad-builder");
+      for (const n of ["Ari", "Rae", "Jay"])
+        await page.getByRole("button", { name: new RegExp(n) }).click();
+      await page.getByText("Lock squad").click();
+      await page.getByText(/Final score · 19/).waitFor();
+      await page.goto(url + "/games/crossbar-challenge");
+      for (const power of [52, 74, 38, 60, 85]) {
+        await page.getByLabel("Shot power").fill(String(power));
+        await page.getByText("Strike", { exact: true }).click();
+      }
+      await page.getByText(/Final score · 500/).waitFor();
+      await page.reload();
+      await page.getByText(/Recent scores · 500/).waitFor();
+    }
     await nav("Predictor");
     await nav("Reforged Network");
     await check("/network");

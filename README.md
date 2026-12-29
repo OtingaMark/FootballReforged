@@ -44,7 +44,7 @@ Apply migrations in numeric order. `002_daily_press.sql` adds the official daily
 
 With the dev server running, run `npm run test:game` and `node tests/home.mjs`. Run `node tests/platform.mjs` for development-only ad layout checks on port 5196. Set `VITE_AD_PREVIEW=true` in development to see the reserved slots. Production loads no provider. Any future adapter needs explicit consent and receives only a placement ID.
 
-See the [independent playtest sheet](docs/BREAK_THE_PRESS_PLAYTEST.md). The other three catalogue entries are coming soon. Wait for human feedback and approval before starting Football IQ.
+See the [independent playtest sheet](docs/BREAK_THE_PRESS_PLAYTEST.md) and [football companion inventory](docs/COMPANION.md). Football IQ, Squad Builder and Crossbar Challenge are local practice betas. Run `node tests/practice.mjs` to check scoring.
 
 ## Local development
 

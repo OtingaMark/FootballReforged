@@ -30,3 +30,11 @@ Weekly partner goals use a settled match in the current UTC week. Skipping carri
 ## C · Football discovery
 
 Search /discover to open clubs, fixtures, games or the optional exact-handle lookup. Select available scorers to view the provider's season numbers and follow them. Club and player deep links use league query parameters. The match centre uses existing verified fixture fields, settlement and consensus. No events, player ratings, extra leagues or lineups are inferred. The Football-Data.org token, current season entitlement and rights review remain prerequisites. Avoid publishing unsupported statistics. Test the adapter with node tests/league.mjs and the club-to-match route with tests/home.mjs.
+
+## D · Practice betas
+
+Open Games to try Football IQ, Squad Builder or Crossbar Challenge. Each retains ten local scores per browser identity. There is no shared leaderboard, coin award or prize. Football IQ uses linked laws, historical references, arithmetic and a tactical exercise. Squad Builder is a fictional three-role budget puzzle. Crossbar uses a four-second power cycle and a manual alternative that defaults on for reduced motion. LIFE XI remains excluded pending safeguarding and age review. Run node tests/practice.mjs and test completed rounds at 360 and 1440 pixels using tests/home.mjs. The PWA suite checks each game route offline.
+
+## Owner checks before release
+
+Review migration permissions on an isolated project. Confirm operator moderation staffing, report handling, removal and retention rules, child safety and applicable privacy obligations. Verify provider rights, live configuration, data freshness and scheduled inbox maintenance. No push messaging or new external services are required. Keep main and production separate from this branch.
