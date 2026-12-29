@@ -35,6 +35,11 @@ try {
   await page.route("http://127.0.0.1:54321/**", (r) => {
     const req = r.request();
     const path = new URL(req.url()).pathname;
+    if (path.endsWith("/follows")) {
+      if (req.method() === "POST")
+        return r.fulfill({ status: 403, json: { message: "denied" } });
+      return r.fulfill({ json: [{ entity: "club:CHE" }] });
+    }
     if (path.endsWith("/invite_info"))
       return r.fulfill({
         json: {
@@ -93,6 +98,25 @@ try {
   await page.reload();
   await page.getByText(/Saved to account · 2–1/).waitFor();
   assert.equal(writes, 3);
+  await page.evaluate(() =>
+    localStorage.setItem("fr.follow.guest.v1", '["club:ARS"]'),
+  );
+  await page.goto(server.resolvedUrls.local[0] + "discover");
+  await page
+    .locator('button[aria-label="Follow Chelsea"][aria-pressed=true]')
+    .waitFor();
+  const arsenal = page.getByRole("button", {
+    name: "Follow Arsenal",
+    exact: true,
+  });
+  assert.equal(await arsenal.getAttribute("aria-pressed"), "false");
+  await arsenal.click();
+  await page.getByText(/Change was not saved/).waitFor();
+  assert.equal(await arsenal.getAttribute("aria-pressed"), "false");
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("fr.follow.guest.v1")),
+    '["club:ARS"]',
+  );
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "share", {
       value: async ({ url }) => sessionStorage.setItem("shared", url),

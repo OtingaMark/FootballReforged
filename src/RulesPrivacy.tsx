@@ -77,6 +77,21 @@ export function RulesPrivacy() {
       </p>
       <h2>Privacy and controls</h2>
       <p>
+        Follows are private. Guest choices, recent practice scores and the last
+        game route use this browser. Signed-in follows use your account. The
+        optional handle you publish in <Link to="/circle">My circle</Link>
+        can be found by exact search. Friends can see weekly completion only
+        when you enable sharing. Your connections stay private. Reports are
+        restricted to operators. Blocking ends the connection and shared goal.
+      </p>
+      <p>
+        Anyone with an active pool code can join until it expires or is revoked.
+        Members see aliases, ranks and settled totals for the whole season.
+        Share codes privately. In-app alerts are optional. The inbox shows the
+        latest 50 from the last 30 days. Quiet hours and category settings are
+        in My circle.
+      </p>
+      <p>
         Netlify hosts the site. Supabase provides account services. Email,
         authentication records and profile details support sign-in and settings.
         Where enabled, predictions, points and season records support settlement
