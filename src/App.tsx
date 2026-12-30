@@ -160,7 +160,7 @@ function Shell() {
       </main>
       <footer>
         <div className="wrap flex flex-wrap justify-between items-center gap-5">
-          <span>Football Reforged · Mark Otinga</span>
+          <span>Football Reforged</span>
           <Link to="/fixtures">Make a prediction</Link>
           <Link to="/rules-privacy">Rules & Privacy</Link>
           <Link to={user ? "/dashboard" : "/register"}>

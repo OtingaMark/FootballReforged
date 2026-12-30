@@ -39,6 +39,9 @@ try {
       await page.locator("h1").filter({ hasText: routes[path] }).waitFor();
       assert.equal(new URL(page.url()).pathname, path);
       await page.evaluate(() => document.fonts.ready);
+      const brand = page.getByRole("contentinfo").locator("span");
+      assert.equal(await brand.innerText(), "Football Reforged");
+      assert.ok(await brand.isVisible(), "Footer brand hidden on " + path);
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

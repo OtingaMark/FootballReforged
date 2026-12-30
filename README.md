@@ -30,7 +30,7 @@ Return one claim type per response as JSON with text, label and sources. Labels 
 
 Run `npm test`, `npm run build` and `npm run test:pwa`. With Vite on port 5173 run `npm run test:career`, `npm run test:learning`, `npm run test:game`, `node tests/home.mjs` and `node tests/platform.mjs`. For independent testing, compare two clubs across reloads, edit a season fee, check totals, reproduce a challenge by seed and test ownership across two accounts. In staging verify provider citations and confirm that cancelling an extracted draft leaves the journal unchanged.
 
-An independent portfolio project by Mark Otinga. The React application uses React Router, TypeScript, Vite, Tailwind CSS, Barlow Condensed and DM Sans.
+Football Reforged is an independent football games and predictions platform. The React application uses React Router, TypeScript, Vite, Tailwind CSS, Barlow Condensed and DM Sans.
 
 ## Pages
 
