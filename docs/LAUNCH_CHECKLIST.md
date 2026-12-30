@@ -2,6 +2,8 @@
 
 This is the authoritative checklist. See [current limitations](KNOWN_LIMITATIONS.md) and [community guidelines](COMMUNITY_GUIDELINES.md).
 
+Review [Predictor release evidence](PREDICTOR_RELEASE_EVIDENCE.md) for deployment records, local security checks and unverified controls. The [referral proposal](REFERRAL_PROGRAMME.md) is inactive and outside this release.
+
 - [ ] **P0 authentication** — Complete [real staging Auth verification](AUTHENTICATION_VERIFICATION_RUNBOOK.md). Intercepted sessions do not clear this gate. Verify confirmation, persistence, expiry, logout, two-user isolation and profile ownership.
 - [ ] **P0 database** — Obtain separate scope for [read-only hosted inspection](HOSTED_DATABASE_VERIFICATION_RUNBOOK.md) and [backup, restore and migration rehearsal](STAGING_MIGRATION_REHEARSAL.md). Require redacted evidence of effective roles, successful recovery and independent concurrent sessions.
 - [ ] Review all [feature decisions and test limitations](FULL_RELEASE_FEATURE_AUDIT.md). Confirm provider approval, rights and original round mapping. Keep rewards inactive and the segment scheduled.
