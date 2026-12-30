@@ -67,13 +67,13 @@ Run `npm run icons` to regenerate launch icons from the original mascot. After a
 
 ## Premier League Predictor
 
-See [Predictor release and operator checklist](docs/PREDICTOR-2026.md). Reforged Network lives at `/network` and Rules & Privacy at `/rules-privacy`. The current scoring implementation below awaits owner confirmation.
+See [Predictor release and operator checklist](docs/PREDICTOR-2026.md). Reforged Network lives at `/network` and Rules & Privacy at `/rules-privacy`. The approved non-stacking formula applies to new settlements. See [GW20 release gates](docs/LAUNCH_CHECKLIST.md).
 
 The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27) supplies the 380-fixture 2026/27 snapshot in src/schedule.json. Recheck before release. The snapshot is finite and includes no live results. Guest drafts and unranked picks use local storage keyed by fixture identity. Local device time cannot establish competitive eligibility. Enter 0–20 per team. Exact scores earn 5, otherwise equal goal difference earns 3, otherwise correct outcome earns 2, otherwise matching either team’s goals earns 1 (zero included). All other picks earn zero.
 
 For reviewed fixture updates, run `node scripts/predictor-import.mjs path/to/verified.json` and review the generated SQL separately. Follow the snapshot schema with explicit offset timestamps, stable IDs, original round dates and verified finals only. Check affected row counts. The importer skips identity mismatches and protects existing non-scheduled fixtures from stale snapshots. Review reinstatements manually. No automated provider ingestion is configured.
 
-After approval only, follow docs/SUPABASE.md for prerequisites. For a database already through 20261228000100, the incremental command is `psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000200_predictor.sql` using an authenticated, verified target. Do not apply unrelated pending migrations without separate approval. Check the fixture import and member permissions before enabling VITE_PREDICTOR_ENABLED=true with both Supabase public variables. This enables schedule refresh from the central fixtures table, server-locked account saves and top 50 plus own rank. Future updates require a trusted fixture writer. Rebuild after configuration changes.
+Account Predictor needs the reviewed migration chain through 20261230000100_checked_pick.sql. Keep VITE_PREDICTOR_ENABLED off until the fixture import, competition status, permissions and member tests pass. The top 50 and personal rank cover eligible Premier League 2026/27 GW20–38 entries only. No prize or referral programme is active.
 
 Run `node tests/predictor.mjs`, `node tests/supabase.mjs` and `node tests/predictor-browser.mjs` alongside the app tests. Browser API fixtures and isolated PostgreSQL do not validate hosted settings.
 

@@ -10,7 +10,7 @@ Use the first matching row only. Compare predicted home with actual home, and pr
 | 1 | Home or away count matches | 1–1 or 2–3 |
 | 0 | No match | 1–2 |
 
-Non-exact draws earn 3. Four supplied labels conflict with the formula. The test suite uses 3 for 1–0 against 2–1, 1 for 0–0 against 1–0, and 0 for each reversed prediction 1–0 against 0–1 and 1–2 against 2–1. Swapping sides cannot earn team-goal credit.
+Non-exact draws earn 3. Three examples in the 30 December brief conflict with the approved hierarchy. A 1–0 pick against 2–1 earns 3 for the same margin. Both 1–0 against 0–1 and 1–2 against 2–1 earn 0. A 0–0 pick against 1–0 earns 1 for away goals. Swapping sides cannot earn team-goal credit.
 
 ## Cutover and reconciliation
 

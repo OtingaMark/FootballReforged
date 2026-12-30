@@ -1,6 +1,8 @@
 # GW20 release gate · HOLD
 
-Before entering results review the [scoring cutoff](PREDICTION_SCORING_RULES.md) for 20261229000900_goal_credit.sql after 20261229000800. Confirm the finished-fixture inventory, rehearse concurrent writers and preserve historical awards.
+Before entering results, review the [scoring cutoff](PREDICTION_SCORING_RULES.md) for 20261229000900_goal_credit.sql after 20261229000800. Confirm the finished-fixture inventory, rehearse concurrent writers and preserve historical awards.
+
+The client also requires 20261230000100_checked_pick.sql after goal credit. This transaction adds an invoker RPC and authenticated execution grant. It neither backfills records nor replaces the lock triggers. Check function absence before applying once. A mismatch rolls back the entire submission. In recovery disable account saves and restore the prior compatible client. Never rerun versioned migrations blindly.
 
 [Prior deployment record](LAUNCH-CHECKLIST.md) remains the baseline. New migration 20261229000800_second_half.sql follows 20261229000700_launch_restrictions.sql. Neither local file presence nor isolated success demonstrates hosted state. No production release or migration in this update.
 

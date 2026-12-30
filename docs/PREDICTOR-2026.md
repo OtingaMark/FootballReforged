@@ -18,21 +18,14 @@ Use Node 24. The 2026/27 schedule comes from the [Premier League](https://www.pr
 
 ## Hosted deployment remains separate
 
-Inspect the target migration history. Follow SUPABASE.md for prerequisites. After separate approval, on an already prepared database through 20261228000200_predictor.sql, run in order using a verified operator connection
+Start with the [GW20 release gates](LAUNCH_CHECKLIST.md) and the [historical cutoff](PREDICTION_SCORING_RULES.md). Review the actual hosted ledger and restored copy first. Include companion, circle, launch restrictions, second half, goal credit and checked pick in chronological order after recognition. Do not expose intermediate social grants.
 
-    psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229000100_consensus.sql
-    psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229000200_loyalty.sql
-    psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229000300_history.sql
-    psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261229000400_recognition.sql
-
-Verify the fixture IDs, import reviewed data, test anonymous and two-account access and confirm server time before setting VITE_PREDICTOR_ENABLED=true with the public Supabase settings. Consensus uses final eligible rows and freezes on the first post-deadline request or before a post-deadline prediction deletion. Rescheduling invalidates that aggregate. The current cutoff controls reschedules. Suppress modes below three participants or two votes per mode. Rank equal points together. Scoring is 5/3/2/1/0 for new finals.
+Only reviewed Premier League 2026/27 GW20–38 rounds count. Each competitive match locks at its own UTC kickoff. Confirm consensus suppression and the [competition tie-breaks](COMPETITION_RULES.md). Use loyalty.advance for this segment. The legacy full-season freeze is unrelated.
 
 ## Programme remains disabled
 
-No programme row is seeded. Never grant clients access to loyalty. A trusted reviewer must establish confirmed email, completed onboarding, unique person and abuse clearance before any positive flags. Flags are manual inputs. No automatic identity or bot detection is installed. Keep invalid accounts uncleared. Version launch, terms and cents per ten prospectively. Preserve the launch date across versions and pause every version when suspending. One person per verified identity. Qualification must finish inside the 12 months. Record reversals separately with negative amounts matching the original version and an audited reason.
+No programme row or prize amount is seeded. Verify email, onboarding, unique identity and fraud clearance independently. Preserve legacy codes. Creation is explicit for new users and closes permanently at 50,000 verified active people. The trailing 720-hour metric and proposed 10 FRC after three qualifying UTC dates within 14 days are documented in [referral terms](REFERRAL_PROGRAMME.md). No campaign dates are approved. The 100,000 milestone means review only.
 
-Use an owner-only scheduled worker for loyalty.run() after review. It counts cleared people who submitted eligible predictions in the trailing 30 days and queues milestone review once. Route the admin event to a verified operator. Call loyalty.close_campaign(reviewer) only after resolving reviews. Call loyalty.freeze(start_year) after independent season settlement review. Each participating season requires at least one eligible pick. Final standings are immutable. No correction UI exists.
-
-scripts/reward-mail.mjs requires an isolated database connection and a trusted HTTPS gateway configured with REWARD_MAIL_URL and REWARD_MAIL_TOKEN. Supply verified address resolution, approved templates, unsubscribe handling and durable idempotency at the gateway. Acceptance does not prove delivery. Schedule workers and monitor failed attempts. Run loyalty.campaign_notices() daily to queue opted-in launch, closing, closed and weekly limited rank changes. Qualification, rejection, privilege and milestone notices use separate triggers or loyalty.run(). The catalogue requires reviewed grants. Use campaign-top-ten for awards that require a frozen ranking. Claims are blocked at the database level. Recurring catalogue scheduling, legal approval and provider delivery remain operator dependencies.
+Keep workers, messages, grants and conversion off. No weekly competition awards. Only the verified GW38 champion could qualify after review. Preserve original ledger rows.
 
 Before activation obtain qualified local review for Kenya and every offered territory covering promotion licensing, consumer claims, privacy and retention, tax, fees, identity verification and payment services. Require signed funding and fraud controls, campaign terms, support, dispute and closure terms and secure operator roles. Review [AdSense policies](https://support.google.com/adsense/answer/48182) and [ODPC guidance](https://www.odpc.go.ke/). No ad engagement qualifies. No payout, redemption or transfer path exists.
