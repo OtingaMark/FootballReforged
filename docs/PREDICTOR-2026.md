@@ -4,7 +4,7 @@
 
 The dedicated Reforged Network route is /network. The old /predictor/rewards URL forwards query and fragment. /rules-privacy is the public notice. The snapshot contains 380 unique pairings and 20 clubs. Server locks and aggregate publication use prediction_deadline when present, otherwise kickoff_at. Review early deadlines whenever kickoff changes. Use the [versioned scoring rules](PREDICTION_SCORING_RULES.md) for new settlements.
 
-Proposed defaults are three distinct UTC submission dates during the first 14 × 24 hours after registration. Each corresponding prediction must lock before expiry, remain valid and belong to the invited member. The latest saved submission replaces earlier edits. One fixture can count only once. Game sessions and browsing do not count. Trusted operators must clear identities, exclude suspicious or test activity, and review reversals. Programme versions pin required_days and window_days. Review and update public text before activating a different threshold. Automatically hold invitations beyond 20 per host per hour for review. Limit member writes to 60 per minute. Configure Supabase Auth registration limits and bot prevention separately before launch.
+The legacy qualification settings are unapproved. Keep creation, campaign jobs and credits disabled. Independently verify Auth throttling and bot prevention.
 
 Owner review is required for controller identity, support and privacy request channels, moderation appeals, dispute handling, age eligibility, retention, international processing, hosting regions, Kenyan data protection review and lawful bases. Verify CSP, allowed origins and production security headers with the hosting owner. No approved contact was found. No marketing or payout activation is authorized.
 
@@ -24,7 +24,7 @@ Only reviewed Premier League 2026/27 GW20–38 rounds count. Each competitive ma
 
 ## Programme remains disabled
 
-No programme row or prize amount is seeded. Verify email, onboarding, unique identity and fraud clearance independently. Preserve legacy codes. Creation is disabled. Under the proposal, new links would close permanently at 50,000 verified active people. The trailing 720-hour metric and proposed 10 FRC after three qualifying UTC dates within 14 days are documented in [referral terms](REFERRAL_PROGRAMME.md). No campaign dates are approved. The 100,000 milestone means review only.
+No programme row or prize amount is seeded. Preserve legacy codes and historical records. The [inactive referral draft](REFERRAL_PROGRAMME.md) proposes closing ordinary creation after 10,000 verified members, with separately approved claim windows only. Existing legacy SQL does not implement this design.
 
 Keep workers, messages, grants and conversion off. No weekly competition awards. Only the verified GW38 champion could qualify after review. Preserve original ledger rows.
 

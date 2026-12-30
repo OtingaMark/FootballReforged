@@ -4,7 +4,7 @@ The [new scoring tier](PREDICTION_SCORING_RULES.md) requires migration 202612290
 
 The candidate is scheduled only. No provider-backed round mapping, operator decision or new prize has been supplied. There is no countdown until a verified first kickoff exists. Account services require hosted migrations. Identity review and provider ingestion are manual. No hosted Auth, concurrency, legal or restore certification. No approved campaign dates, redemption, payment, cash value, weekly credits or ad incentives.
 
-The private Network panel shows recorded balances. See the [launch checklist](LAUNCH_CHECKLIST.md) for required migrations. The proposed 50,000 cutoff covers creation only. The 100,000 milestone initiates review only.
+The private Network panel shows recorded balances. See the [launch checklist](LAUNCH_CHECKLIST.md) for required migrations. The legacy active-person cutoff differs from the [inactive cohort proposal](REFERRAL_PROGRAMME.md). No milestone opens a claim window automatically.
 
 ## Restricted release scope
 

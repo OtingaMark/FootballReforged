@@ -13,6 +13,24 @@ for (const name of [
     assert.ok(existsSync(join("docs", target)), target);
 }
 assert.match(read("REFERRAL_PROGRAMME.md"), /14-day proposal is unapproved/);
+// Guard the draft against accidentally reviving the retired cutoff as policy.
+const proposal = read("REFERRAL_PROGRAMME.md");
+for (const row of [
+  "1–1,000 | 30",
+  "1,001–3,000 | 25",
+  "3,001–5,000 | 20",
+  "5,001–10,000 | 15",
+])
+  assert.ok(proposal.includes(row));
+for (const file of [
+  "REFERRAL_PROGRAMME.md",
+  "REFERRAL_CLAIM_DESIGN.md",
+  "PRODUCT_EXPERIENCE_ROADMAP.md",
+])
+  assert.match(read(file), /PROPOSED \/ INACTIVE \/ SUBJECT TO APPROVAL/);
+assert.match(proposal, /No count triggers a release/);
+assert.match(proposal, /Member copy draft .* do not publish/);
+assert.match(read("REFERRAL_CLAIM_DESIGN.md"), /500, 501/);
 assert.match(read("REFORGED_REWARDS_FRC.md"), /Rewards are inactive/);
 assert.match(read("LAUNCH_CHECKLIST.md"), /20261230000200_release_controls/);
 const audit = read("FULL_RELEASE_FEATURE_AUDIT.md");

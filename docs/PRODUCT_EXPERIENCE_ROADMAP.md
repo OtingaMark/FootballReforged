@@ -25,3 +25,7 @@ If prioritised later, test asynchronous turns first. Friends could run different
 ## Reforged Voices
 
 Planned only. [Pilot 001](REFORGED_VOICES_PILOT.md) tests whether original Kenyan conversations are sustainable. Stage 0 is an offline editorial trial. Stage 1 requires rights, repeatable cadence and a lightweight accessible listing. Stage 2 requires moderated audience participation. Stage 3 requires documented commercial agreements and legal review. No content section, uploads, tracking, monetisation, contest influence or creator commitments in this release.
+
+## Referral programme • PROPOSED / INACTIVE / SUBJECT TO APPROVAL
+
+The [proposal](REFERRAL_PROGRAMME.md) considers 30, 25, 20 and 15 FRC per qualified referral by verified signup cohort through position 10,000. After ordinary creation closes, separately approved windows could offer 500 opportunities each, including later members. No milestone automatically opens a window. Keep core games and competitions independent of referral status. Review the [claim design](REFERRAL_CLAIM_DESIGN.md) before planning any implementation.
