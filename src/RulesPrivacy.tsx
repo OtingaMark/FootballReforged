@@ -50,21 +50,10 @@ export function RulesPrivacy() {
       </p>
       <h2>Reforged Network</h2>
       <p>
-        New link creation requires an explicit request and closes at 50,000
-        verified active users. Existing links remain subject to programme terms.
-        A signup link can send a referral code to Supabase when registering.
-        Coins are platform points. They confer no ownership, cryptocurrency,
-        deposit, interest or investment return.
-      </p>
-      <p>
-        The proposed first-year campaign is pending approval. A new member would
-        need a valid invite, verified email, completed profile and fraud review.
-        The proposed minimum is one eligible prediction on each of three
-        distinct UTC dates within 14 days of registration. Each must be
-        submitted before kickoff and lock within that window. Only the final
-        submission date counts. Visits, clicks, ads and multiple picks on one
-        day cannot replace another day. Incomplete invitations expire. Invalid
-        credits may be withheld or reversed.
+        Referrals and rewards are inactive. You cannot create a referral link or
+        earn coins by inviting friends or making predictions. No qualification
+        rules or campaign dates have been approved. Existing balances remain
+        private.
       </p>
       <p>
         Coins have no cash value. Redemption is disabled. Future rewards require

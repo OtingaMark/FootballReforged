@@ -35,6 +35,7 @@ try {
       path = new URL(req.url()).pathname;
     const ok = (json) => route.fulfill({ json });
     if (path.endsWith("/signup")) {
+      assert.equal(req.postDataJSON().data?.referral, undefined);
       signups++;
       return ok(user);
     }
@@ -71,7 +72,10 @@ try {
     password = page.locator("input[name=password]"),
     submit = page.locator("form button.primary");
   const pass = crypto.randomUUID();
-  await go("register");
+  await go("rules-privacy");
+  await page.getByText(/Referrals and rewards are inactive/).waitFor();
+  await go("register?ref=" + user.id);
+  await page.getByText(/Referrals are inactive/).waitFor();
   await page.locator("input[name=name]").fill("Fixture Fan");
   await email.fill("invalid");
   await password.fill(pass);

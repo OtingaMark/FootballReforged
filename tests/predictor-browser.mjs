@@ -175,12 +175,9 @@ try {
   await page.goto(server.resolvedUrls.local[0] + "predictor/rewards");
   await page.getByText(/Referrals are inactive/).waitFor();
   await page.getByText("10 FRC", { exact: true }).waitFor();
-  await page.getByText(/Referral link creation is currently closed/).waitFor();
   assert.equal(await page.getByText("Create my referral link").count(), 0);
-  assert.equal(
-    await page.getByLabel("Personal referral link").inputValue(),
-    server.resolvedUrls.local[0] + "register?ref=" + id,
-  );
+  assert.equal(await page.getByLabel("Personal referral link").count(), 0);
+  assert.equal(await page.getByText(/Copy link|Share link|14 days/).count(), 0);
   await page.goto(server.resolvedUrls.local[0] + "register?ref=" + id);
   await page.reload();
   await page.locator("h1").waitFor();

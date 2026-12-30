@@ -7,11 +7,6 @@ import { Timestamp } from "./matches";
 
 type Account = {
   balance: number;
-  code: string | null;
-  active: boolean;
-  closed: boolean;
-  eligible: boolean;
-  qualified: number;
   history:
     | {
         date: string;
@@ -36,8 +31,6 @@ function Ledger({ summary }: { summary: boolean }) {
   const { pref } = useSession();
   const [info, set] = useState<Account>();
   const [busy, wait] = useState(true);
-  const [message, say] = useState("");
-  const [revision, refresh] = useState(0);
   useEffect(() => {
     let live = true;
     if (!supabase) {
@@ -59,20 +52,7 @@ function Ledger({ summary }: { summary: boolean }) {
     return () => {
       live = false;
     };
-  }, [revision]);
-  async function create() {
-    if (!supabase || busy) return;
-    wait(true);
-    say("");
-    const { error } = await supabase
-      .rpc("create_referral", {})
-      .abortSignal(AbortSignal.timeout(10000));
-    if (error)
-      say(
-        "Link creation unavailable. Check your eligibility or try again later.",
-      );
-    refresh((n) => n + 1);
-  }
+  }, []);
   if (!info)
     return (
       <p role="status">
@@ -81,18 +61,6 @@ function Ledger({ summary }: { summary: boolean }) {
           : "Private FRC balance and referral status unavailable."}
       </p>
     );
-  const link = info.code ? location.origin + "/register?ref=" + info.code : "";
-  async function share(native: boolean) {
-    try {
-      if (native) await navigator.share({ url: link });
-      else {
-        await navigator.clipboard.writeText(link);
-        say("Link copied.");
-      }
-    } catch {
-      say("Select the link to copy it manually.");
-    }
-  }
   return (
     <section className="frc">
       <small>Private balance · Football Reforged Coins</small>
@@ -100,11 +68,7 @@ function Ledger({ summary }: { summary: boolean }) {
         <strong>{info.balance} FRC</strong>
         {summary && <Link to="/network">Transaction history →</Link>}
       </div>
-      {summary ? (
-        link && (
-          <Link to="/network">My referrals · {info.qualified} qualified</Link>
-        )
-      ) : (
+      {!summary && (
         <>
           <h2>Transaction history</h2>
           {info.history?.length ? (
@@ -122,46 +86,7 @@ function Ledger({ summary }: { summary: boolean }) {
             <p>No transactions yet.</p>
           )}
           <h2>Referrals</h2>
-          {info.closed && (
-            <p>
-              Referral link creation is currently closed. Existing referral
-              links created before the milestone remain active under the
-              programme terms.
-            </p>
-          )}
-          <p>
-            {info.active ? "Programme open" : "Referrals are inactive."} ·{" "}
-            {info.qualified} qualified
-          </p>
-          {link ? (
-            <>
-              <input
-                aria-label="Personal referral link"
-                readOnly
-                value={link}
-                onFocus={(e) => e.target.select()}
-              />
-              {info.active && (
-                <>
-                  <button onClick={() => share(false)}>Copy link</button>
-                  {navigator.share !== undefined && (
-                    <button onClick={() => share(true)}>Share link</button>
-                  )}
-                </>
-              )}
-            </>
-          ) : (
-            !info.closed &&
-            info.active &&
-            (info.eligible ? (
-              <button className="primary" disabled={busy} onClick={create}>
-                Create my referral link
-              </button>
-            ) : (
-              <p>Verification and eligibility review required.</p>
-            ))
-          )}
-          <p role="status">{message}</p>
+          <p>Referrals are inactive. Link creation and sharing are disabled.</p>
         </>
       )}
     </section>
@@ -189,9 +114,8 @@ export function Rewards() {
             users would trigger review only.
           </p>
           <p>
-            New links close at 50,000 verified active users. The proposed
-            referral terms require three active UTC dates in 14 days. Approval
-            and programme dates are pending.
+            Referral rewards are inactive. No qualifying activity or campaign
+            dates have been approved.
           </p>
           <Link to="/rules-privacy">Rules &amp; Privacy</Link>
           <h2>Community</h2>

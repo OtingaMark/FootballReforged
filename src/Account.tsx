@@ -273,10 +273,6 @@ export function Auth({ register = false }: { register?: boolean }) {
             options: {
               data: {
                 display_name: data.get("name"),
-                // Attribution is evaluated by the signup trigger, never by the client.
-                ...(params.get("ref")?.match(/^[0-9a-f-]{36}$/)
-                  ? { referral: params.get("ref") }
-                  : {}),
               },
             },
           })
@@ -307,9 +303,8 @@ export function Auth({ register = false }: { register?: boolean }) {
           <h1>{title}</h1>
           {register && (
             <p>
-              Invited? Signup alone earns no credit. The proposed rule requires
-              eligible locked predictions on three UTC dates within 14 days and
-              verification. <Link to="/rules-privacy">Rules & Privacy</Link>
+              Referrals are inactive. Signing up earns no coins.{" "}
+              <Link to="/rules-privacy">Rules & Privacy</Link>
             </p>
           )}
           {game && (
