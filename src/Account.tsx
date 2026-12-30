@@ -162,7 +162,11 @@ export function Profile({ games }: { games: React.ReactNode }) {
                 className="more"
                 onClick={async () => {
                   const res = await supabase?.auth.signOut();
-                  setError(res?.error?.message ?? "");
+                  setError(
+                    res?.error
+                      ? "Could not sign out. Reconnect and retry."
+                      : "",
+                  );
                 }}
               >
                 Sign out
@@ -249,6 +253,33 @@ function Badge({ owner }: { owner: string }) {
     </label>
   );
 }
+// Confirmed and concealed duplicate signups must have the same public response.
+const confirmation =
+  "Check your email for a confirmation link if required. You can also try signing in.";
+function accountError(
+  error: { code?: string; status?: number },
+  register: boolean,
+) {
+  if (error.status === 429)
+    return "Too many attempts. Please wait before retrying.";
+  if (!error.status || error.status >= 500)
+    return "Account service unavailable. Please try again later.";
+  if (
+    register &&
+    ["user_already_exists", "email_exists"].includes(error.code ?? "")
+  )
+    return confirmation;
+  if (register && error.code === "weak_password")
+    return "Choose a stronger password and try again.";
+  if (error.code === "email_address_invalid")
+    return "Enter a valid email address.";
+  if (error.code === "email_not_confirmed")
+    return "Check your email for the confirmation link before signing in.";
+  return register
+    ? "Could not register. Check your details and try again."
+    : "Invalid credentials or sign-in unavailable. Please try again.";
+}
+
 export function Auth({ register = false }: { register?: boolean }) {
   const online = useOnline();
   const [params] = useSearchParams();
@@ -260,7 +291,8 @@ export function Auth({ register = false }: { register?: boolean }) {
   const [message, setMessage] = useState("");
   const title = register ? "Create account" : "Sign in";
   async function authenticate(data: FormData) {
-    if (!supabase || !online || !navigator.onLine) return;
+    if (!supabase || busy || !online || !navigator.onLine) return;
+    setMessage("");
     setBusy(true);
     const credentials = {
       email: String(data.get("email")),
@@ -272,18 +304,19 @@ export function Auth({ register = false }: { register?: boolean }) {
             ...credentials,
             options: {
               data: {
-                display_name: data.get("name"),
+                display_name: String(data.get("name")).trim(),
               },
             },
           })
         : await supabase.auth.signInWithPassword(credentials);
-      if (result.error) setMessage(result.error.message);
-      else if (result.data.session)
+      if (result.error) setMessage(accountError(result.error, register));
+      else if (result.data.session?.user?.id)
         navigate(
           game ? "/fixtures" + search : register ? "/discover" : "/dashboard",
           { replace: true },
         );
-      else setMessage("Check your email to confirm your account.");
+      else if (register && result.data.user?.id) setMessage(confirmation);
+      else setMessage("No session was established. Please try again.");
     } catch {
       setMessage("Couldn’t connect. Please try again.");
     } finally {
@@ -336,7 +369,13 @@ export function Auth({ register = false }: { register?: boolean }) {
                   {register && (
                     <label>
                       Display name
-                      <input name="name" required autoComplete="nickname" />
+                      <input
+                        name="name"
+                        required
+                        pattern={".*\\S.*"}
+                        maxLength={60}
+                        autoComplete="nickname"
+                      />
                     </label>
                   )}
                   <label>
@@ -364,7 +403,9 @@ export function Auth({ register = false }: { register?: boolean }) {
                     {busy ? "Please wait…" : title}
                   </button>
                 </fieldset>
-                <p role="status">{message}</p>
+                <p role="status">
+                  {online ? message : "Reconnect to access your account."}
+                </p>
               </form>
               <Link
                 className="more"

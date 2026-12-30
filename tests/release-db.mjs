@@ -29,6 +29,26 @@ try {
   );
   await exec(`insert into auth.users values('${a}','a@example.invalid','{}'),('${b}','b@example.invalid','{}');
  set role authenticated;set "request.jwt.claim.sub"='${a}'`);
+  // Exercise the real triggers with synthetic Auth rows and separate JWT subjects.
+  assert.deepEqual((await db.query("select id from profiles")).rows, [
+    { id: a },
+  ]);
+  await exec("update profiles set preferred_timezone='Africa/Nairobi'");
+  assert.equal(
+    await one(
+      `update profiles set preferred_timezone='Europe/London' where id='${b}' returning id`,
+    ),
+    undefined,
+  );
+  await exec(`set "request.jwt.claim.sub"='${b}'`);
+  assert.deepEqual((await db.query("select id from profiles")).rows, [
+    { id: b },
+  ]);
+  await exec(`set "request.jwt.claim.sub"='${a}'`);
+  assert.equal(
+    (await one("select preferred_timezone from profiles")).preferred_timezone,
+    "Africa/Nairobi",
+  );
   const rewards = async () => (await one("select my_rewards() r")).r;
   const account = await rewards();
   assert.equal(account.code, null);

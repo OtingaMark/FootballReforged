@@ -37,14 +37,37 @@ try {
     if (path.endsWith("/signup")) {
       assert.equal(req.postDataJSON().data?.referral, undefined);
       signups++;
+      const code = [
+        null,
+        "user_already_exists",
+        "weak_password",
+        "over_request_rate_limit",
+      ][signups - 1];
+      if (code)
+        return route.fulfill({
+          status: signups === 4 ? 429 : 422,
+          json: { error_code: code, message: "Private provider detail" },
+        });
       return ok(user);
     }
     if (path.endsWith("/token")) {
       if (++logins === 1)
         return route.fulfill({
           status: 400,
-          json: { message: "Invalid credentials" },
+          json: {
+            error_code: "invalid_credentials",
+            message: "Private provider detail",
+          },
         });
+      if (logins === 2)
+        return route.fulfill({
+          status: 400,
+          json: {
+            error_code: "email_not_confirmed",
+            message: "Private provider detail",
+          },
+        });
+      if (logins === 3) return route.abort();
       return ok({
         user,
         access_token: token(),
@@ -90,11 +113,30 @@ try {
   await submit.click();
   await page.getByText(/Check your email/).waitFor();
   assert.equal(signups, 1);
+  const confirmation = await page.getByText(/Check your email/).textContent();
+  for (const expected of [
+    confirmation,
+    /stronger password/,
+    /Too many attempts/,
+  ]) {
+    await submit.click();
+    await page.locator("fieldset:enabled").waitFor();
+    await page.getByText(expected).waitFor();
+    assert.equal(await page.getByText("Private provider detail").count(), 0);
+  }
+  assert.equal(signups, 4);
   await go("login");
   await email.fill(user.email);
   await password.fill(pass);
   await submit.click();
   await page.getByText("Invalid credentials").waitFor();
+  await submit.click();
+  await page.getByText(/confirmation link before signing in/).waitFor();
+  await submit.click();
+  await page
+    .getByText(/Account service unavailable|Couldn’t connect/)
+    .waitFor();
+  assert.equal(new URL(page.url()).pathname, "/login");
   await submit.click();
   await page.waitForURL("**/dashboard");
   await go("discover");
