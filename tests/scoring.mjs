@@ -11,7 +11,9 @@ export async function scoring(db, member) {
     [1, 1, 2, 1, 1],
     [0, 0, 2, 1, 0],
     [0, 0, 1, 0, 1],
+    // Only goals on the same side count, even when the winner changes.
     [1, 0, 0, 1, 0],
+    [1, 0, 1, 2, 1],
     [2, 2, 1, 1, 3],
     [0, 0, 0, 0, 5],
     [3, 1, 2, 0, 3],
@@ -75,6 +77,6 @@ export async function scoring(db, member) {
           assert.equal(previewPoints(h, a, x, y), Number(scores[i++]));
   }
   console.log(
-    "18 examples, 194481 SQL/preview combinations, cutoff, locks and replay passed",
+    "19 examples, 194481 SQL/preview combinations, cutoff, locks and replay passed",
   );
 }
