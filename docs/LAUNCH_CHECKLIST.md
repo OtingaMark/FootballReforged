@@ -2,6 +2,10 @@
 
 This is the authoritative checklist. See [current limitations](KNOWN_LIMITATIONS.md) and [community guidelines](COMMUNITY_GUIDELINES.md).
 
+- [ ] **P0 authentication** — Complete [real staging Auth verification](AUTHENTICATION_VERIFICATION_RUNBOOK.md). Intercepted sessions do not clear this gate. Verify confirmation, persistence, expiry, logout, two-user isolation and profile ownership.
+- [ ] **P0 database** — Obtain separate scope for [read-only hosted inspection](HOSTED_DATABASE_VERIFICATION_RUNBOOK.md) and [backup, restore and migration rehearsal](STAGING_MIGRATION_REHEARSAL.md). Require redacted evidence of effective roles, successful recovery and independent concurrent sessions.
+- [ ] Review all [feature decisions and test limitations](FULL_RELEASE_FEATURE_AUDIT.md). Confirm provider approval, rights and original round mapping. Keep rewards inactive and the segment scheduled.
+
 - [ ] Rehearse 20261230000200_release_controls.sql after checked pick. Stop on an enabled campaign, a configured prize, a state other than scheduled or unexpected operator grants. Never clear these to force installation.
 - [ ] Verify the migration owner is the trusted operator. Inspect inherited roles, owner membership, superusers and direct grants on the restored database. API roles have no administrative access. No hosted grant audit has been completed.
 - [ ] Independently verify all 190 fixtures against the authorised provider, including identity, UTC kickoff and ten original fixtures per round. Require owner sign-off before recording a decision reference and the exact reviewed opening_manifest.fixtures in loyalty.opening_review. The database compares snapshots, it cannot authenticate provider evidence. Any change before opening requires fresh review. Use only loyalty.advance for transitions. Mapping is frozen after opening.
