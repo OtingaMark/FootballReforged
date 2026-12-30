@@ -32,6 +32,7 @@ try {
   );
   const games = JSON.parse(readFileSync("src/schedule.json", "utf8"));
   let boardAvailable = false;
+  let competitionOpen = false;
   let picks = [],
     writes = 0;
   await page.route("http://127.0.0.1:54321/**", (r) => {
@@ -45,7 +46,11 @@ try {
     if (path.endsWith("/second_half"))
       return r.fulfill(
         boardAvailable
-          ? { json: { state: "scheduled" } }
+          ? {
+              json: competitionOpen
+                ? { state: "open", fixtures: { [games[170].id]: 20 } }
+                : { state: "scheduled" },
+            }
           : { status: 503, json: { message: "unavailable" } },
       );
     if (path.endsWith("/my_rewards"))
@@ -113,12 +118,17 @@ try {
   await page.getByText(/Schedule connected/).waitFor();
   await page.locator(".match").first().click();
   await page.getByText("Competition status unconfirmed").waitFor();
-  assert(await page.getByText("Submit prediction").isDisabled());
+  assert(
+    await page
+      .getByRole("button", { name: "Account save unavailable" })
+      .isDisabled(),
+  );
   boardAvailable = true;
   await page.getByText("Retry competition check").click();
   await page.getByText("Competition locked").waitFor();
   const [home, away] = await page.getByRole("spinbutton").all();
-  const send = () => page.getByText("Submit prediction").click();
+  const send = () =>
+    page.getByRole("button", { name: "Save practice pick to account" }).click();
   await home.fill("21");
   await away.fill("0");
   await send();
@@ -135,6 +145,14 @@ try {
   await page.reload();
   await page.getByText(/Saved to account · 2–1/).waitFor();
   assert.equal(writes, 3);
+  // An existing practice pick needs explicit resubmission after opening.
+  competitionOpen = true;
+  await page.reload();
+  await page.getByText(/resubmit to enter GW20/).waitFor();
+  await page.locator(".match").first().click();
+  await page.getByRole("button", { name: "Submit competition pick" }).waitFor();
+  assert.equal(writes, 3);
+  competitionOpen = false;
   // The match and history must explain the server award without revealing drafts.
   const final = {
     ...games[170],

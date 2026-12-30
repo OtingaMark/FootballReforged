@@ -164,7 +164,7 @@ function Shell() {
           <Link to="/fixtures">Make a prediction</Link>
           <Link to="/rules-privacy">Rules & Privacy</Link>
           <Link to={user ? "/dashboard" : "/register"}>
-            {user ? "My dashboard" : "Join the league"}
+            {user ? "My dashboard" : "Create account"}
           </Link>
         </div>
       </footer>

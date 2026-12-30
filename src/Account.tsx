@@ -407,6 +407,10 @@ export function Auth({ register = false }: { register?: boolean }) {
                   {online ? message : "Reconnect to access your account."}
                 </p>
               </form>
+              <p>
+                Password reset is unavailable in this release. Never post
+                account details or email links in public issues.
+              </p>
               <Link
                 className="more"
                 to={(register ? "/login" : "/register") + search}

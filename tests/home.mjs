@@ -161,7 +161,7 @@ try {
     const score = page.getByRole("spinbutton").first();
     await page.locator(".score-help summary").first().press("Enter");
     await page
-      .getByText(/First match only/)
+      .getByText(/same signed goal difference/)
       .first()
       .waitFor();
     await page.locator(".adjust button").nth(1).click();
@@ -171,7 +171,9 @@ try {
     await check("/fixtures");
     await score.fill("4");
     await page.getByRole("spinbutton").last().fill("2");
-    await page.getByText("Submit prediction").click();
+    await page
+      .getByRole("button", { name: "Save practice pick on device" })
+      .click();
     await page.getByText(/Saved on device · 4–2/).waitFor();
     await page.goto(url + "/register");
     await check("/register");

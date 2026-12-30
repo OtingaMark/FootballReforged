@@ -126,6 +126,7 @@ try {
   }
   assert.equal(signups, 4);
   await go("login");
+  await page.getByText(/Password reset is unavailable/).waitFor();
   await email.fill(user.email);
   await password.fill(pass);
   await submit.click();

@@ -171,7 +171,11 @@ try {
   );
   await page.getByText("Predictions closed").first().waitFor();
   await select("Kenya", /Africa\/Nairobi/);
-  assert(await page.getByText("Submit prediction").isDisabled());
+  assert(
+    await page
+      .getByRole("button", { name: "Closed", exact: true })
+      .isDisabled(),
+  );
   console.log("Guest, member and deadline checks passed");
 } finally {
   await browser.close();

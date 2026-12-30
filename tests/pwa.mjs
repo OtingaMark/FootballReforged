@@ -187,7 +187,7 @@ try {
     "Next-match shortcut opened a closed fixture",
   );
   await score.fill("4");
-  const submit = page.getByText("Submit prediction");
+  const submit = page.getByRole("button", { name: "Offline · drafts only" });
   assert(await submit.isDisabled());
   await page.reload();
   assert.equal(await score.inputValue(), "4");
@@ -215,7 +215,11 @@ try {
   await context.setOffline(false);
   await page.bringToFront();
   await page.getByText(/Back online/).waitFor();
-  assert(await submit.isEnabled());
+  assert(
+    await page
+      .getByRole("button", { name: "Save practice pick on device" })
+      .isEnabled(),
+  );
   console.log("Offline routes, cache boundaries, draft and recovery passed");
   revision++;
   await page.evaluate(async () => {

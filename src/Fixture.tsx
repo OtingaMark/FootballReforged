@@ -221,9 +221,9 @@ export function Fixture({
             <details className="score-help">
               <summary>Scoring · 5 / 3 / 2 / 1 / 0</summary>
               <p>
-                First match only. Exact score 5, same goal difference 3, right
-                outcome 2, one team’s goals right 1, otherwise 0. A zero counts
-                too.
+                First matching rule only. Exact score 5, same signed goal
+                difference (home minus away) 3, right outcome 2, one team’s
+                goals right 1, otherwise 0. A zero counts too.
               </p>
               <p>
                 If it ends 2–1, a 1–1 pick earns 1 for away goals. A 2–0 pick
@@ -286,7 +286,19 @@ export function Fixture({
             className="primary disabled:opacity-50"
             disabled={!editable || !ready || busy || !online || unavailable}
           >
-            {busy ? "Saving…" : "Submit prediction"}
+            {busy
+              ? "Saving…"
+              : !editable
+                ? "Closed"
+                : !online
+                  ? "Offline · drafts only"
+                  : unavailable
+                    ? "Account save unavailable"
+                    : !account
+                      ? "Save practice pick on device"
+                      : competitive
+                        ? "Submit competition pick"
+                        : "Save practice pick to account"}
           </button>
           <p role="status">
             {message ||
