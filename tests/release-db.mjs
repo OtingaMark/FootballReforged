@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 
 // Unlike the upgrade suite, install every migration before adding any users.
-// No grants are relaxed for these release checks.
+// Test release permissions before simulating any future programme configuration.
 const db = new PGlite();
 const exec = (sql) => db.exec(sql);
 const one = async (sql) => (await db.query(sql)).rows[0];
@@ -36,13 +36,122 @@ try {
   assert.equal(account.balance, 0);
   for (const call of [
     "create_referral()",
+    "loyalty.advance('open','spoof')",
     "public.circle('read','','')",
     "pool_action('list')",
     "loyalty.run()",
     "loyalty.award_champion()",
   ])
     await assert.rejects(exec("select " + call), /unavailable|permission/);
-  await exec(`reset role;update loyalty.members set person=gen_random_uuid(),verified=true,onboarded=true,cleared=true;
+  await exec("reset role");
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    for (const fn of [
+      "loyalty.advance(text,text)",
+      "loyalty.run()",
+      "loyalty.award_champion()",
+      "public.create_referral()",
+      "public.my_rewards()",
+      "public.second_half()",
+    ]) {
+      const allowed =
+        fn === "public.my_rewards()"
+          ? role === "authenticated"
+          : fn === "public.second_half()" && role !== "service_role";
+      assert.equal(
+        (
+          await one(
+            `select has_function_privilege('${role}','${fn}','EXECUTE') ok`,
+          )
+        ).ok,
+        allowed,
+        role + fn,
+      );
+    }
+    await exec("set role " + role);
+    for (const table of [
+      "segment",
+      "mapping",
+      "opening_review",
+      "final_board",
+      "champion",
+      "ledger",
+      "program",
+    ]) {
+      for (const op of ["select * from", "delete from", "insert into"]) {
+        await assert.rejects(
+          exec(
+            op +
+              " loyalty." +
+              table +
+              (op === "insert into" ? " default values" : ""),
+          ),
+          /permission/,
+        );
+      }
+    }
+    for (const sql of [
+      "update loyalty.segment set state='open',opened=now()",
+      "update loyalty.ledger set coins=100",
+      "update loyalty.champion set coins=100",
+      "update loyalty.final_board set points=100",
+      "select loyalty.advance('open','spoof')",
+      "select loyalty.award_champion()",
+      "select loyalty.run()",
+    ])
+      await assert.rejects(exec(sql), /permission/);
+    await exec("reset role");
+  }
+  await assert.rejects(
+    exec("update loyalty.segment set prize=7"),
+    /champion_release_hold/,
+  );
+  await assert.rejects(
+    exec(`insert into loyalty.program(version,launch,effective,terms,approved_by,enabled,legal,funded,abuse_review)
+ values(1,now(),now(),'test','test',true,true,true,true)`),
+    /referral_release_hold/,
+  );
+  await exec(`insert into fixtures(id,league,season,round_start,home_team,away_team,kickoff_at)
+ select 'r-'||n,'Premier League','2026/27','2027-01-05','A','B',now()+interval '1 day' from generate_series(1,190)n;
+ insert into loyalty.mapping select 'r-'||n,n::text,20+(n-1)/10,'evidence' from generate_series(1,189)n`);
+  const open = () => exec("select loyalty.advance('open','reviewer')");
+  await assert.rejects(open(), /Verify/);
+  await exec("insert into loyalty.mapping values('r-190','190',38,'evidence')");
+  await assert.rejects(open(), /approval/);
+  await assert.rejects(
+    exec("update loyalty.segment set state='open',opened=now()"),
+    /approval/,
+  );
+  await exec(`insert into loyalty.opening_review(decision,fixtures) select 'synthetic',fixtures from loyalty.opening_manifest;
+ update loyalty.mapping set evidence='changed' where fixture='r-1'`);
+  await assert.rejects(open(), /approval/);
+  await exec(
+    "update loyalty.mapping set evidence='evidence' where fixture='r-1'",
+  );
+  await open();
+  await assert.rejects(exec("delete from loyalty.mapping"), /frozen/);
+  await assert.rejects(
+    exec("select loyalty.advance('complete','test')"),
+    /transition/,
+  );
+  await exec("set role anon");
+  const board = (await one("select public.second_half() r")).r;
+  assert.deepEqual(Object.keys(board).sort(), [
+    "fixtures",
+    "opened",
+    "rows",
+    "start",
+    "state",
+  ]);
+  assert.equal(board.state, "open");
+  assert.equal(board.rows, null);
+  assert.equal(Object.keys(board.fixtures).length, 190);
+  assert.equal(board.fixtures["r-190"], 38);
+  await exec("reset role");
+  assert.equal((await one("select count(*) n from loyalty.champion")).n, 0);
+  // Only this disposable in-memory instance simulates future approved terms.
+  await exec(`alter table loyalty.program drop constraint referral_release_hold;
+ grant execute on function public.create_referral() to authenticated;
+ update loyalty.members set person=gen_random_uuid(),verified=true,onboarded=true,cleared=true;
  insert into loyalty.program(version,launch,effective,terms,approved_by,enabled,legal,funded,abuse_review)
  values(1,now()-interval '1 day',now(),'test','test',true,true,true,true);`);
   await assert.rejects(

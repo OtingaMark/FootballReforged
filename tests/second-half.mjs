@@ -149,6 +149,18 @@ export async function verify(db, a, b) {
     [10, 7],
   );
   assert(!JSON.stringify(await board()).includes(b));
+  await run('set role anon;reset "request.jwt.claim.sub"');
+  for (const row of await board()) {
+    assert.deepEqual(Object.keys(row).sort(), [
+      "alias",
+      "mine",
+      "place",
+      "total",
+    ]);
+    assert.match(row.alias, /^Reforger [a-f0-9]{10}$/);
+    assert.equal(row.mine, false);
+  }
+  await run("reset role");
   // A wrong outcome with one correct side counts once in standings too.
   await run("update fixtures set home_score=0 where id='case-1'");
   assert.deepEqual(
