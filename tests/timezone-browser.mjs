@@ -121,7 +121,7 @@ try {
   );
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill("test-only");
+  await page.getByLabel("Password", { exact: true }).fill("test-only");
   await page.locator("form").getByRole("button", { name: "Sign in" }).click();
   await page.getByText(/Exact score · 5 pts/).waitFor();
   await migrated;

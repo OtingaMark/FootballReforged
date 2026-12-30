@@ -409,6 +409,25 @@ summary {
 .auth h1 {
   font-size: 50px;
 }
+.auth fieldset {
+  min-width: 0;
+}
+.account-password {
+  position: relative;
+}
+.account-password input {
+  padding-right: 4.5rem;
+}
+.account-password button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 4rem;
+  font-weight: 700;
+}
+.auth button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
 input {
   display: block;
   background: var(--color-night);

@@ -289,6 +289,7 @@ export function Auth({ register = false }: { register?: boolean }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const title = register ? "Create account" : "Sign in";
   async function authenticate(data: FormData) {
     if (!supabase || busy || !online || !navigator.onLine) return;
@@ -365,7 +366,8 @@ export function Auth({ register = false }: { register?: boolean }) {
                   authenticate(new FormData(e.currentTarget));
                 }}
               >
-                <fieldset disabled={!supabase || busy || !online}>
+                {/* Only submission needs the provider. Keep keyboard access offline. */}
+                <fieldset disabled={busy}>
                   {register && (
                     <label>
                       Display name
@@ -387,10 +389,11 @@ export function Auth({ register = false }: { register?: boolean }) {
                       required
                     />
                   </label>
-                  <label>
-                    Password
+                  <label htmlFor="account-password">Password</label>
+                  <div className="account-password">
                     <input
-                      type="password"
+                      id="account-password"
+                      type={showPassword ? "text" : "password"}
                       name="password"
                       autoComplete={
                         register ? "new-password" : "current-password"
@@ -398,8 +401,22 @@ export function Auth({ register = false }: { register?: boolean }) {
                       minLength={6}
                       required
                     />
-                  </label>
-                  <button className="primary">
+                    <button
+                      type="button"
+                      aria-controls="account-password"
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      onClick={() => setShowPassword((visible) => !visible)}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                  <button
+                    className="primary"
+                    type="submit"
+                    disabled={!supabase || !online || busy}
+                  >
                     {busy ? "Please wait…" : title}
                   </button>
                 </fieldset>
