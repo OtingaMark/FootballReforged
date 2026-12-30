@@ -16,7 +16,36 @@ try {
   const files = readdirSync("supabase/migrations")
     .filter((f) => f.endsWith(".sql"))
     .sort();
-  for (const file of files) await db.exec(read("supabase/migrations/" + file));
+  for (const file of files) {
+    const sql = read("supabase/migrations/" + file);
+    if (file === "20261230000200_release_controls.sql") {
+      // A grant to an unexpected role must abort the entire migration.
+      await db.exec(`insert into auth.users values(gen_random_uuid(),'audit@example.invalid','{}');
+        create role unexpected_runner;
+        grant execute on function loyalty.run() to unexpected_runner`);
+      await assert.rejects(db.exec(sql), /unexpected operator grants/);
+      await db.exec("rollback");
+      assert.equal(
+        (
+          await db.query(
+            "select count(*) n from pg_constraint where conname='referral_release_hold'",
+          )
+        ).rows[0].n,
+        0,
+      );
+      await db.exec(
+        "revoke execute on function loyalty.run() from unexpected_runner",
+      );
+    }
+    await db.exec(sql);
+  }
+  assert.deepEqual(
+    (
+      await db.query(`select count(*) n from public.profiles p join loyalty.members m on m.member=p.id
+      where m.code is null and not exists(select from loyalty.ledger)`)
+    ).rows,
+    [{ n: 1 }],
+  );
   const blocks = [
     ...read("docs/HOSTED_DATABASE_VERIFICATION_RUNBOOK.md").matchAll(
       /```sql\r?\n([\s\S]*?)```/g,
