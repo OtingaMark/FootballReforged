@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "./lib/supabase";
+import { googleAvailable, supabase } from "./lib/supabase";
 import { logo, useSession } from "./session";
 import { TimeNotice, TimezonePicker } from "./Timezone";
 import { Timestamp } from "./matches";
@@ -290,6 +290,33 @@ export function Auth({ register = false }: { register?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [google, setGoogle] = useState(false);
+  useEffect(() => {
+    setGoogle(false);
+    if (!online || user || !supabase) return;
+    const controller = new AbortController();
+    void googleAvailable(controller.signal).then((enabled) => {
+      if (!controller.signal.aborted) setGoogle(enabled);
+    });
+    return () => controller.abort();
+  }, [online, user]);
+  async function continueWithGoogle() {
+    if (!supabase || !google || busy || !online || !navigator.onLine) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      // Never accept a return URL from the address bar.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: new URL("/dashboard", location.origin).href },
+      });
+      if (error) throw error;
+    } catch {
+      setMessage("Google sign-in is unavailable. Please use email instead.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const title = register ? "Create account" : "Sign in";
   async function authenticate(data: FormData) {
     if (!supabase || busy || !online || !navigator.onLine) return;
@@ -424,6 +451,16 @@ export function Auth({ register = false }: { register?: boolean }) {
                   {online ? message : "Reconnect to access your account."}
                 </p>
               </form>
+              {google && online && (
+                <button
+                  className="more"
+                  type="button"
+                  disabled={busy}
+                  onClick={continueWithGoogle}
+                >
+                  Continue with Google
+                </button>
+              )}
               <p>
                 Password reset is unavailable in this release. Never post
                 account details or email links in public issues.

@@ -7,8 +7,9 @@ const endpoint = "http://127.0.0.1:54321";
 process.env.VITE_SUPABASE_URL = endpoint;
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_only";
 process.env.VITE_ACCOUNT_FOLLOWS = "true";
+process.env.VITE_GOOGLE_AUTH_ORIGIN = "http://127.0.0.1:5297";
 const server = await createServer({
-  server: { port: 5297, strictPort: true },
+  server: { host: "127.0.0.1", port: 5297, strictPort: true },
   cacheDir: "node_modules/.auth-vite",
 });
 await server.listen();
@@ -26,6 +27,11 @@ try {
     created_at: new Date().toISOString(),
   };
   const token = () => crypto.randomUUID();
+  let googleEnabled = false;
+  let releaseSignup;
+  const pendingSignup = new Promise((resolve) => {
+    releaseSignup = resolve;
+  });
   let signups = 0,
     logins = 0,
     logouts = 0,
@@ -34,6 +40,10 @@ try {
     const req = route.request(),
       path = new URL(req.url()).pathname;
     const ok = (json) => route.fulfill({ json });
+    if (path.endsWith("/settings"))
+      return ok({ external: { google: googleEnabled } });
+    if (path.endsWith("/authorize"))
+      return route.fulfill({ status: 200, body: "Intercepted before OAuth" });
     if (path.endsWith("/signup")) {
       assert.equal(req.postDataJSON().data?.referral, undefined);
       signups++;
@@ -48,7 +58,7 @@ try {
           status: signups === 4 ? 429 : 422,
           json: { error_code: code, message: "Private provider detail" },
         });
-      return ok(user);
+      return pendingSignup.then(() => ok(user));
     }
     if (path.endsWith("/token")) {
       if (++logins === 1)
@@ -97,7 +107,13 @@ try {
   const pass = crypto.randomUUID();
   await go("rules-privacy");
   await page.getByText(/Referrals and rewards are inactive/).waitFor();
+  const settings = page.waitForResponse((r) =>
+    r.url().endsWith("/auth/v1/settings"),
+  );
   await go("register?ref=" + user.id);
+  await settings;
+  const google = page.getByRole("button", { name: "Continue with Google" });
+  assert.equal(await google.count(), 0);
   await page.getByText(/Referrals are inactive/).waitFor();
   await page.locator("input[name=name]").fill("Fixture Fan");
   await email.fill("invalid");
@@ -111,6 +127,9 @@ try {
   assert.equal(signups, 0);
   await password.fill(pass);
   await submit.click();
+  await page.getByText(/Please wait/).waitFor();
+  assert.ok(await submit.isDisabled());
+  releaseSignup();
   await page.getByText(/Check your email/).waitFor();
   assert.equal(signups, 1);
   const confirmation = await page.getByText(/Check your email/).textContent();
@@ -166,6 +185,23 @@ try {
   await page.reload();
   await page.getByRole("heading", { name: "Guest", exact: true }).waitFor();
   assert.equal(await page.getByText("7 FRC", { exact: true }).count(), 0);
+  // Only intercept the Supabase authorization request, never visit Google.
+  googleEnabled = true;
+  for (const path of ["register", "login"]) {
+    await go(path + "?next=https://example.invalid");
+    await google.waitFor();
+    assert.ok(await email.isEnabled());
+    const authorization = page.waitForRequest((r) =>
+      r.url().startsWith(endpoint + "/auth/v1/authorize?"),
+    );
+    await google.click();
+    const target = new URL((await authorization).url());
+    assert.equal(target.searchParams.get("provider"), "google");
+    assert.equal(
+      target.searchParams.get("redirect_to"),
+      server.resolvedUrls.local[0] + "dashboard",
+    );
+  }
   assert.deepEqual(errors, []);
   console.log(
     "Intercepted signup validation, login retry, persistence, follow/unfollow and private balance logout passed",
