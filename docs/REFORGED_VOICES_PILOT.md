@@ -1,6 +1,8 @@
 # Reforged Voices · founding pilot
 
-**Planned, unpublished.** The fans have the floor. The game has the final word.
+**Stage 0 · planned, unpublished.** The fans have the floor. The game has the final word.
+
+The founding group is an estimate. No contributor, partner, publication date or payment is confirmed.
 
 Make football arguments worth revisiting. Explain one tactical choice, invite two club perspectives and leave space for history and humour. Keep Football Reforged’s existing colours, type and mascot. No additional brand, platform, spending or commitments.
 

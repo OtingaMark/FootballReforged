@@ -16,6 +16,12 @@ Profile offers optional prompts and a public issue link. Do not include personal
 
 No analytics installed. With consent and approved retention, compare weekly aggregates of first meaningful action per first visit, accepted submissions per attempt, unique returning participants across consecutive weeks, match views, game starts, successful link creations per eligible request, week-four retention per first-week cohort and errors per attempt. Use short-lived pseudonymous cohorts only where necessary. No picks, emails, URLs, tokens, IPs or fingerprinting. Suppress small segments. Pair ratios with interviews and completion time. Stop changes that raise confusion or increase unwanted prompts.
 
+## Reforged Career
+
+Future concept only, separate from the existing Career Mode Companion. A Club Director would set direction and objectives, appoint the manager, recruit, negotiate contracts and manage finances. The director could influence tactics or selection only if the manager contract permits. A Club Manager would choose formations, tactics and players and prepare for matches.
+
+If prioritised later, test asynchronous turns first. Friends could run different clubs in a shared league or start from the same club in independent timelines, comparing seasons, results, trophies, transfers, finances, player development and tactics. Optional voice rooms remain a later idea. No simulation, multiplayer service or voice infrastructure is included in GW20.
+
 ## Reforged Voices
 
 Planned only. [Pilot 001](REFORGED_VOICES_PILOT.md) tests whether original Kenyan conversations are sustainable. Stage 0 is an offline editorial trial. Stage 1 requires rights, repeatable cadence and a lightweight accessible listing. Stage 2 requires moderated audience participation. Stage 3 requires documented commercial agreements and legal review. No content section, uploads, tracking, monetisation, contest influence or creator commitments in this release.
