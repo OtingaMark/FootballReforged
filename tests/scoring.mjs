@@ -4,6 +4,13 @@ import { previewPoints, tier } from "../src/predictor.ts";
 
 export async function scoring(db, member) {
   const examples = [
+    // Signed margins outrank outcomes, which outrank a single correct tally.
+    [2, 3, 2, 3, 5],
+    [2, 3, 3, 4, 3],
+    [2, 3, 1, 2, 3],
+    [2, 3, 2, 4, 2],
+    [2, 3, 2, 1, 1],
+    [2, 3, 3, 2, 0],
     [2, 1, 2, 1, 5],
     [3, 2, 2, 1, 3],
     [1, 0, 2, 1, 3],
@@ -77,6 +84,7 @@ export async function scoring(db, member) {
           assert.equal(previewPoints(h, a, x, y), Number(scores[i++]));
   }
   console.log(
-    "19 examples, 194481 SQL/preview combinations, cutoff, locks and replay passed",
+    examples.length,
+    "examples, 194481 SQL/preview combinations, cutoff, locks and replay passed",
   );
 }
