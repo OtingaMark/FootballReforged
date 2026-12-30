@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { readJson } from "../lib/request.mjs";
 import { validName, verify, version } from "../../src/pattern/arena.ts";
 const send = (body, status = 200) =>
   Response.json(body, {
@@ -30,9 +31,8 @@ export async function dispatch(req, db) {
       return send({}, 400);
     if (req.method === "POST") {
       if (!player) return send({}, 401);
-      const raw = await req.text();
-      if (raw.length > 512) return send({}, 413);
-      const body = JSON.parse(raw);
+      const { data: body, error: invalid } = await readJson(req, 512);
+      if (invalid) return send({}, invalid);
       if (
         !body ||
         Object.keys(body).sort().join() !== "moves,name,version" ||

@@ -89,7 +89,13 @@ async function update() {
       : [];
   cache = { rows, players, time: Date.now() };
 }
-export async function handler() {
+export async function handler(event) {
+  if (event.httpMethod !== "GET")
+    return {
+      statusCode: 405,
+      headers: { Allow: "GET", "Cache-Control": "no-store" },
+      body: "",
+    };
   if (process.env.FOOTBALL_DATA_TOKEN && Date.now() > retry) {
     retry = Date.now() + 900000;
     pending = update()

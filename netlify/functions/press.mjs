@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { readJson } from "../lib/request.mjs";
 import { utcDay, verify } from "../../src/game/daily.ts";
 
 export default async function press(request) {
@@ -35,14 +36,8 @@ export default async function press(request) {
     data: { user },
   } = await db.auth.getUser(token);
   if (!user) return send({}, 401);
-  const raw = await request.text();
-  if (raw.length > 2048) return send({}, 413);
-  let payload;
-  try {
-    payload = JSON.parse(raw);
-  } catch {
-    return send({}, 400);
-  }
+  const { data: payload, error: invalid } = await readJson(request, 2048);
+  if (invalid) return send({}, invalid);
   if (payload?.day !== day) return send({}, 409);
   if (payload.operation === "status" || payload.operation === "reveal") {
     const { data: revealed, error } = await db.rpc("press_status", {
