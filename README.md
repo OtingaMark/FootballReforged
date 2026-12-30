@@ -73,7 +73,7 @@ The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-
 
 For reviewed fixture updates, run `node scripts/predictor-import.mjs path/to/verified.json` and review the generated SQL separately. Follow the snapshot schema with explicit offset timestamps, stable IDs, original round dates and verified finals only. Check affected row counts. The importer skips identity mismatches and protects existing non-scheduled fixtures from stale snapshots. Review reinstatements manually. No automated provider ingestion is configured.
 
-Account Predictor needs the reviewed migration chain through 20261230000100_checked_pick.sql. Keep VITE_PREDICTOR_ENABLED off until the fixture import, competition status, permissions and member tests pass. The top 50 and personal rank cover eligible Premier League 2026/27 GW20–38 entries only. No prize or referral programme is active.
+Account Predictor needs the reviewed migration chain through 20261230000200_release_controls.sql. Keep VITE_PREDICTOR_ENABLED off until the fixture import, competition status, permissions and member tests pass. The top 50 and personal rank cover eligible Premier League 2026/27 GW20–38 entries only. No prize or referral programme is active.
 
 Run `node tests/predictor.mjs`, `node tests/supabase.mjs` and `node tests/predictor-browser.mjs` alongside the app tests. Browser API fixtures and isolated PostgreSQL do not validate hosted settings.
 

@@ -1,6 +1,8 @@
 # Football Reforged release record · 29 December 2026
 
-**Hold for review.** The existing [production site](https://footballreforged.netlify.app/) serves main at 0f282c9547e722d95b55e2f71dd81d022d24ac3e. Netlify site footballreforged (a41b971d-8a50-45c5-8db4-3b26a9f79007) builds OtingaMark/FootballReforged with npm run build and publishes dist. Home, /predictor, manifest and worker responded over HTTPS. The candidate has not shipped. This checklist supersedes earlier activation instructions.
+Historical snapshot only. Use the [authoritative launch checklist](LAUNCH_CHECKLIST.md) for current decisions.
+
+At the time of this review the [production site](https://footballreforged.netlify.app/) served main at 0f282c9547e722d95b55e2f71dd81d022d24ac3e. Netlify site footballreforged (a41b971d-8a50-45c5-8db4-3b26a9f79007) built OtingaMark/FootballReforged with npm run build and published dist. Home, /predictor, manifest and worker responded over HTTPS.
 
 - [x] Check remote branches and production identity. Preserve existing work.
 - [x] Rehearse schema and ordered migrations in disposable PostgreSQL. Check anonymous and member denials before test-only grants. No hosted changes.

@@ -2,6 +2,8 @@
 
 DRAFT — LEGAL REVIEW REQUIRED
 
+No links can be created or shared through this release. Signup ignores referral parameters. The three-date, 14-day proposal is unapproved. The following describes possible future behaviour only.
+
 The campaign is inactive pending approval. During an approved campaign, verified eligible members without a link must select “Create my referral link”. Existing codes are preserved, including those generated automatically by earlier versions. Creation closes permanently on the first verified measurement of 50,000 or more active people. Existing links remain usable under the approved programme terms. The cutoff does not end the programme.
 
 A genuine active person is counted once by reviewed unique identity, with verified account, completed onboarding, fraud clearance and at least one eligible competition submission in the trailing 720 hours. The latest matching account pick must be before kickoff, with scheduled, live or final status and no exclusion. No guests, bots, duplicates, test accounts or invalid referrals. Identity verification and fraud exclusions require an operator. No milestone is claimed.

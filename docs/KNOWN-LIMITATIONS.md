@@ -1,7 +1,3 @@
-# Restricted release scope
+# Known limitations
 
-- Home, Games, guest discovery and local picks use the published 29 December 2026 schedule snapshot. Dates can change. Verify provisional fixtures before publication. No live feed, guaranteed results, lineups, match events, ratings, heatmaps or xG. Provider rights and quota remain unverified.
-- Local picks and offline drafts earn no account points. Server scoring uses the first matching rule only, 5 exact, 3 goal difference, 2 outcome, 1 matching home or away goals (including zero), otherwise 0. Consensus requires the lock deadline and privacy threshold.
-- Football IQ, Squad Builder and Crossbar Challenge are local unranked practice. Squad Builder uses fictional puzzle pieces. Browser clearing can erase progress.
-- Account follows default off. Pools and Circle are withheld. Neither inbox reminders nor external notifications are scheduled. Signup may carry a referral code. Programme activation, redemption, payments and monetary promises are withheld. The proposed three UTC dates within 14 days rule is unapproved.
-- No self-service account deletion. Operator review is needed before deletion. Deleting an owner cascades to owned pools and rosters, so transfer first. A non-owner can leave, transfer or removal invalidates the invite and closure stops joins. Blocking removes connections and shared challenges. Reports are operator-only and can cascade when either account is deleted. Preserve required evidence privately before any approved deletion.
+See the [authoritative limitations](KNOWN_LIMITATIONS.md).

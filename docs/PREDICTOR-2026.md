@@ -18,13 +18,13 @@ Use Node 24. The 2026/27 schedule comes from the [Premier League](https://www.pr
 
 ## Hosted deployment remains separate
 
-Start with the [GW20 release gates](LAUNCH_CHECKLIST.md) and the [historical cutoff](PREDICTION_SCORING_RULES.md). Review the actual hosted ledger and restored copy first. Include companion, circle, launch restrictions, second half, goal credit and checked pick in chronological order after recognition. Do not expose intermediate social grants.
+Start with the [GW20 release gates](LAUNCH_CHECKLIST.md) and the [historical cutoff](PREDICTION_SCORING_RULES.md). Review the actual hosted ledger and restored copy first. Include companion, circle, launch restrictions, second half, goal credit, checked pick and release controls in chronological order after recognition. Do not expose intermediate social grants.
 
 Only reviewed Premier League 2026/27 GW20–38 rounds count. Each competitive match locks at its own UTC kickoff. Confirm consensus suppression and the [competition tie-breaks](COMPETITION_RULES.md). Use loyalty.advance for this segment. The legacy full-season freeze is unrelated.
 
 ## Programme remains disabled
 
-No programme row or prize amount is seeded. Verify email, onboarding, unique identity and fraud clearance independently. Preserve legacy codes. Creation is explicit for new users and closes permanently at 50,000 verified active people. The trailing 720-hour metric and proposed 10 FRC after three qualifying UTC dates within 14 days are documented in [referral terms](REFERRAL_PROGRAMME.md). No campaign dates are approved. The 100,000 milestone means review only.
+No programme row or prize amount is seeded. Verify email, onboarding, unique identity and fraud clearance independently. Preserve legacy codes. Creation is disabled. Under the proposal, new links would close permanently at 50,000 verified active people. The trailing 720-hour metric and proposed 10 FRC after three qualifying UTC dates within 14 days are documented in [referral terms](REFERRAL_PROGRAMME.md). No campaign dates are approved. The 100,000 milestone means review only.
 
 Keep workers, messages, grants and conversion off. No weekly competition awards. Only the verified GW38 champion could qualify after review. Preserve original ledger rows.
 
