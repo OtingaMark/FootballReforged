@@ -280,13 +280,23 @@ time {
   padding: 14px;
 }
 .draft input {
-  width: 75px;
+  width: 56px;
   text-align: center;
-  margin: 8px auto;
-  font: 700 26px var(--font-display);
+  margin: 6px auto;
+  font: 700 22px var(--font-display);
 }
 .draft button {
   margin: auto;
+}
+.adjust {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.adjust button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 10px;
 }
 .draft strong {
   font-variant-numeric: tabular-nums;

@@ -80,7 +80,7 @@ export function Fixture({
     store({ ...entry, draft });
   }
   const status = entry.draft
-    ? "Unsaved draft"
+    ? "Unsaved"
     : saved
       ? account
         ? "Saved to account"
