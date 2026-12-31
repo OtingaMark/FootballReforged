@@ -213,7 +213,8 @@ export function AppStatus() {
       )}
       {waiting && online && (
         <div className="connection">
-          New version ready. Reload when you’ve finished editing.{" "}
+          New version ready. Press Update when you’re ready. If the new version
+          does not appear, refresh/reload the page.{" "}
           <button className="underline" onClick={update}>
             Update now
           </button>

@@ -227,6 +227,7 @@ try {
   });
   const update = page.getByRole("button", { name: "Update now" });
   await update.waitFor();
+  await page.getByText(/refresh\/reload the page/).waitFor();
   assert.equal(await score.inputValue(), "4");
   await Promise.all([page.waitForEvent("load"), update.click()]);
   assert.equal(await score.inputValue(), "4");
