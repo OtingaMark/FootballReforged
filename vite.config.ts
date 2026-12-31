@@ -62,7 +62,7 @@ export default defineConfig({
           /^\/games\/pattern-xi\/?(?:\?.*)?$/,
           /^\/games\/career-mode-companion\/?(?:\?.*)?$/,
           /^\/games(?:\/break-the-press(?:\/(?:learn|daily|training|career|results))?)?\/?(?:\?.*)?$/,
-          /^\/(?:predictor|fixtures|results|leaderboard|dashboard|profile|login|register)?\/?(?:\?.*)?$/,
+          /^\/(?:predictor|fixtures|results|leaderboard|dashboard|profile|login|register|forgot-password|reset-password|auth\/callback)?\/?(?:\?.*)?$/,
         ],
         cleanupOutdatedCaches: true,
         skipWaiting: false,

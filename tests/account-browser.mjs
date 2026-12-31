@@ -35,7 +35,10 @@ try {
   let signups = 0,
     logins = 0,
     logouts = 0,
-    following = false;
+    following = false,
+    resets = 0,
+    resends = 0,
+    updates = 0;
   await page.route(endpoint + "/**", (route) => {
     const req = route.request(),
       path = new URL(req.url()).pathname;
@@ -90,7 +93,18 @@ try {
       logouts++;
       return route.fulfill({ status: 204 });
     }
-    if (path.endsWith("/user")) return ok(user);
+    if (path.endsWith("/recover")) {
+      resets++;
+      return ok({});
+    }
+    if (path.endsWith("/resend")) {
+      resends++;
+      return ok({});
+    }
+    if (path.endsWith("/user")) {
+      if (req.method() === "PUT") updates++;
+      return ok(user);
+    }
     if (path.endsWith("/follows")) {
       if (req.method() === "POST") following = true;
       if (req.method() === "DELETE") following = false;
@@ -133,6 +147,9 @@ try {
   await page.getByText(/Check your email/).waitFor();
   assert.equal(signups, 1);
   const confirmation = await page.getByText(/Check your email/).textContent();
+  await page.getByRole("button", { name: "Resend confirmation email" }).click();
+  await page.getByText(/new email is on its way/).waitFor();
+  assert.equal(resends, 1);
   for (const expected of [
     confirmation,
     /stronger password/,
@@ -145,7 +162,7 @@ try {
   }
   assert.equal(signups, 4);
   await go("login");
-  await page.getByText(/Password reset is unavailable/).waitFor();
+  await page.getByRole("link", { name: "Forgot password?" }).waitFor();
   await email.fill(user.email);
   await password.fill(pass);
   await submit.click();
@@ -159,6 +176,19 @@ try {
   assert.equal(new URL(page.url()).pathname, "/login");
   await submit.click();
   await page.waitForURL("**/dashboard");
+  await go("forgot-password");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByRole("button", { name: "Send reset email" }).click();
+  await page.getByText(/recovery email is on its way/).waitFor();
+  assert.equal(resets, 1);
+  await go("reset-password");
+  await page.getByLabel("New password", { exact: true }).fill("new-password");
+  await page
+    .getByLabel("Confirm new password", { exact: true })
+    .fill("new-password");
+  await page.getByRole("button", { name: "Update password" }).click();
+  await page.getByText(/Password updated/).waitFor();
+  assert.equal(updates, 1);
   await go("discover");
   const follow = page.getByRole("button", {
     name: "Follow Arsenal",

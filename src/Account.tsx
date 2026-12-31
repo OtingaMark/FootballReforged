@@ -291,6 +291,7 @@ export function Auth({ register = false }: { register?: boolean }) {
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [google, setGoogle] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState("");
   useEffect(() => {
     setGoogle(false);
     if (!online || user || !supabase) return;
@@ -318,6 +319,27 @@ export function Auth({ register = false }: { register?: boolean }) {
     }
   }
   const title = register ? "Create account" : "Sign in";
+  const callback = new URL("/auth/callback", location.origin).href;
+  async function resendConfirmation() {
+    if (!supabase || !confirmationEmail || busy || !online) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: confirmationEmail,
+        options: { emailRedirectTo: callback },
+      });
+      setMessage(
+        error
+          ? accountError(error, true)
+          : "If that account needs confirmation, a new email is on its way.",
+      );
+    } catch {
+      setMessage("Couldn’t resend confirmation. Please try again later.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function authenticate(data: FormData) {
     if (!supabase || busy || !online || !navigator.onLine) return;
     setMessage("");
@@ -326,6 +348,7 @@ export function Auth({ register = false }: { register?: boolean }) {
       email: String(data.get("email")),
       password: String(data.get("password")),
     };
+    setConfirmationEmail(credentials.email);
     try {
       const result = register
         ? await supabase.auth.signUp({
@@ -334,6 +357,7 @@ export function Auth({ register = false }: { register?: boolean }) {
               data: {
                 display_name: String(data.get("name")).trim(),
               },
+              emailRedirectTo: callback,
             },
           })
         : await supabase.auth.signInWithPassword(credentials);
@@ -451,6 +475,17 @@ export function Auth({ register = false }: { register?: boolean }) {
                   {online ? message : "Reconnect to access your account."}
                 </p>
               </form>
+              {confirmationEmail &&
+                /confirmation link|Check your email/i.test(message) && (
+                  <button
+                    className="more"
+                    type="button"
+                    disabled={busy || !online}
+                    onClick={() => void resendConfirmation()}
+                  >
+                    Resend confirmation email
+                  </button>
+                )}
               {google && online && (
                 <button
                   className="more"
@@ -461,10 +496,11 @@ export function Auth({ register = false }: { register?: boolean }) {
                   Continue with Google
                 </button>
               )}
-              <p>
-                Password reset is unavailable in this release. Never post
-                account details or email links in public issues.
-              </p>
+              {!register && (
+                <Link className="more" to="/forgot-password">
+                  Forgot password?
+                </Link>
+              )}
               <Link
                 className="more"
                 to={(register ? "/login" : "/register") + search}
@@ -479,4 +515,194 @@ export function Auth({ register = false }: { register?: boolean }) {
       </div>
     </div>
   );
+}
+
+function authMessage(error: unknown) {
+  const e = error as { status?: number; code?: string; message?: string };
+  if (e?.status === 429) return "Too many attempts. Please wait before retrying.";
+  if (!e?.status || e.status >= 500)
+    return "Account service unavailable. Please try again later.";
+  return "Couldn’t send the reset email. Please try again later.";
+}
+
+export function ForgotPassword() {
+  const online = useOnline();
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase || !online || busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL("/auth/callback?flow=recovery", location.origin)
+          .href,
+      });
+      setMessage(
+        error
+          ? authMessage(error)
+          : "If an account exists for that address, a recovery email is on its way.",
+      );
+    } catch (error) {
+      setMessage(authMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="auth">
+      <div className="wrap">
+        <section>
+          <img src={logo} width="74" className="rounded-full" alt="Football Reforged" />
+          <h1>Reset your password</h1>
+          <p>Enter the email for your Football Reforged account.</p>
+          <form onSubmit={submit}>
+            <label>
+              Email
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <button className="primary" disabled={!supabase || !online || busy}>
+              {busy ? "Sending…" : "Send reset email"}
+            </button>
+            <p role="status">
+              {message ||
+                (online
+                  ? "We never reveal whether an email is registered."
+                  : "Reconnect to request a reset email.")}
+            </p>
+          </form>
+          <Link className="more" to="/login">Back to sign in</Link>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function ResetPassword() {
+  const online = useOnline();
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [done, setDone] = useState(false);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase || !online || busy) return;
+    if (password.length < 6) return setMessage("Use at least 6 characters.");
+    if (password !== confirm) return setMessage("Passwords do not match.");
+    setBusy(true);
+    setMessage("");
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      setDone(true);
+      setMessage("Password updated. You can now sign in with the new password.");
+    } catch (error) {
+      const e = error as { status?: number; message?: string };
+      setMessage(
+        e?.status === 429
+          ? "Too many attempts. Please wait before retrying."
+          : "This recovery link is expired or invalid. Request a new one.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="auth">
+      <div className="wrap">
+        <section>
+          <img src={logo} width="74" className="rounded-full" alt="Football Reforged" />
+          <h1>Choose a new password</h1>
+          {done ? (
+            <>
+              <p role="status">{message}</p>
+              <Link className="primary" to="/login">Sign in</Link>
+            </>
+          ) : (
+            <form onSubmit={submit}>
+              <label>
+                New password
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </label>
+              <label>
+                Confirm new password
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                />
+              </label>
+              <button className="primary" disabled={!supabase || !online || busy}>
+                {busy ? "Updating…" : "Update password"}
+              </button>
+              <p role="alert">{message}</p>
+            </form>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function AuthCallback() {
+  const navigate = useNavigate();
+  const [message, setMessage] = useState("Completing your secure link…");
+  useEffect(() => {
+    let active = true;
+    async function complete() {
+      if (!supabase) {
+        setMessage("Accounts are unavailable. Please return later.");
+        return;
+      }
+      const query = new URLSearchParams(location.search);
+      const error = query.get("error_description") || query.get("error");
+      if (error) {
+        setMessage("This link is expired or has already been used. Request a new one.");
+        return;
+      }
+      const code = query.get("code");
+      if (code) {
+        const result = await supabase.auth.exchangeCodeForSession(code);
+        if (result.error) {
+          setMessage("This link is expired or has already been used. Request a new one.");
+          return;
+        }
+      }
+      const { data } = await supabase.auth.getSession();
+      if (!active) return;
+      if (!data.session) {
+        setMessage("This link is expired or has already been used. Request a new one.");
+        return;
+      }
+      navigate(query.get("flow") === "recovery" ? "/reset-password" : "/dashboard", {
+        replace: true,
+      });
+    }
+    void complete().catch(() =>
+      setMessage("We couldn’t complete this link. Request a new email and try again."),
+    );
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
+  return <p role="status" className="wrap page">{message}</p>;
 }
