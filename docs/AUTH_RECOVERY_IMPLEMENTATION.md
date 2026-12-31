@@ -1,0 +1,53 @@
+# Authentication and account recovery implementation
+
+The application now supports the complete client-side Supabase Auth recovery
+flow without changing existing users or database records.
+
+## Routes and SDK calls
+
+- `/register` calls `signUp` with `emailRedirectTo` set to the current origin's
+  `/auth/callback` route.
+- `/auth/callback` exchanges a PKCE `code` with
+  `exchangeCodeForSession()`. It also handles Supabase hash sessions and sends
+  recovery links to `/reset-password`.
+- `/login` includes a visible **Forgot password?** link.
+- `/forgot-password` calls `resetPasswordForEmail()` with a recovery callback
+  and uses a generic response so registered addresses are not enumerated.
+- `/reset-password` validates matching passwords and calls `updateUser()`.
+- Registration and unconfirmed-login states offer **Resend confirmation email**
+  using `auth.resend({ type: "signup" })`.
+
+Expired, reused, malformed and rate-limited links produce actionable messages.
+The existing password login, session listener and user IDs are unchanged.
+
+## Required Supabase dashboard configuration
+
+The Supabase project owner must verify these values in Authentication settings
+before hosted email tests can pass:
+
+1. Site URL: `https://footballreforged.netlify.app`
+2. Additional Redirect URLs:
+   `https://footballreforged.netlify.app/auth/callback`
+3. Preview redirect, if preview testing is approved:
+   `https://deploy-preview-1--footballreforged.netlify.app/auth/callback`
+4. Confirmation and recovery email templates must preserve Supabase's
+   `{{ .ConfirmationURL }}` / recovery URL variables.
+5. SMTP sender, DNS authentication, delivery logs and rate limits must be
+   checked in the Supabase dashboard. No credentials or tokens belong in this
+   repository.
+
+The callback URL is generated from the current origin in the browser. It is not
+accepted from a query parameter, so a malicious `next` URL cannot redirect the
+session to another site.
+
+## Evidence boundaries
+
+`tests/account-browser.mjs` exercises signup, duplicate/error handling, resend,
+login errors, recovery request, password update, session/logout and follow UI
+with intercepted Auth responses. This is deterministic browser evidence, not a
+real email-delivery or hosted RLS test.
+
+Real confirmation delivery, expired-link behaviour, SMTP acceptance, refresh
+restoration, two-account isolation and Supabase Auth logs still require a
+provider-backed test using disposable owner-approved accounts. Existing users
+and records were not touched.
