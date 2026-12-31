@@ -624,6 +624,13 @@ body {
   justify-content: center;
   font-size: 13px;
 }
+.build-id {
+  display: block;
+  width: fit-content;
+  margin: 4px auto;
+  color: var(--color-muted);
+  font-size: 10px;
+}
 .connection svg,
 .install-panel svg {
   flex: none;

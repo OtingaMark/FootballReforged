@@ -4,6 +4,13 @@ import tailwind from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  // Netlify exposes COMMIT_REF during builds. Showing a short build identity
+  // makes stale installed shells easy to distinguish from the current deploy.
+  define: {
+    __BUILD_ID__: JSON.stringify(
+      process.env.VITE_BUILD_ID || process.env.COMMIT_REF || "local",
+    ),
+  },
   plugins: [
     react(),
     tailwind(),
