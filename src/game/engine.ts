@@ -312,7 +312,11 @@ function defend(s: State, blue: Player[], id: number, holding: boolean) {
   );
 }
 
-export function play(s: State, action: Action): State {
+export function play(
+  s: State,
+  action: Action,
+  allowAlternative = true,
+): State {
   const { to, point } = action;
   const a = s.blue[s.ball],
     b = s.blue[to];
@@ -464,15 +468,27 @@ export function play(s: State, action: Action): State {
     ["Third man", "Split block"],
   ];
   const missing = required[s.level].filter((e) => !earned.includes(e));
-  const won = end.y < line(s.level) && !missing.length;
   const done = actions.length >= s.limit;
+  // A lesson pattern is useful feedback, but it is not the only way to solve
+  // the football problem. On the final allowed action, a clean line break to
+  // an actually playable receiver is a valid tactical outcome even when the
+  // optional pattern bonus was not completed.
+  const alternative =
+    allowAlternative &&
+    done &&
+    end.y < line(s.level) &&
+    earned.some((e) => e === "Press broken" || e === "Line break") &&
+    nearest(end, red) >= 7;
+  const won = end.y < line(s.level) && (!missing.length || alternative);
   const combo = events.length > 1 ? Math.min(3, s.combo + 1) : 0;
   const delta =
     rewards[events[0]] +
     events.slice(1).reduce((sum, e) => sum + rewards[e], 0) * combo +
     (won ? (s.limit - actions.length) * 15 + 100 : 0);
   const message = won
-    ? "Press broken!"
+    ? alternative && missing.length
+      ? "Press broken! Valid alternative route. Pattern bonus not completed."
+      : "Press broken!"
     : done
       ? "Out of moves. " +
         (missing.length
@@ -511,8 +527,12 @@ export function solution(start: State) {
     const next: State[] = [];
     for (const s of queue)
       for (let to = 0; to < s.blue.length; to++) {
-        const t = play(s, { to });
-        if (t.status === "won") return t.actions;
+        const t = play(s, { to }, false);
+        if (t.status === "won") {
+          // Prefer the lesson pattern when the solver can find it, while
+          // retaining an alternative tactical solution as a safe fallback.
+          return t.actions;
+        }
         if (t !== s && t.status === "playing") next.push(t);
       }
     const value = (s: State) =>
