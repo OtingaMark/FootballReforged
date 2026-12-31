@@ -31,11 +31,11 @@ import {
 } from "./Platform";
 
 const pages = [
-  ["/", "Home"],
-  ["/games", "Games"],
-  ["/predictor", "Predictor"],
-  ["/leaderboard", "Leaderboards"],
-  ["/network", "Reforged Network"],
+  // Keep the primary task flow short. Games and Network remain available from
+  // secondary links without competing with fixture discovery and predictions.
+  ["/predictor", "Matchday"],
+  ["/fixtures", "Fixtures"],
+  ["/leaderboard", "Leaderboard"],
   ["/profile", "Profile"],
 ];
 function Shell() {
@@ -162,9 +162,11 @@ function Shell() {
         <div className="wrap flex flex-wrap justify-between items-center gap-5">
           <span>Football Reforged</span>
           <Link to="/fixtures">Make a prediction</Link>
+          <Link to="/games">Games</Link>
+          <Link to="/network">Network</Link>
           <Link to="/rules-privacy">Rules & Privacy</Link>
           <Link to={user ? "/dashboard" : "/register"}>
-            {user ? "My dashboard" : "Create account"}
+            {user ? "My performance" : "Create account"}
           </Link>
         </div>
       </footer>

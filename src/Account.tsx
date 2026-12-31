@@ -73,7 +73,7 @@ export function Dashboard() {
   return (
     <div className="wrap page">
       <small>Dashboard</small>
-      <h1>My matchday</h1>
+      <h1>My performance</h1>
       {!user && ready ? (
         <p>
           <Link className="more" to="/login">
