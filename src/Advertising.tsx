@@ -32,8 +32,6 @@ export function Banner({
   const slot = placement(pathname.replace(/\/$/, ""));
   const ref = useRef<HTMLDivElement>(null);
   const enabled = !!provider && consent;
-  const preview =
-    import.meta.env.DEV && import.meta.env.VITE_AD_PREVIEW === "true";
   useEffect(() => {
     const host = ref.current;
     if (!host || !slot || !enabled || !provider || !window.IntersectionObserver)
@@ -64,12 +62,12 @@ export function Banner({
       host.replaceChildren();
     };
   }, [slot, provider, enabled]);
-  if (!slot || (!preview && !enabled)) return null;
+  // An unconfigured preview must not reserve a visible media slot. A banner
+  // only exists when an approved provider and explicit consent are present.
+  if (!slot || !enabled) return null;
   return (
     <aside className="banner" aria-label="Advertisement" data-placement={slot}>
-      <small>
-        {enabled ? "Advertisement" : "Reserved ad space · Development preview"}
-      </small>
+      <small>Advertisement</small>
       <div ref={ref} />
     </aside>
   );
