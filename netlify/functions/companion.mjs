@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { readJson } from "../lib/request.mjs";
 const providers = {
   assistant: "CAREER_ASSISTANT",
   research: "CAREER_RESEARCH",
@@ -69,9 +70,9 @@ export default async function handler(req) {
   if (req.method === "GET") return reply(available);
   if (req.method !== "POST") return reply({}, 405);
   try {
-    const raw = await req.text();
-    if (raw.length > 1500000) return reply({}, 413);
-    const { kind, question, profile, entries, image } = JSON.parse(raw);
+    const body = await readJson(req, 1500000);
+    if (body.error) return reply({}, body.error);
+    const { kind, question, profile, entries, image } = body.data;
     if (!available.includes(kind)) return reply({}, 503);
     const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
     if (!token) return reply({}, 401);

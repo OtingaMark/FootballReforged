@@ -47,7 +47,11 @@ export default defineConfig({
         ],
         navigateFallback: "/index.html",
         navigateFallbackAllowlist: [
-          /^\/predictor\/(fixtures|results|history)\/?(?:\?.*)?$/,
+          /^\/games\/(football-iq|squad-builder|crossbar-challenge)\/?(?:\?.*)?$/,
+          /^\/circle\/?(?:\?.*)?$/,
+          /^\/(discover|pools|match\/[\w-]+)\/?(?:\?.*)?$/,
+          /^\/(network|rules-privacy)\/?(?:\?.*)?$/,
+          /^\/predictor\/(fixtures|results|history|league|rewards)\/?(?:\?.*)?$/,
           /^\/games\/pattern-xi\/?(?:\?.*)?$/,
           /^\/games\/career-mode-companion\/?(?:\?.*)?$/,
           /^\/games(?:\/break-the-press(?:\/(?:learn|daily|training|career|results))?)?\/?(?:\?.*)?$/,

@@ -1,0 +1,116 @@
+import { Link } from "react-router-dom";
+export function RulesPrivacy() {
+  return (
+    <article className="wrap page policy">
+      <small>DRAFT — LEGAL REVIEW REQUIRED · 29 December 2026</small>
+      <h1>Predictor Rules, Community Standards & Privacy</h1>
+      <p>
+        Football Reforged is an independent football community. Play for
+        entertainment. Predictions offer no guaranteed outcome, betting advice
+        or financial advice. There is no paid entry or wagering. We claim no
+        official league or club affiliation.
+      </p>
+      <h2>Making a prediction</h2>
+      <p>
+        Only approved Premier League 2026/27 GW20–38 account entries after
+        opening count. Practice never qualifies. Each competitive pick closes at
+        kickoff. Ties use exact scores, then correct non-exact margins, then
+        stable account order. Only a verified champion could receive FRC after
+        final review. No amount has been approved.
+      </p>
+      <p>
+        Check the teams and time zone before you play. Enter 0–20 goals per
+        side. Guest picks stay on this browser and are unranked. Offline edits
+        are drafts. Where account submissions are enabled, wait for server
+        confirmation. Only the last accepted pick counts.
+      </p>
+      <p>
+        The server closes entries at the displayed deadline, normally kickoff,
+        using UTC. Until then you can edit your own pick. Locked picks cannot be
+        changed or withdrawn. Changing your time zone only changes the display.
+      </p>
+      <p>
+        Schedules, statistics and results can be delayed, missing or corrected
+        during provider interruptions and maintenance. A reschedule can change
+        the deadline. Postponed, abandoned and cancelled games block
+        submissions. Points do not stack. An exact score earns 5, the correct
+        goal difference earns 3, the correct outcome earns 2 and one correct
+        team's goal count earns 1, including zero. Otherwise you earn 0. For a
+        2–1 result, 2–0 earns 2 and 1–1 earns 1. Earlier finals retain their
+        original rules. Only confirmed finals settle account points. Corrections
+        may change standings. Other games have separate scores.
+      </p>
+      <h2>What others can see</h2>
+      <p>
+        Public tables use fan aliases, ranks and totals. Account picks remain
+        linked to members. After the deadline we can show the most common score,
+        including ties. We withhold scorelines below three entries or when every
+        score has only one vote. A saved aggregate can survive deletion of
+        individual picks. Never try to identify or pressure a player.
+      </p>
+      <h2>Reforged Network</h2>
+      <p>
+        Referrals and rewards are inactive. You cannot create a referral link or
+        earn coins by inviting friends or making predictions. No qualification
+        rules or campaign dates have been approved. Existing balances remain
+        private.
+      </p>
+      <p>
+        Coins have no cash value. Redemption is disabled. Future rewards require
+        separate approval and published terms.
+      </p>
+      <h2>Community standards</h2>
+      <p>
+        Respect members, staff and moderators. No harassment, hate, threats,
+        discriminatory abuse, impersonation, doxxing, illegal or infringing
+        content. Keep names and images respectful. Never share private
+        information, sell accounts or coins, spam, misrepresent rewards, refer
+        yourself or farm duplicate accounts.
+      </p>
+      <p>
+        No bots, automated submissions, exploiting bugs, disrupting services,
+        scraping private data or accessing other accounts or administrative
+        systems. Suspicious referrals may be held for review or rejected. Keep
+        your credentials private.
+      </p>
+      <h2>Privacy and controls</h2>
+      <p>
+        Follows are private. Guest choices, recent practice scores and the last
+        game route use this browser. Account follows require a verified service.
+        Private pools, friend search, requests and inbox alerts are unavailable.
+      </p>
+      <p>
+        Netlify hosts the site. Supabase provides account services. Email,
+        authentication records and profile details support sign-in and settings.
+        Where enabled, predictions, points and season records support settlement
+        and rankings. Previously recorded referral activity and credits may
+        remain on the server.
+      </p>
+      <p>
+        Browser storage keeps sessions, preferences, time zone, drafts and
+        device picks. The installed app caches static files. Clearing site data
+        may sign you out and erase local picks. It does not delete server
+        records. Sign out on shared devices.
+      </p>
+      <p>
+        Use <Link to="/profile">Profile</Link> for settings,{" "}
+        <Link to="/dashboard">My picks</Link> for history and{" "}
+        <Link to="/network">Reforged Network</Link> for programme status. Access
+        controls restrict private records, but security cannot be guaranteed.
+      </p>
+      <p>
+        For public bug reports use{" "}
+        <a href="https://github.com/OtingaMark/FootballReforged/issues/new">
+          GitHub Issues
+        </a>
+        . Never include personal data, credentials or private records. A private
+        channel for account access, correction and deletion is pending. There is
+        no self-service account deletion. Retention periods, age eligibility,
+        processing regions and dispute procedures remain under review. Updates
+        will appear here with a revised date. Your statutory rights remain
+        unaffected.
+      </p>
+      <Link to="/predictor">← Return to Predictor</Link>
+    </article>
+  );
+}

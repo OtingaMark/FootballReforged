@@ -20,7 +20,11 @@ try {
     const url = "http://localhost:5196";
     const external = [];
     page.on("request", (r) => {
-      if (!r.url().startsWith(url)) external.push(r.url());
+      if (
+        !r.url().startsWith(url) &&
+        !/^https:\/\/[a-z0-9-]+\.supabase\.co\//.test(r.url())
+      )
+        external.push(r.url());
     });
     for (const path of [
       "/games",
@@ -35,24 +39,10 @@ try {
       await page.locator("h1").waitFor();
       await page.evaluate(() => document.fonts.ready);
       async function check() {
-        const slot = page.locator("[data-placement]");
-        const box = await slot.boundingBox();
-        assert(
-          box &&
-            box.x >= 0 &&
-            box.x + box.width <= width + 1 &&
-            box.height <= (width <= 760 ? 72 : 116),
-          path,
-        );
-        assert.equal(await slot.locator("a,button,iframe").count(), 0);
-        const bottom = await page.evaluate(() =>
-          Math.max(
-            ...Array.from(
-              document.querySelectorAll("main > :not(.banner)"),
-            ).map((e) => e.getBoundingClientRect().bottom),
-          ),
-        );
-        assert(box.y >= bottom - 1, "Banner overlaps " + path);
+        // Development has no configured provider or consent, so no reserved
+        // slot should be rendered at all.
+        assert.equal(await page.locator("[data-placement]").count(), 0, path);
+        assert.equal(await page.locator(".banner").count(), 0, path);
       }
       await check();
       if (path.endsWith("training")) {
@@ -74,7 +64,7 @@ try {
     await page.locator("h1").waitFor();
     assert.equal(await page.locator("[data-placement]").count(), 0);
     assert.deepEqual(external, []);
-    console.log(width, "reserved placements passed");
+    console.log(width, "advertising slot suppression passed");
     await page.close();
   }
 } finally {

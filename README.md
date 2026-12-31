@@ -2,6 +2,8 @@
 
 Watch. Predict. Compete. Reforge.
 
+[Scoring rules](docs/PREDICTION_SCORING_RULES.md) · [Product roadmap](docs/PRODUCT_EXPERIENCE_ROADMAP.md) · [Voices pilot plan](docs/REFORGED_VOICES_PILOT.md)
+
 ## Latest game updates
 
 Open `/games/break-the-press/learn` for the six Training Ground lessons. Apply `004_press_learning.sql` and `005_press_reveals.sql` after 003. Confirming a Daily Press solution makes that day practice-only and removes the member's ranked result. Guest restrictions rely on local storage.
@@ -28,7 +30,7 @@ Return one claim type per response as JSON with text, label and sources. Labels 
 
 Run `npm test`, `npm run build` and `npm run test:pwa`. With Vite on port 5173 run `npm run test:career`, `npm run test:learning`, `npm run test:game`, `node tests/home.mjs` and `node tests/platform.mjs`. For independent testing, compare two clubs across reloads, edit a season fee, check totals, reproduce a challenge by seed and test ownership across two accounts. In staging verify provider citations and confirm that cancelling an extracted draft leaves the journal unchanged.
 
-An independent portfolio project by Mark Otinga. The React application uses React Router, TypeScript, Vite, Tailwind CSS, Barlow Condensed and DM Sans.
+Football Reforged is an independent football games and predictions platform. The React application uses React Router, TypeScript, Vite, Tailwind CSS, Barlow Condensed and DM Sans.
 
 ## Pages
 
@@ -44,7 +46,7 @@ Apply migrations in numeric order. `002_daily_press.sql` adds the official daily
 
 With the dev server running, run `npm run test:game` and `node tests/home.mjs`. Run `node tests/platform.mjs` for development-only ad layout checks on port 5196. Set `VITE_AD_PREVIEW=true` in development to see the reserved slots. Production loads no provider. Any future adapter needs explicit consent and receives only a placement ID.
 
-See the [independent playtest sheet](docs/BREAK_THE_PRESS_PLAYTEST.md). The other three catalogue entries are coming soon. Wait for human feedback and approval before starting Football IQ.
+See the [independent playtest sheet](docs/BREAK_THE_PRESS_PLAYTEST.md) and [football companion inventory](docs/COMPANION.md). Football IQ, Squad Builder and Crossbar Challenge are local practice betas. Run `node tests/practice.mjs` to check scoring.
 
 ## Local development
 
@@ -65,11 +67,13 @@ Run `npm run icons` to regenerate launch icons from the original mascot. After a
 
 ## Premier League Predictor
 
-The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27) supplies the 29 December and 1 January rounds in src/schedule.json. Recheck before release. The snapshot is finite and includes no live results. Guest drafts and unranked picks use local storage keyed by fixture identity. Local device time cannot establish competitive eligibility. Enter 0–20 per team. Exact scores earn 5, otherwise equal goal difference earns 3, otherwise correct outcome earns 2. All other picks earn zero.
+See [Predictor release and operator checklist](docs/PREDICTOR-2026.md). Reforged Network lives at `/network` and Rules & Privacy at `/rules-privacy`. The approved non-stacking formula applies to new settlements. See [GW20 release gates](docs/LAUNCH_CHECKLIST.md).
+
+The [Premier League schedule](https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-season-2026-27) supplies the 380-fixture 2026/27 snapshot in src/schedule.json. Recheck before release. The snapshot is finite and includes no live results. Guest drafts and unranked picks use local storage keyed by fixture identity. Local device time cannot establish competitive eligibility. Enter 0–20 per team. Exact scores earn 5, otherwise equal goal difference earns 3, otherwise correct outcome earns 2, otherwise matching either team’s goals earns 1 (zero included). All other picks earn zero.
 
 For reviewed fixture updates, run `node scripts/predictor-import.mjs path/to/verified.json` and review the generated SQL separately. Follow the snapshot schema with explicit offset timestamps, stable IDs, original round dates and verified finals only. Check affected row counts. The importer skips identity mismatches and protects existing non-scheduled fixtures from stale snapshots. Review reinstatements manually. No automated provider ingestion is configured.
 
-After approval only, follow docs/SUPABASE.md for prerequisites. For a database already through 20261228000100, the incremental command is `psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000200_predictor.sql` using an authenticated, verified target. Do not apply unrelated pending migrations without separate approval. Check the fixture import and member permissions before enabling VITE_PREDICTOR_ENABLED=true with both Supabase public variables. This enables schedule refresh from the central fixtures table, server-locked account saves and top 50 plus own rank. Future updates require a trusted fixture writer. Rebuild after configuration changes.
+Account Predictor needs the reviewed migration chain through 20261230000200_release_controls.sql. Keep VITE_PREDICTOR_ENABLED off until the fixture import, competition status, permissions and member tests pass. The top 50 and personal rank cover eligible Premier League 2026/27 GW20–38 entries only. No prize or referral programme is active.
 
 Run `node tests/predictor.mjs`, `node tests/supabase.mjs` and `node tests/predictor-browser.mjs` alongside the app tests. Browser API fixtures and isolated PostgreSQL do not validate hosted settings.
 

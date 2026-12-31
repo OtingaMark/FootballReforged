@@ -118,6 +118,18 @@ const blocked = play(
 assert.equal(blocked.status, "lost");
 assert.equal(blocked.delta, -50);
 assert.match(blocked.message, /Red #/);
+const alternative = challenge(22, 2);
+const alternativeState = {
+  ...alternative,
+  limit: 1,
+  blue: alternative.blue.map((p, i) =>
+    i === 0 ? { ...p, y: 35 } : i === 2 ? { ...p, y: 10 } : p,
+  ),
+  red: alternative.red.map((p) => ({ ...p, x: 5, y: 5 })),
+};
+const alternativeWin = play(alternativeState, { to: 2 });
+assert.equal(alternativeWin.status, "won");
+assert.match(alternativeWin.message, /alternative route/);
 assert.equal(play({ ...start, limit: 1 }, { to: 2 }).status, "lost");
 const day = "2026-12-26",
   run = solution(daily(day));

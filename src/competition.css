@@ -1,0 +1,52 @@
+.segment,
+.frc {
+  background: #111c32;
+  color: #f4f1ea;
+  padding: clamp(14px, 3vw, 25px);
+  border-radius: 14px;
+  margin-block: 16px;
+  overflow-wrap: anywhere;
+}
+.segment .line,
+.frc .line {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.segment small,
+.frc small {
+  color: #a5aec0;
+  line-height: 1.6;
+}
+.segment a,
+.frc a {
+  color: #f4f1ea;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.frc input {
+  width: 100%;
+  min-height: 44px;
+  background: #0b1428;
+  color: #f4f1ea;
+  padding: 8px;
+}
+.frc button {
+  min-height: 44px;
+  margin: 6px 8px 6px 0;
+}
+.segment h2,
+.frc h2 {
+  margin-block: 6px;
+}
+.frc strong {
+  font:
+    700 2rem "Barlow Condensed",
+    sans-serif;
+}
+:focus-visible {
+  outline: 3px solid #f4f1ea;
+  outline-offset: 3px;
+}

@@ -1,4 +1,4 @@
-import {useSchedule} from "./matches"
+import {enabled,useSchedule} from "./matches"
 import {
   createContext,
   useContext,
@@ -17,6 +17,7 @@ import { useEligibility } from "./game/eligibility";
 export const logo = "/icons/mascot-512.png";
 export type Draft = [string, string];
 type Prediction = {
+ second_half_entry?:boolean;
  fixture_id:string;
   home_score: number;
   away_score: number;
@@ -36,6 +37,7 @@ function useAccount() {
   const [ready, setReady] = useState(!supabase);
   const [revision,reload]=useState(0)
   const [history, setHistory] = useState<Prediction[]>([]);
+  const [owner, setOwner] = useState<string>();
   const [error, setError] = useState("");
   useEffect(() => {
     const auth = supabase?.auth.onAuthStateChange((_, session) => {
@@ -46,6 +48,7 @@ function useAccount() {
   }, []);
   useEffect(() => {
     let active = true;
+    setOwner(user?.id);
     setHistory([]);
     setError("");
     if (user && !online) {
@@ -58,7 +61,7 @@ function useAccount() {
       void supabase
         .from("predictions")
         .select(
-          "fixture_id,home_score,away_score,points,fixtures!inner(home_team,away_team,home_score,away_score,kickoff_at,status)",
+          (enabled?"second_half_entry,":"")+"fixture_id,home_score,away_score,points,fixtures!inner(home_team,away_team,home_score,away_score,kickoff_at,status)",
         )
         .eq("user_id", user.id)
         .order("submitted_at", { ascending: false })
@@ -77,7 +80,8 @@ function useAccount() {
       active = false;
     };
   }, [user?.id, online,revision]);
-  return { user, ready, history, error,reload:()=>reload(n=>n+1) };
+  // Effects run after paint. Never show the last member's history during a switch.
+  return { user, ready, history:owner===user?.id?history:[], error,reload:()=>reload(n=>n+1) };
 }
 
 function useSessionData() {

@@ -18,23 +18,14 @@ export function useNow() {
 export function Rules() {
   return (
     <aside className="rules">
-      <h2>How to score</h2>
+      <h2>How to play</h2>
+      <p>One pick per fixture. Enter 0–20 goals per side.</p>
       <p>
-        One call per game. Only the highest matching tier counts. Enter 0–20
-        goals per side.
+        5 exact score · 3 correct goal difference · 2 correct outcome · 1
+        correct home or away goal count (including zero) · 0 otherwise. Only the
+        highest tier counts.
       </p>
-      {[
-        "Exact score",
-        "Right goal difference",
-        "Right outcome",
-        "Wrong outcome",
-      ].map((label, i) => (
-        <div className="line" key={label}>
-          {label}
-          <b>{[5, 3, 2, 0][i]} pts</b>
-        </div>
-      ))}
-      <small>Predictions close at kick-off.</small>
+      <small>Predictions close at the displayed deadline.</small>
     </aside>
   );
 }

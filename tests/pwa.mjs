@@ -75,6 +75,10 @@ try {
   const routes = [
     "/",
     "/predictor",
+    "/discover",
+    "/pools",
+    "/circle",
+    "/match/pl-2627-hull-city-leeds-united",
     "/fixtures",
     "/results",
     "/leaderboard",
@@ -83,6 +87,9 @@ try {
     "/login",
     "/register",
     "/games",
+    "/games/football-iq",
+    "/games/squad-builder",
+    "/games/crossbar-challenge",
     "/games/pattern-xi",
     "/games/break-the-press",
     "/games/career-mode-companion",
@@ -171,10 +178,16 @@ try {
   await page.getByLabel("Pivot #6").click();
   await page.getByLabel("Left wing #11").click();
   await page.getByText("Retry", { exact: true }).waitFor();
+  // Keep this round partially played even when the test runs after the season.
+  await page.clock.setFixedTime(new Date("2026-12-30T12:00:00Z"));
   await visit("/fixtures?match=0");
   const score = page.getByRole("spinbutton").first();
+  assert(
+    await score.isEnabled(),
+    "Next-match shortcut opened a closed fixture",
+  );
   await score.fill("4");
-  const submit = page.getByText("Submit prediction");
+  const submit = page.getByRole("button", { name: "Offline · drafts only" });
   assert(await submit.isDisabled());
   await page.reload();
   assert.equal(await score.inputValue(), "4");
@@ -202,7 +215,11 @@ try {
   await context.setOffline(false);
   await page.bringToFront();
   await page.getByText(/Back online/).waitFor();
-  assert(await submit.isEnabled());
+  assert(
+    await page
+      .getByRole("button", { name: "Save practice pick on device" })
+      .isEnabled(),
+  );
   console.log("Offline routes, cache boundaries, draft and recovery passed");
   revision++;
   await page.evaluate(async () => {
@@ -210,6 +227,7 @@ try {
   });
   const update = page.getByRole("button", { name: "Update now" });
   await update.waitFor();
+  await page.getByText(/refresh\/reload the page/).waitFor();
   assert.equal(await score.inputValue(), "4");
   await Promise.all([page.waitForEvent("load"), update.click()]);
   assert.equal(await score.inputValue(), "4");

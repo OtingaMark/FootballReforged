@@ -9,8 +9,11 @@ import { useNow } from "./Football";
 import { useSession } from "./session";
 import { TimeNotice } from "./Timezone";
 import { Recent } from "./Matchday";
+import { ForYou } from "./Following";
+import { Segment } from "./Competition";
+import { countdown } from "./lib/time";
 
-export const upcoming = [
+export const practices = [
   {
     id: "football-iq",
     name: "Football IQ",
@@ -159,12 +162,15 @@ export function GamesHub() {
         <p>Plan your rebuild, set challenges and keep a season journal.</p>
       </Link>
       <div className="shelf">
-        {upcoming.map(({ id, name, genre, icon: Icon }) => (
+        {practices.map(({ id, name, genre, icon: Icon }) => (
           <article data-game={id} key={id}>
             <Icon size={28} aria-hidden />
-            <small>Coming soon</small>
+            <small>Practice beta · Local, unranked</small>
             <h3>{name}</h3>
             <p>{genre}</p>
+            <Link className="more follow" to={"/games/" + id}>
+              Play {name} →
+            </Link>
           </article>
         ))}
       </div>
@@ -211,13 +217,11 @@ export function GameHistory() {
 export function Home() {
   const { pref, games, user, verified } = useSession();
   const now = useNow();
+  const next = games.find((g) => open(g, now));
   return (
     <div className="wrap page home">
-      <div className="line">
-        <small>Football Reforged / Featured game</small>
-        <Link to="/games">All games →</Link>
-      </div>
-      <Feature home />
+      <h1>Matchday</h1>
+      <Segment />
       <div className="columns">
         <section>
           <div className="line">
@@ -226,18 +230,36 @@ export function Home() {
           </div>
           <small>
             Premier League ·{" "}
-            {verified ? "Schedule" : "Published schedule · updates unavailable"}
+            {verified
+              ? "Schedule"
+              : "29 Dec 2026 schedule · updates unavailable"}
           </small>
           <TimeNotice pref={pref} />
+          {next && (
+            <p>
+              Next deadline ·{" "}
+              {countdown(next.prediction_deadline ?? next.kickoff_at, now)}
+            </p>
+          )}
           {games
             .filter((g) => open(g, now))
             .slice(0, 2)
             .map((game) => (
-              <Fixture
-                key={(user?.id || "guest") + game.id}
-                game={game}
-                now={now}
-              />
+              <div key={(user?.id || "guest") + game.id}>
+                <Fixture game={game} now={now} />
+                <Link
+                  className="match-jump"
+                  to={"/match/" + game.id}
+                  aria-label={
+                    "Match centre for " +
+                    game.home_team +
+                    " v " +
+                    game.away_team
+                  }
+                >
+                  Match centre →
+                </Link>
+              </div>
             ))}
           <div className="line">
             <Link to="/fixtures">All fixtures →</Link>
@@ -245,8 +267,13 @@ export function Home() {
           </div>
           <Recent />
         </section>
-        <GameHistory />
+        <ForYou />
       </div>
+      <Link className="more" to="/games">
+        All games →
+      </Link>
+      <Feature />
+      <GameHistory />
     </div>
   );
 }
@@ -259,6 +286,8 @@ export function PredictorLinks() {
         ["/fixtures", "Fixtures"],
         ["/results", "Results"],
         ["/dashboard", "My picks"],
+        ["/predictor/league", "League"],
+        ["/rules-privacy", "Rules & Privacy"],
         ["/leaderboard", "Standings"],
       ].map(([url, name]) => (
         <NavLink key={url} to={url}>

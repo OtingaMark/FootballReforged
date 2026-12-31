@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "./lib/supabase";
+import { googleAvailable, supabase } from "./lib/supabase";
 import { logo, useSession } from "./session";
 import { TimeNotice, TimezonePicker } from "./Timezone";
 import { Timestamp } from "./matches";
 import { Picks } from "./Matchday";
+import { Summary } from "./Following";
+import { Balance } from "./Rewards";
+import { tier } from "./predictor";
+import { useBoardState } from "./Competition";
 import { InstallPanel, useOnline } from "./Pwa";
 
 export function History({ completed = false }: { completed?: boolean }) {
@@ -34,15 +38,9 @@ export function History({ completed = false }: { completed?: boolean }) {
           g.status === "finished" &&
           g.home_score !== null &&
           g.away_score !== null;
-        const diff = Number(g.home_score) - Number(g.away_score);
-        const outcome =
-          h === g.home_score && a === g.away_score
-            ? "Exact score"
-            : diff === h - a
-              ? "Goal difference"
-              : Math.sign(h - a) === Math.sign(diff)
-                ? "Correct outcome"
-                : "Miss";
+        const outcome = final
+          ? tier(h, a, g.home_score!, g.away_score!, points)
+          : "";
         return (
           <article className="py-4 border-b border-line" key={i}>
             <Timestamp utc={g.kickoff_at} zone={pref.zone} />
@@ -50,8 +48,8 @@ export function History({ completed = false }: { completed?: boolean }) {
               {g.home_team} {final ? g.home_score + "–" + g.away_score : "vs"}{" "}
               {g.away_team}
             </h3>
-            Your pick {h}–{a} ·{" "}
-            {final ? outcome + " · " + points + " pts" : g.status}
+            {rows[i].second_half_entry ? "Competition" : "PRACTICE"} · Your pick{" "}
+            {h}–{a} · {final ? outcome + " · " + points + " pts" : g.status}
           </article>
         );
       })}
@@ -75,7 +73,7 @@ export function Dashboard() {
   return (
     <div className="wrap page">
       <small>Dashboard</small>
-      <h1>My matchday</h1>
+      <h1>My performance</h1>
       {!user && ready ? (
         <p>
           <Link className="more" to="/login">
@@ -93,7 +91,7 @@ export function Dashboard() {
             </span>
             <span>
               {finished.reduce((sum, p) => sum + p.points, 0)}
-              <small>Points</small>
+              <small>All picks · includes practice</small>
             </span>
             <span>
               {finished.length
@@ -122,14 +120,30 @@ export function Dashboard() {
 }
 
 export function Profile({ games }: { games: React.ReactNode }) {
+  const mine = useBoardState()?.rows?.find((r) => r.mine);
   const online = useOnline();
-  const { user, pref } = useSession();
+  const { user, pref, history } = useSession();
   const [error, setError] = useState("");
   const name =
     user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Guest";
   return (
     <div className="wrap page">
       <small>Profile & settings</small>
+      <Summary />
+      {user && <Badge key={user.id} owner={user.id} />}
+      {user && (
+        <>
+          <Balance summary />
+          <Link to="/dashboard">
+            {history.length} saved picks · View performance
+          </Link>
+          {mine && (
+            <p>
+              GW20–38 · #{mine.place} · {mine.total} pts
+            </p>
+          )}
+        </>
+      )}
       <div className="flex items-center gap-5">
         <img className="w-20 rounded-full" src={logo} alt="" />
         <h1>{String(name)}</h1>
@@ -148,7 +162,11 @@ export function Profile({ games }: { games: React.ReactNode }) {
                 className="more"
                 onClick={async () => {
                   const res = await supabase?.auth.signOut();
-                  setError(res?.error?.message ?? "");
+                  setError(
+                    res?.error
+                      ? "Could not sign out. Reconnect and retry."
+                      : "",
+                  );
                 }}
               >
                 Sign out
@@ -171,6 +189,27 @@ export function Profile({ games }: { games: React.ReactNode }) {
           <TimeNotice pref={pref} />
           <TimezonePicker pref={pref} closeMenu={() => {}} />
           <InstallPanel />
+          <details className="score-help">
+            <summary>Give matchday feedback</summary>
+            <p>
+              What did you open the app for? What was confusing? What would
+              bring you back? What would you remove?
+            </p>
+            <p>
+              Optional · GitHub posts are public. Leave out personal details,
+              picks and account information.
+            </p>
+            <a
+              className="more"
+              href="https://github.com/OtingaMark/FootballReforged/issues/new?title=Matchday%20feedback"
+              rel="noreferrer"
+            >
+              Write feedback on GitHub →
+            </a>
+          </details>
+          <Link className="more" to="/network">
+            Reforged Network · Season honours
+          </Link>
         </section>
         <section>
           <h2>Prediction history</h2>
@@ -185,6 +224,62 @@ export function Profile({ games }: { games: React.ReactNode }) {
   );
 }
 
+function Badge({ owner }: { owner: string }) {
+  const key = "fr.badge." + owner;
+  const [show, set] = useState(() => {
+    try {
+      return localStorage.getItem(key) === "yes";
+    } catch {
+      return false;
+    }
+  });
+  return (
+    <label>
+      <input
+        type="checkbox"
+        checked={show}
+        onChange={(e) => {
+          set(e.target.checked);
+          try {
+            localStorage.setItem(key, e.target.checked ? "yes" : "no");
+          } catch {
+            /* Session only when storage is disabled. */
+          }
+        }}
+      />{" "}
+      {show
+        ? "Reforger · badge on this device"
+        : "Show Reforger badge on this device"}
+    </label>
+  );
+}
+// Confirmed and concealed duplicate signups must have the same public response.
+const confirmation =
+  "Check your email for a confirmation link if required. You can also try signing in.";
+function accountError(
+  error: { code?: string; status?: number },
+  register: boolean,
+) {
+  if (error.status === 429)
+    return "Too many attempts. Please wait before retrying.";
+  if (!error.status || error.status >= 500)
+    return "Account service unavailable. Please try again later.";
+  if (
+    register &&
+    ["user_already_exists", "email_exists"].includes(error.code ?? "")
+  )
+    return confirmation;
+  if (register && error.code === "weak_password")
+    return "Choose a stronger password and try again.";
+  if (error.code === "email_address_invalid")
+    return "Enter a valid email address.";
+  if (error.code === "email_not_confirmed")
+    return "Check your email for the confirmation link before signing in.";
+  return register
+    ? "Could not register. Check your details and try again."
+    : "Invalid credentials or sign-in unavailable. Please try again.";
+}
+
 export function Auth({ register = false }: { register?: boolean }) {
   const online = useOnline();
   const [params] = useSearchParams();
@@ -194,9 +289,38 @@ export function Auth({ register = false }: { register?: boolean }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [google, setGoogle] = useState(false);
+  useEffect(() => {
+    setGoogle(false);
+    if (!online || user || !supabase) return;
+    const controller = new AbortController();
+    void googleAvailable(controller.signal).then((enabled) => {
+      if (!controller.signal.aborted) setGoogle(enabled);
+    });
+    return () => controller.abort();
+  }, [online, user]);
+  async function continueWithGoogle() {
+    if (!supabase || !google || busy || !online || !navigator.onLine) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      // Never accept a return URL from the address bar.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: new URL("/dashboard", location.origin).href },
+      });
+      if (error) throw error;
+    } catch {
+      setMessage("Google sign-in is unavailable. Please use email instead.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const title = register ? "Create account" : "Sign in";
   async function authenticate(data: FormData) {
-    if (!supabase || !online || !navigator.onLine) return;
+    if (!supabase || busy || !online || !navigator.onLine) return;
+    setMessage("");
     setBusy(true);
     const credentials = {
       email: String(data.get("email")),
@@ -206,13 +330,21 @@ export function Auth({ register = false }: { register?: boolean }) {
       const result = register
         ? await supabase.auth.signUp({
             ...credentials,
-            options: { data: { display_name: data.get("name") } },
+            options: {
+              data: {
+                display_name: String(data.get("name")).trim(),
+              },
+            },
           })
         : await supabase.auth.signInWithPassword(credentials);
-      if (result.error) setMessage(result.error.message);
-      else if (result.data.session)
-        navigate(game ? "/fixtures" + search : "/dashboard", { replace: true });
-      else setMessage("Check your email to confirm your account.");
+      if (result.error) setMessage(accountError(result.error, register));
+      else if (result.data.session?.user?.id)
+        navigate(
+          game ? "/fixtures" + search : register ? "/discover" : "/dashboard",
+          { replace: true },
+        );
+      else if (register && result.data.user?.id) setMessage(confirmation);
+      else setMessage("No session was established. Please try again.");
     } catch {
       setMessage("Couldn’t connect. Please try again.");
     } finally {
@@ -230,6 +362,12 @@ export function Auth({ register = false }: { register?: boolean }) {
             alt="Football Reforged"
           />
           <h1>{title}</h1>
+          {register && (
+            <p>
+              Referrals are inactive. Signing up earns no coins.{" "}
+              <Link to="/rules-privacy">Rules & Privacy</Link>
+            </p>
+          )}
           {game && (
             <p>
               Return to your fixture.{" "}
@@ -255,11 +393,18 @@ export function Auth({ register = false }: { register?: boolean }) {
                   authenticate(new FormData(e.currentTarget));
                 }}
               >
-                <fieldset disabled={!supabase || busy || !online}>
+                {/* Only submission needs the provider. Keep keyboard access offline. */}
+                <fieldset disabled={busy}>
                   {register && (
                     <label>
                       Display name
-                      <input name="name" required autoComplete="nickname" />
+                      <input
+                        name="name"
+                        required
+                        pattern={".*\\S.*"}
+                        maxLength={60}
+                        autoComplete="nickname"
+                      />
                     </label>
                   )}
                   <label>
@@ -271,10 +416,11 @@ export function Auth({ register = false }: { register?: boolean }) {
                       required
                     />
                   </label>
-                  <label>
-                    Password
+                  <label htmlFor="account-password">Password</label>
+                  <div className="account-password">
                     <input
-                      type="password"
+                      id="account-password"
+                      type={showPassword ? "text" : "password"}
                       name="password"
                       autoComplete={
                         register ? "new-password" : "current-password"
@@ -282,13 +428,43 @@ export function Auth({ register = false }: { register?: boolean }) {
                       minLength={6}
                       required
                     />
-                  </label>
-                  <button className="primary">
+                    <button
+                      type="button"
+                      aria-controls="account-password"
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      onClick={() => setShowPassword((visible) => !visible)}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                  <button
+                    className="primary"
+                    type="submit"
+                    disabled={!supabase || !online || busy}
+                  >
                     {busy ? "Please wait…" : title}
                   </button>
                 </fieldset>
-                <p role="status">{message}</p>
+                <p role="status">
+                  {online ? message : "Reconnect to access your account."}
+                </p>
               </form>
+              {google && online && (
+                <button
+                  className="more"
+                  type="button"
+                  disabled={busy}
+                  onClick={continueWithGoogle}
+                >
+                  Continue with Google
+                </button>
+              )}
+              <p>
+                Password reset is unavailable in this release. Never post
+                account details or email links in public issues.
+              </p>
               <Link
                 className="more"
                 to={(register ? "/login" : "/register") + search}

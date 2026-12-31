@@ -1,0 +1,54 @@
+.mini {
+  max-width: 760px;
+}
+.mini p {
+  line-height: 1.65;
+  margin: 16px auto;
+}
+.mini .primary {
+  margin: 16px 0;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 8px;
+}
+.roster button {
+  margin: 0;
+  text-align: left;
+  background: linear-gradient(140deg, #1f3457, #101b32);
+  padding: 18px;
+}
+.roster b {
+  font: 700 26px var(--font-display);
+}
+.roster .follow[aria-pressed="true"] {
+  background: #124339;
+}
+.bar-track {
+  height: 28px;
+  margin: 28px 0;
+  background: #26334a;
+  position: relative;
+  border-radius: 6px;
+}
+.bar-track div {
+  height: 100%;
+  background: #36b878;
+  border-radius: 6px;
+}
+.bar-track i {
+  position: absolute;
+  top: -6px;
+  height: 40px;
+  width: 6px;
+  background: #ef2638;
+  outline: 2px solid white;
+  border-radius: 4px;
+  transform: translateX(-50%);
+}
+.mini input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: #ef2638;
+}

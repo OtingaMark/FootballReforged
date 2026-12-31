@@ -30,6 +30,7 @@ export type RecordRow = { member: string; challenge: string; best: number };
 export type Database = {
   public: {
     Tables: {
+      follows: Table<{ member: string; entity: string }>;
       profiles: Table<
         { id: string; display_name: string; preferred_timezone: string | null },
         never,
@@ -55,8 +56,46 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
-      save_pick: {
-        Args: { game: string; h: number; a: number };
+      second_half: { Args: Record<never, never>; Returns: unknown };
+      my_rewards: { Args: Record<never, never>; Returns: unknown };
+      create_referral: { Args: Record<never, never>; Returns: string };
+      circle: {
+        Args: { op: string; fan?: string; detail?: string };
+        Returns: unknown;
+      };
+      pool_action: {
+        Args: {
+          op: string;
+          pid?: string;
+          value_text?: string;
+          details?: string;
+        };
+        Returns: unknown;
+      };
+      invite_info: { Args: Record<never, never>; Returns: unknown };
+      invite_opt: { Args: { consent: boolean }; Returns: undefined };
+      honours: {
+        Args: { y: number; span: number };
+        Returns: {
+          fan: string;
+          place: number;
+          score: number;
+          breakdown: number[];
+          mine: boolean;
+        }[];
+      };
+      community_pick: {
+        Args: { game: string };
+        Returns: { n: number; votes: number; scores: string[] } | null;
+      };
+      save_checked_pick: {
+        Args: {
+          game: string;
+          h: number;
+          a: number;
+          expected_kickoff: string;
+          competitive: boolean;
+        };
         Returns: undefined;
       };
       predictor_table: {

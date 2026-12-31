@@ -3,6 +3,7 @@ import { Pattern } from "./pattern/Route";
 import { Companion } from "./career/Career";
 import {
   BrowserRouter,
+  Navigate,
   Routes,
   Route,
   NavLink,
@@ -11,7 +12,10 @@ import {
 } from "react-router-dom";
 import { Menu, X, UserRound } from "lucide-react";
 import { TimezonePicker } from "./Timezone";
-import { Session, useSession, logo } from "./session";
+import { Session, useSession } from "./session";
+import { Competition } from "./Competition";
+import { Following, Discover, LastGame } from "./Following";
+import { MatchCentre } from "./MatchCentre";
 import { Matchday, Fixtures, Leaderboard, Results } from "./Matchday";
 import { Dashboard, Profile, Auth } from "./Account";
 import { AppStatus } from "./Pwa";
@@ -19,6 +23,7 @@ import { Game } from "./game/Game";
 import { Banner } from "./Advertising";
 import {
   GamesHub,
+  practices,
   Home,
   PredictorLinks,
   GameRanks,
@@ -26,16 +31,17 @@ import {
 } from "./Platform";
 
 const pages = [
-  ["/", "Home"],
-  ["/games", "Games"],
-  ["/predictor", "Predictor"],
-  ["/leaderboard", "Leaderboards"],
+  // Keep the primary task flow short. Games and Network remain available from
+  // secondary links without competing with fixture discovery and predictions.
+  ["/predictor", "Matchday"],
+  ["/fixtures", "Fixtures"],
+  ["/leaderboard", "Leaderboard"],
   ["/profile", "Profile"],
 ];
 function Shell() {
   const { user, pref } = useSession();
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   useEffect(() => {
     setOpen(false);
     document.title =
@@ -56,7 +62,8 @@ function Shell() {
       >
         <div className="wrap bar">
           <Link className="brand" to="/" onClick={() => setOpen(false)}>
-            <img src={logo} alt="" />
+            {/* Reuse the launch icon instead of decoding the 512px install asset. */}
+            <img src="/icons/mascot-192.png" alt="" />
             <span>
               Football
               <br />
@@ -93,12 +100,20 @@ function Shell() {
       </header>
       <AppStatus />
       <main tabIndex={-1} id="content">
+        <LastGame />
         {["/predictor", "/fixtures", "/results", "/dashboard"].includes(
           pathname,
         ) && <PredictorLinks />}
         {pathname.startsWith("/predictor/") && <PredictorLinks />}
         <Routes>
           <Route path="/games" element={<GamesHub />} />
+          {practices.map((g) => (
+            <Route
+              key={g.id}
+              path={"/games/" + g.id}
+              element={<Practice title={g.name} id={g.id} />}
+            />
+          ))}
           <Route path="/games/pattern-xi" element={<Pattern />} />
           <Route path="/games/career-mode-companion" element={<Companion />} />
           <Route path="/games/break-the-press/:mode?" element={<Game />} />
@@ -107,6 +122,15 @@ function Shell() {
           <Route path="/predictor/results" element={<Results />} />
           <Route path="/predictor/history" element={<Dashboard />} />
           <Route path="/predictor" element={<Matchday />} />
+          <Route path="/predictor/league" element={<League />} />
+          <Route
+            path="/predictor/rewards"
+            element={<Navigate replace to={"/network" + search + hash} />}
+          />
+          <Route path="/network" element={<Rewards />} />
+          <Route path="/discover" element={<Discover />} />
+          <Route path="/match/:id" element={<MatchCentre />} />
+          <Route path="/rules-privacy" element={<RulesPrivacy />} />
           <Route path="/fixtures" element={<Fixtures />} />
           <Route path="/results" element={<Results />} />
           <Route
@@ -136,21 +160,32 @@ function Shell() {
       </main>
       <footer>
         <div className="wrap flex flex-wrap justify-between items-center gap-5">
-          <span>Football Reforged · Mark Otinga</span>
+          <span>Football Reforged</span>
           <Link to="/fixtures">Make a prediction</Link>
+          <Link to="/games">Games</Link>
+          <Link to="/network">Network</Link>
+          <Link to="/rules-privacy">Rules & Privacy</Link>
           <Link to={user ? "/dashboard" : "/register"}>
-            {user ? "My dashboard" : "Join the league"}
+            {user ? "My performance" : "Create account"}
           </Link>
         </div>
       </footer>
     </>
   );
 }
+import { League } from "./League";
+import { Practice } from "./PracticeRound";
+import { RulesPrivacy } from "./RulesPrivacy";
+import { Rewards } from "./Rewards";
 export default function App() {
   return (
     <BrowserRouter>
       <Session>
-        <Shell />
+        <Following>
+          <Competition>
+            <Shell />
+          </Competition>
+        </Following>
       </Session>
     </BrowserRouter>
   );

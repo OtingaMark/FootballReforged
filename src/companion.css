@@ -1,0 +1,53 @@
+.your-football {
+  border-left: 4px solid #ef2638;
+  background: #111c32;
+  padding: clamp(12px, 2vw, 26px);
+  margin-bottom: 24px;
+}
+.your-football h2 {
+  margin: 0;
+}
+.your-football a,
+.your-football span,
+.page fieldset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.your-football .line {
+  gap: 12px;
+  min-height: 48px;
+}
+.your-football a:hover {
+  text-decoration: underline;
+}
+.finder,
+.follow {
+  display: block;
+  max-width: 100%;
+  border: 1px solid #536384;
+  border-radius: 8px;
+  background: #111c32;
+  color: #f4f1ea;
+  min-height: 44px;
+  padding: 10px 14px;
+  margin: 8px 0;
+}
+.finder {
+  width: 100%;
+}
+.follow {
+  display: inline-block;
+  margin-right: 6px;
+  font-weight: 700;
+}
+.follow[aria-pressed="true"] {
+  background: #193c34;
+  border-color: #36b878;
+}
+.follow:disabled {
+  opacity: 0.65;
+}
+.page fieldset section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
