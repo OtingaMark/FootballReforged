@@ -152,7 +152,7 @@ try {
     .waitFor();
   await page
     .getByRole("navigation")
-    .getByRole("link", { name: "Predictor", exact: true })
+    .getByRole("link", { name: "Matchday", exact: true })
     .click();
   await page.getByText("Times shown in Dubai").waitFor();
   const saved = page.waitForResponse((r) => r.request().method() === "PATCH");

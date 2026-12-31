@@ -15,12 +15,12 @@ const routes = {
   "/rules-privacy": "Predictor Rules",
   "/predictor/fixtures": "Fixtures",
   "/predictor/results": "Full time",
-  "/predictor/history": "My matchday",
+  "/predictor/history": "My performance",
   "/games": "Games",
   "/fixtures": "Fixtures",
   "/results": "Full time",
   "/leaderboard": "Leaderboard",
-  "/dashboard": "My matchday",
+  "/dashboard": "My performance",
   "/profile": "Guest",
   "/login": "Sign in",
   "/register": "Create account",
@@ -92,7 +92,7 @@ try {
       .getByText(/Arsenal/)
       .first()
       .waitFor();
-    await nav("Games");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Games", exact: true }).click();
     await check("/games");
     assert.equal(await page.locator("[data-game]").count(), 6);
     assert.equal(
@@ -123,21 +123,14 @@ try {
       await page.reload();
       await page.getByText(/Recent scores · 500/).waitFor();
     }
-    await nav("Predictor");
-    await nav("Reforged Network");
+    await nav("Matchday");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Network", exact: true }).click();
     await check("/network");
-    assert.equal(
-      (await page
-        .locator("#menu [aria-current]")
-        .innerText()
-        .catch(() => "")) ||
-        (await page.locator("#menu [aria-current]").textContent()),
-      "Reforged Network",
-    );
+    assert.equal(new URL(page.url()).pathname, "/network");
     await page.locator('main a[href="/rules-privacy"]').first().focus();
     await page.keyboard.press("Enter");
     await check("/rules-privacy");
-    await nav("Predictor");
+    await nav("Matchday");
     await check("/predictor");
     const tab = (name) =>
       page
@@ -184,7 +177,7 @@ try {
     await check("/fixtures");
     await page.locator(".match").first().click();
     assert.equal(await score.inputValue(), "4");
-    await nav("Leaderboards");
+    await nav("Leaderboard");
     await check("/leaderboard");
     assert.equal(await page.locator(".rank").count(), 0);
     await page.getByText(/Predictor rankings unavailable/).waitFor();
