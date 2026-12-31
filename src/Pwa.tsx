@@ -1,6 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Download, WifiOff, Smartphone } from "lucide-react";
 
+declare const __BUILD_ID__: string;
+export const buildId = __BUILD_ID__;
+
 interface InstallEvent extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -145,8 +148,16 @@ if (import.meta.env.PROD && isSecureContext && "serviceWorker" in navigator) {
     .register("/sw.js", { updateViaCache: "none" })
     .then((reg) => {
       function checkWaiting() {
-        if (reg.waiting && navigator.serviceWorker.controller)
+        if (reg.waiting && navigator.serviceWorker.controller) {
           patch({ waiting: reg.waiting });
+          // Never interrupt a score entry or an active game. A safe page is
+          // updated immediately; active work keeps the explicit Update action.
+          if (
+            document.visibilityState === "visible" &&
+            !document.querySelector(".draft, .press.play")
+          )
+            activate(reg.waiting);
+        }
       }
       function watch() {
         reg.installing?.addEventListener("statechange", checkWaiting);
@@ -158,9 +169,23 @@ if (import.meta.env.PROD && isSecureContext && "serviceWorker" in navigator) {
         if (navigator.onLine) void reg.update().catch(() => {});
       };
       window.addEventListener("online", refresh);
-      window.setInterval(refresh, 60 * 60 * 1000);
+      window.addEventListener("focus", refresh);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refresh();
+      });
+      refresh();
+      window.setInterval(refresh, 15 * 60 * 1000);
     })
     .catch(() => patch({ failed: true }));
+}
+
+function activate(worker: ServiceWorker) {
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    () => location.reload(),
+    { once: true },
+  );
+  worker.postMessage({ type: "SKIP_WAITING" });
 }
 
 export function AppStatus() {
@@ -186,12 +211,7 @@ export function AppStatus() {
       location.reload();
       return;
     }
-    navigator.serviceWorker.addEventListener(
-      "controllerchange",
-      () => location.reload(),
-      { once: true },
-    );
-    waiting.postMessage({ type: "SKIP_WAITING" });
+    activate(waiting);
   }
   return (
     <div role="status">
@@ -220,6 +240,9 @@ export function AppStatus() {
           </button>
         </div>
       )}
+      <small className="build-id" aria-label={"Build " + buildId}>
+        Build {buildId.slice(0, 12)}
+      </small>
     </div>
   );
 }
