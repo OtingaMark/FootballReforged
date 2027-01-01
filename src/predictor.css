@@ -5,6 +5,84 @@
   font-size: 0.9rem;
   line-height: 1.6;
 }
+.football-hero {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 0 24px;
+  border-bottom: 1px solid var(--color-line);
+}
+.football-hero h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(42px, 6vw, 72px);
+}
+.football-hero p {
+  max-width: 540px;
+  margin: 0;
+  color: #c8d1df;
+}
+.football-hero-meta {
+  display: grid;
+  gap: 8px;
+  min-width: 190px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--color-brand);
+  background: var(--color-stadium);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.matchday-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 20px 0;
+  background: var(--color-line);
+}
+.matchday-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  background: var(--color-stadium);
+}
+.matchday-stats b {
+  color: var(--color-paper);
+  font: 800 26px/1 var(--font-display);
+}
+.matchday-stats small {
+  letter-spacing: 0.06em;
+}
+.football-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
+  gap: 28px;
+  align-items: start;
+}
+.fixture-feed {
+  min-width: 0;
+  padding: 18px 20px;
+  background: #0d192f;
+  border: 1px solid var(--color-line);
+}
+.fixture-feed > .feed {
+  margin-top: 0;
+}
+.matchday-aside {
+  display: grid;
+  gap: 16px;
+}
+.matchday-aside .rules,
+.matchday-aside .segment {
+  margin: 0;
+  padding: 18px;
+}
+.matchday-aside .segment h2 {
+  font-size: 23px;
+}
+.matchday-aside > a {
+  padding: 4px 0;
+}
 .policy {
   max-width: 760px;
   line-height: 1.7;
@@ -184,6 +262,30 @@
   max-width: 100%;
 }
 @media (max-width: 480px) {
+  .football-hero {
+    display: block;
+    padding-top: 18px;
+  }
+  .football-hero h1 {
+    font-size: 48px;
+  }
+  .football-hero-meta {
+    margin-top: 18px;
+  }
+  .matchday-stats {
+    grid-template-columns: 1fr;
+  }
+  .matchday-stats > div {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .football-content {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .fixture-feed {
+    padding: 12px;
+  }
   .pick .when {
     max-width: 112px;
   }

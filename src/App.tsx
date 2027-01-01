@@ -32,7 +32,6 @@ import {
   GamesHub,
   practices,
   Home,
-  PredictorLinks,
   GameRanks,
   GameHistory,
 } from "./Platform";
@@ -42,6 +41,7 @@ const pages = [
   // secondary links without competing with fixture discovery and predictions.
   ["/predictor", "Matchday"],
   ["/fixtures", "Fixtures"],
+  ["/results", "Results"],
   ["/leaderboard", "Leaderboard"],
   ["/profile", "Profile"],
 ];
@@ -108,10 +108,6 @@ function Shell() {
       <AppStatus />
       <main tabIndex={-1} id="content">
         <LastGame />
-        {["/predictor", "/fixtures", "/results", "/dashboard"].includes(
-          pathname,
-        ) && <PredictorLinks />}
-        {pathname.startsWith("/predictor/") && <PredictorLinks />}
         <Routes>
           <Route path="/games" element={<GamesHub />} />
           {practices.map((g) => (

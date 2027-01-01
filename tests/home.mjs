@@ -137,17 +137,18 @@ try {
     await check("/rules-privacy");
     await nav("Matchday");
     await check("/predictor");
-    const tab = (name) =>
-      page
-        .locator(".predictor-links")
-        .getByRole("link", { name, exact: true })
-        .click();
+    const tab = async (name) => {
+      if (width < 1024) await page.getByLabel("Navigation").click();
+      await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
+    };
     await tab("Fixtures");
     await check("/fixtures");
+    if (width < 1024) await page.getByLabel("Navigation").click();
     assert.equal(
-      await page.locator(".predictor-links [aria-current]").innerText(),
-      "Fixtures",
+      await page.getByRole("navigation").getByRole("link", { name: "Fixtures", exact: true }).evaluate((el) => el.classList.contains("active")),
+      true,
     );
+    if (width < 1024) await page.getByLabel("Navigation").click();
     await tab("Results");
     await check("/results");
     await page.goBack();
