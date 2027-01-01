@@ -25,6 +25,7 @@ on conflict (user_id) do nothing;
 alter table public.referral_codes enable row level security;
 alter table public.referrals enable row level security;
 revoke all on public.referral_codes, public.referrals from anon, authenticated;
+grant select on public.referral_codes, public.referrals to authenticated;
 create policy "Members read their referral code" on public.referral_codes
   for select to authenticated using (auth.uid() = user_id);
 create policy "Members read referrals they sent" on public.referrals
@@ -52,7 +53,7 @@ begin
     insert into public.referrals(referrer_id, referred_id, code)
     select c.user_id, new.id, c.code
     from public.referral_codes c
-    where c.code = incoming
+    where c.code = incoming and c.user_id <> new.id
     on conflict (referred_id) do nothing;
   end if;
   return new;
