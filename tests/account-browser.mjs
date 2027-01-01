@@ -118,11 +118,11 @@ try {
     if (path.endsWith("/my_rewards"))
       return ok({
         balance: 7,
-        active: referralActive,
-        code: referralActive ? user.id : null,
         qualified: 0,
         history: [],
       });
+    if (path.endsWith("/my_referrals"))
+      return ok({ code: referralActive ? user.id : null, history: [] });
     return ok([]);
   });
   const go = (path) => page.goto(server.resolvedUrls.local[0] + path);
@@ -225,6 +225,7 @@ try {
   await go("network");
   await page.getByLabel("Personal referral link").waitFor();
   assert.match(await page.getByLabel("Personal referral link").inputValue(), /\/register\?ref=/);
+  assert.match(await page.getByRole("link", { name: "WhatsApp" }).getAttribute("href"), /^https:\/\/wa\.me\/\?text=/);
   await go("profile");
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Guest", exact: true }).waitFor();

@@ -7,8 +7,8 @@ import { Timestamp } from "./matches";
 
 type Account = {
   balance: number;
-  code?: string | null;
-  active?: boolean;
+  referralCode?: string | null;
+  referrals?: { date: string; status: string; referred_id: string }[];
   history:
     | {
         date: string;
@@ -42,13 +42,22 @@ function Ledger({ summary }: { summary: boolean }) {
     void supabase
       .rpc("my_rewards", {})
       .abortSignal(AbortSignal.timeout(10000))
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (!live) return;
-        set(
-          !error && data && typeof (data as Account).balance === "number"
-            ? (data as Account)
-            : undefined,
-        );
+        if (error || !data || typeof (data as Account).balance !== "number") {
+          set(undefined);
+        } else {
+          const { data: referralData } = await supabase!.rpc("my_referrals", {});
+          const referral = referralData as {
+            code?: string | null;
+            history?: NonNullable<Account["referrals"]>;
+          } | null;
+          set({
+            ...(data as Account),
+            referralCode: referral?.code ?? null,
+            referrals: referral?.history ?? [],
+          });
+        }
         wait(false);
       });
     return () => {
@@ -88,10 +97,10 @@ function Ledger({ summary }: { summary: boolean }) {
             <p>No transactions yet.</p>
           )}
           <h2>Referrals</h2>
-          {info.active && info.code ? (
-            <ReferralTools code={info.code} history={info.history} />
+          {info.referralCode ? (
+            <ReferralTools code={info.referralCode} history={info.referrals ?? []} />
           ) : (
-            <p>Referrals are inactive. Link creation and sharing are disabled.</p>
+            <p>Referral links are unavailable until your account is provisioned.</p>
           )}
         </>
       )}
@@ -104,10 +113,13 @@ function ReferralTools({
   history,
 }: {
   code: string;
-  history: Account["history"];
+  history: NonNullable<Account["referrals"]>;
 }) {
   const [message, setMessage] = useState("");
   const link = `${location.origin}/register?ref=${encodeURIComponent(code)}`;
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(
+    `Join me on Football Reforged: ${link}`,
+  )}`;
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
@@ -137,6 +149,14 @@ function ReferralTools({
         <button className="primary" type="button" onClick={() => void copy()}>
           Copy link
         </button>
+        <a
+          className="more"
+          href={whatsapp}
+          target="_blank"
+          rel="noreferrer"
+        >
+          WhatsApp
+        </a>
         {typeof navigator !== "undefined" && "share" in navigator && (
           <button className="more" type="button" onClick={() => void share()}>
             Share
