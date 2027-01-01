@@ -8,6 +8,7 @@ process.env.VITE_SUPABASE_URL = endpoint;
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_only";
 process.env.VITE_ACCOUNT_FOLLOWS = "true";
 process.env.VITE_GOOGLE_AUTH_ORIGIN = "http://127.0.0.1:5297";
+process.env.VITE_GUEST_BETA = "false";
 const server = await createServer({
   server: { host: "127.0.0.1", port: 5297, strictPort: true },
   cacheDir: "node_modules/.auth-vite",

@@ -180,6 +180,38 @@
 .referral-tools .paths {
   margin-top: 10px;
 }
+.beta-notice {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--color-brand);
+  background: var(--color-stadium);
+  color: var(--color-text);
+}
+.beta-notice span,
+.beta-notice small {
+  color: var(--color-muted);
+}
+.beta-backup {
+  margin: 20px 0 28px;
+  padding: 18px;
+  border: 1px solid var(--color-line);
+  background: var(--color-stadium);
+}
+.beta-backup h2 {
+  margin-top: 0;
+}
+.beta-backup p {
+  color: var(--color-muted);
+}
+.beta-backup [role="dialog"] {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+}
 .banner {
   width: min(728px, 92%);
   margin: 32px auto;

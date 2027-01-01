@@ -10,6 +10,7 @@ import { Balance } from "./Rewards";
 import { tier } from "./predictor";
 import { useBoardState } from "./Competition";
 import { InstallPanel, useOnline } from "./Pwa";
+import { BetaNotice, GuestProgressBackup, guestBeta } from "./GuestBeta";
 
 export function History({ completed = false }: { completed?: boolean }) {
   const { ready, user, history, error, pref } = useSession();
@@ -129,6 +130,8 @@ export function Profile({ games }: { games: React.ReactNode }) {
   return (
     <div className="wrap page">
       <small>Profile & settings</small>
+      {guestBeta && <BetaNotice />}
+      {guestBeta && <GuestProgressBackup />}
       <Summary />
       {user && <Badge key={user.id} owner={user.id} />}
       {user && (
@@ -207,9 +210,11 @@ export function Profile({ games }: { games: React.ReactNode }) {
               Write feedback on GitHub →
             </a>
           </details>
-          <Link className="more" to="/network">
-            Reforged Network · Season honours
-          </Link>
+          {!guestBeta && (
+            <Link className="more" to="/network">
+              Reforged Network · Season honours
+            </Link>
+          )}
         </section>
         <section>
           <h2>Prediction history</h2>
@@ -351,6 +356,20 @@ export function Auth({ register = false }: { register?: boolean }) {
   }
   const title = register ? "Create account" : "Sign in";
   const callback = authRedirect("/auth/callback");
+  if (guestBeta)
+    return (
+      <div className="auth">
+        <div className="wrap">
+          <section>
+            <img src={logo} width="74" className="rounded-full" alt="Football Reforged" />
+            <BetaNotice />
+            <h1>Guest beta mode</h1>
+            <p>Accounts are not part of the current public beta. Play games, browse fixtures and save practice predictions on this device without signing in.</p>
+            <Link className="primary" to="/">Continue as guest</Link>
+          </section>
+        </div>
+      </div>
+    );
   async function resendConfirmation() {
     if (!supabase || !confirmationEmail || busy || !online) return;
     setBusy(true);

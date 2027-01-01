@@ -42,7 +42,6 @@ const pages = [
   ["/predictor", "Matchday"],
   ["/fixtures", "Fixtures"],
   ["/results", "Results"],
-  ["/leaderboard", "Leaderboard"],
   ["/profile", "Profile"],
 ];
 function Shell() {
@@ -113,10 +112,14 @@ function Shell() {
             ))}
             <TimezonePicker pref={pref} closeMenu={() => setOpen(false)} />
           </nav>
-          <NavLink className="signin" to={user ? "/profile" : "/login"}>
-            <UserRound size={16} />
-            {user ? "Account" : "Sign in"}
-          </NavLink>
+          {!guestBeta ? (
+            <NavLink className="signin" to={user ? "/profile" : "/login"}>
+              <UserRound size={16} />
+              {user ? "Account" : "Sign in"}
+            </NavLink>
+          ) : (
+            <span className="signin" aria-label="Guest beta mode">Guest beta</span>
+          )}
           <button
             className="lg:hidden p-2"
             aria-label="Navigation"
@@ -153,7 +156,7 @@ function Shell() {
             path="/predictor/rewards"
             element={<Navigate replace to={"/network" + search + hash} />}
           />
-          <Route path="/network" element={<Rewards />} />
+          <Route path="/network" element={guestBeta ? <BetaUnavailable feature="Member rewards and referrals" /> : <Rewards />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/match/:id" element={<MatchCentre />} />
           <Route path="/rules-privacy" element={<RulesPrivacy />} />
@@ -161,7 +164,7 @@ function Shell() {
           <Route path="/results" element={<Results />} />
           <Route
             path="/leaderboard"
-            element={<Leaderboard daily={<GameRanks />} />}
+            element={guestBeta ? <BetaUnavailable feature="Leaderboard" /> : <Leaderboard daily={<GameRanks />} />}
           />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route
@@ -192,11 +195,13 @@ function Shell() {
           <span>Football Reforged</span>
           <Link to="/fixtures">Make a prediction</Link>
           <Link to="/games">Games</Link>
-          <Link to="/network">Network</Link>
+          {!guestBeta && <Link to="/network">Network</Link>}
           <Link to="/rules-privacy">Rules & Privacy</Link>
-          <Link to={user ? "/dashboard" : "/register"}>
-            {user ? "My performance" : "Create account"}
-          </Link>
+          {!guestBeta && (
+            <Link to={user ? "/dashboard" : "/register"}>
+              {user ? "My performance" : "Create account"}
+            </Link>
+          )}
         </div>
       </footer>
     </>
@@ -206,6 +211,7 @@ import { League } from "./League";
 import { Practice } from "./PracticeRound";
 import { RulesPrivacy } from "./RulesPrivacy";
 import { Rewards } from "./Rewards";
+import { BetaUnavailable, guestBeta } from "./GuestBeta";
 export default function App() {
   return (
     <BrowserRouter>

@@ -7,7 +7,7 @@ const routes = {
   "/": "Matchday",
   "/predictor": "Matchday",
   "/predictor/league": "League centre",
-  "/network": "Reforged Network",
+  "/network": "Member rewards and referrals",
   "/discover": "Your football",
   "/pools": "Offside",
   "/circle": "Offside",
@@ -22,8 +22,8 @@ const routes = {
   "/leaderboard": "Leaderboard",
   "/dashboard": "My performance",
   "/profile": "Guest",
-  "/login": "Sign in",
-  "/register": "Create account",
+  "/login": "Guest beta mode",
+  "/register": "Guest beta mode",
 };
 try {
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
@@ -130,11 +130,10 @@ try {
       await page.getByText(/Recent scores · 500/).waitFor();
     }
     await nav("Matchday");
-    await page.getByRole("contentinfo").getByRole("link", { name: "Network", exact: true }).click();
+    await page.goto(url + "/network");
     await check("/network");
     assert.equal(new URL(page.url()).pathname, "/network");
-    await page.locator('main a[href="/rules-privacy"]').first().focus();
-    await page.keyboard.press("Enter");
+    await page.goto(url + "/rules-privacy");
     await check("/rules-privacy");
     await nav("Matchday");
     await check("/predictor");
@@ -177,18 +176,16 @@ try {
     await page.getByText(/Saved on device · 4–2/).waitFor();
     await page.goto(url + "/register");
     await check("/register");
-    await page.getByText(/Already a member/).click();
+    await page.goto(url + "/login");
     await check("/login");
     await page.reload();
     await page.goto(url + "/fixtures");
     await check("/fixtures");
     await page.locator(".match").first().click();
     assert.equal(await score.inputValue(), "4");
-    await nav("Leaderboard");
+    await page.goto(url + "/leaderboard");
     await check("/leaderboard");
-    assert.equal(await page.locator(".rank").count(), 0);
-    await page.getByText(/Predictor rankings unavailable/).waitFor();
-    assert.equal(await page.locator(".game-ranks .rank").count(), 0);
+    await page.getByText(/account-backed feature is not available/).waitFor();
     assert.deepEqual(errors, []);
     console.log(width, "passed");
     await page.close();
