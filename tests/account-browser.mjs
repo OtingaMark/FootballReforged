@@ -28,6 +28,7 @@ try {
   };
   const token = () => crypto.randomUUID();
   let googleEnabled = false;
+  let referralActive = false;
   let releaseSignup;
   const pendingSignup = new Promise((resolve) => {
     releaseSignup = resolve;
@@ -48,7 +49,7 @@ try {
     if (path.endsWith("/authorize"))
       return route.fulfill({ status: 200, body: "Intercepted before OAuth" });
     if (path.endsWith("/signup")) {
-      assert.equal(req.postDataJSON().data?.referral, undefined);
+      assert.equal(req.postDataJSON().data?.referral, user.id);
       signups++;
       const code = [
         null,
@@ -111,7 +112,13 @@ try {
       return ok(following ? [{ entity: "club:ARS" }] : []);
     }
     if (path.endsWith("/my_rewards"))
-      return ok({ balance: 7, qualified: 0, history: [] });
+      return ok({
+        balance: 7,
+        active: referralActive,
+        code: referralActive ? user.id : null,
+        qualified: 0,
+        history: [],
+      });
     return ok([]);
   });
   const go = (path) => page.goto(server.resolvedUrls.local[0] + path);
@@ -207,8 +214,14 @@ try {
     .locator('[aria-label="Follow Arsenal"][aria-pressed=false]:enabled')
     .waitFor();
   assert.equal(following, false);
-  await go("profile");
+  await go("network");
   await page.getByText("7 FRC", { exact: true }).waitFor();
+  referralActive = true;
+  await go("discover");
+  await go("network");
+  await page.getByLabel("Personal referral link").waitFor();
+  assert.match(await page.getByLabel("Personal referral link").inputValue(), /\/register\?ref=/);
+  await go("profile");
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Guest", exact: true }).waitFor();
   assert.equal(logouts, 1);

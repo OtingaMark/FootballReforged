@@ -7,6 +7,8 @@ import { Timestamp } from "./matches";
 
 type Account = {
   balance: number;
+  code?: string | null;
+  active?: boolean;
   history:
     | {
         date: string;
@@ -86,10 +88,73 @@ function Ledger({ summary }: { summary: boolean }) {
             <p>No transactions yet.</p>
           )}
           <h2>Referrals</h2>
-          <p>Referrals are inactive. Link creation and sharing are disabled.</p>
+          {info.active && info.code ? (
+            <ReferralTools code={info.code} history={info.history} />
+          ) : (
+            <p>Referrals are inactive. Link creation and sharing are disabled.</p>
+          )}
         </>
       )}
     </section>
+  );
+}
+
+function ReferralTools({
+  code,
+  history,
+}: {
+  code: string;
+  history: Account["history"];
+}) {
+  const [message, setMessage] = useState("");
+  const link = `${location.origin}/register?ref=${encodeURIComponent(code)}`;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setMessage("Referral link copied.");
+    } catch {
+      setMessage("Copy is unavailable. Select and copy the link manually.");
+    }
+  }
+  async function share() {
+    if (!navigator.share) return;
+    try {
+      await navigator.share({
+        title: "Football Reforged",
+        text: "Join me on Football Reforged.",
+        url: link,
+      });
+      setMessage("Share sheet opened.");
+    } catch {
+      // Dismissal is not an error users need to act on.
+    }
+  }
+  return (
+    <div className="referral-tools">
+      <label htmlFor="referral-link">Your referral link</label>
+      <input id="referral-link" aria-label="Personal referral link" readOnly value={link} />
+      <div className="paths">
+        <button className="primary" type="button" onClick={() => void copy()}>
+          Copy link
+        </button>
+        {typeof navigator !== "undefined" && "share" in navigator && (
+          <button className="more" type="button" onClick={() => void share()}>
+            Share
+          </button>
+        )}
+      </div>
+      <p role="status">{message}</p>
+      <h3>Referral history</h3>
+      {history?.length ? (
+        history.map((item, index) => (
+          <p key={index}>
+            {item.status} · {new Date(item.date).toLocaleDateString()}
+          </p>
+        ))
+      ) : (
+        <p>No referrals recorded yet.</p>
+      )}
+    </div>
   );
 }
 
