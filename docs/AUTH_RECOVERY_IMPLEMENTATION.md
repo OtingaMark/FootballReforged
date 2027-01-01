@@ -31,7 +31,10 @@ flow without changing existing users or database records.
 - Google OAuth returns through the production `/auth/callback` route. The
   Supabase provider callback remains
   `https://uvfycracuhucnicfmhbe.supabase.co/auth/v1/callback`; it is not a
-  frontend redirect URL.
+  frontend redirect URL. The button is enabled only after the Supabase public
+  provider settings report Google enabled. Production is allowed by exact
+  origin; localhost requires the explicit `VITE_GOOGLE_AUTH_ORIGIN` dev
+  override.
 
 Expired, reused, malformed and rate-limited links produce actionable messages
 with a fresh-recovery-link path.
@@ -58,6 +61,9 @@ before hosted email tests can pass:
    callback in Supabase's redirect allowlist. Verify the OAuth client and
    provider are enabled before testing; this repository cannot prove a real
    Google account login without those owner settings.
+7. Automatic identity linking is controlled by Supabase Auth. Keep verified
+   email safeguards enabled and verify that an OAuth identity is attached to
+   the existing `auth.users` UUID before treating account linking as complete.
 
 The production callback and recovery URLs are fixed to the Football Reforged
 origin. A local origin is allowed only when a development build explicitly sets
