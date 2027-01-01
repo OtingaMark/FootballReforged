@@ -50,7 +50,12 @@ try {
     if (path.endsWith("/authorize"))
       return route.fulfill({ status: 200, body: "Intercepted before OAuth" });
     if (path.endsWith("/signup")) {
-      assert.equal(req.postDataJSON().data?.referral, user.id);
+      const signupBody = req.postDataJSON();
+      assert.equal(signupBody.data?.referral, user.id);
+      assert.equal(
+        signupBody.email_redirect_to,
+        "https://footballreforged.netlify.app/auth/callback",
+      );
       signups++;
       const code = [
         null,
