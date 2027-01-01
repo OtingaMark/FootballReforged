@@ -113,7 +113,7 @@ export function Dashboard() {
         </section>
         <section>
           <h2>Recent picks</h2>
-          <History />
+          {guestBeta ? <Picks personal /> : <History />}
         </section>
       </div>
     </div>
@@ -176,16 +176,12 @@ export function Profile({ games }: { games: React.ReactNode }) {
               </button>
               <p role="alert">{error}</p>
             </>
+          ) : guestBeta ? (
+            <p>Guest mode is active. Settings and progress are stored on this device for the beta.</p>
           ) : (
             <p>
-              <Link to="/login" className="more">
-                Sign in
-              </Link>{" "}
-              or{" "}
-              <Link className="more" to="/register">
-                create an account
-              </Link>{" "}
-              to sync your settings.
+              <Link to="/login" className="more">Sign in</Link> or{" "}
+              <Link className="more" to="/register">create an account</Link> to sync your settings.
             </p>
           )}
           <h2 className="mt-10">Fixture timezone</h2>
@@ -218,7 +214,7 @@ export function Profile({ games }: { games: React.ReactNode }) {
         </section>
         <section>
           <h2>Prediction history</h2>
-          <History />
+          {guestBeta ? <Picks personal /> : <History />}
           <Link className="more" to="/dashboard">
             Prediction performance →
           </Link>
