@@ -187,6 +187,7 @@ try {
   await page.getByRole("link", { name: "Forgot password?" }).waitFor();
   await email.fill(user.email);
   await password.fill(pass);
+  await page.getByLabel("Remember my email on this device").check();
   await submit.click();
   await page.getByText("Invalid credentials").waitFor();
   await submit.click();
@@ -198,6 +199,7 @@ try {
   assert.equal(new URL(page.url()).pathname, "/login");
   await submit.click();
   await page.waitForURL("**/dashboard");
+  assert.equal(await page.evaluate(() => localStorage.getItem("football-reforged:remembered-email")), user.email);
   await go("forgot-password");
   await page.getByLabel("Email").fill(user.email);
   await page.getByRole("button", { name: "Send reset email" }).click();
@@ -248,6 +250,10 @@ try {
   await page.reload();
   await page.getByRole("heading", { name: "Guest", exact: true }).waitFor();
   assert.equal(await page.getByText("7 FRC", { exact: true }).count(), 0);
+  await go("login");
+  assert.equal(await email.inputValue(), user.email);
+  await page.getByRole("button", { name: "Forget saved email" }).click();
+  assert.equal(await email.inputValue(), "");
   // Only intercept the Supabase authorization request, never visit Google.
   googleEnabled = true;
   for (const path of ["register", "login"]) {
@@ -262,7 +268,7 @@ try {
     assert.equal(target.searchParams.get("provider"), "google");
     assert.equal(
       target.searchParams.get("redirect_to"),
-      server.resolvedUrls.local[0] + "dashboard",
+      "https://footballreforged.netlify.app/auth/callback",
     );
   }
   assert.deepEqual(errors, []);

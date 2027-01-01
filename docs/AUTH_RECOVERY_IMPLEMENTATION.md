@@ -21,6 +21,17 @@ flow without changing existing users or database records.
 - `/reset-password` validates matching passwords and calls `updateUser()`.
 - Registration and unconfirmed-login states offer **Resend confirmation email**
   using `auth.resend({ type: "signup" })`.
+- Login and registration offer an optional **Remember my email on this device**
+  setting. Only the email address is stored in local storage; passwords remain
+  in Supabase Auth and browser password managers. **Forget saved email** removes
+  the value and supports account switching.
+- Duplicate-signup responses remain provider-safe and non-enumerating. When
+  Supabase explicitly reports an existing account, the UI offers sign-in and
+  password recovery links without creating another profile.
+- Google OAuth returns through the production `/auth/callback` route. The
+  Supabase provider callback remains
+  `https://uvfycracuhucnicfmhbe.supabase.co/auth/v1/callback`; it is not a
+  frontend redirect URL.
 
 Expired, reused, malformed and rate-limited links produce actionable messages
 with a fresh-recovery-link path.
@@ -42,6 +53,11 @@ before hosted email tests can pass:
 5. SMTP sender, DNS authentication, delivery logs and rate limits must be
    checked in the Supabase dashboard. No credentials or tokens belong in this
    repository.
+6. Google provider configuration must use the Supabase callback above, with
+   the production site as an authorised JavaScript origin and the production
+   callback in Supabase's redirect allowlist. Verify the OAuth client and
+   provider are enabled before testing; this repository cannot prove a real
+   Google account login without those owner settings.
 
 The production callback and recovery URLs are fixed to the Football Reforged
 origin. A local origin is allowed only when a development build explicitly sets

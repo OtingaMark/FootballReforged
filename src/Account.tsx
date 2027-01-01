@@ -256,6 +256,7 @@ function Badge({ owner }: { owner: string }) {
 // Confirmed and concealed duplicate signups must have the same public response.
 const confirmation =
   "Check your email for a confirmation link if required. You can also try signing in.";
+const rememberedEmailKey = "football-reforged:remembered-email";
 const productionOrigin = "https://footballreforged.netlify.app";
 function authRedirect(path: string) {
   // Hosted auth links always land on the real application, even when a request
@@ -302,6 +303,21 @@ export function Auth({ register = false }: { register?: boolean }) {
   const [showPassword, setShowPassword] = useState(false);
   const [google, setGoogle] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState("");
+  const [email, setEmail] = useState(() => {
+    try {
+      return localStorage.getItem(rememberedEmailKey) ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [rememberEmail, setRememberEmail] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem(rememberedEmailKey));
+    } catch {
+      return false;
+    }
+  });
+  const [duplicateSignup, setDuplicateSignup] = useState(false);
   const referral = params.get("ref");
   const validReferral = referral &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(referral)
@@ -324,7 +340,7 @@ export function Auth({ register = false }: { register?: boolean }) {
       // Never accept a return URL from the address bar.
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: new URL("/dashboard", location.origin).href },
+        options: { redirectTo: authRedirect("/auth/callback") },
       });
       if (error) throw error;
     } catch {
@@ -363,7 +379,14 @@ export function Auth({ register = false }: { register?: boolean }) {
       email: String(data.get("email")),
       password: String(data.get("password")),
     };
+    try {
+      if (rememberEmail) localStorage.setItem(rememberedEmailKey, credentials.email);
+      else localStorage.removeItem(rememberedEmailKey);
+    } catch {
+      // Private browsing or storage policy should not block authentication.
+    }
     setConfirmationEmail(credentials.email);
+    setDuplicateSignup(false);
     try {
       const result = register
         ? await supabase.auth.signUp({
@@ -377,7 +400,15 @@ export function Auth({ register = false }: { register?: boolean }) {
             },
           })
         : await supabase.auth.signInWithPassword(credentials);
-      if (result.error) setMessage(accountError(result.error, register));
+      if (result.error) {
+        setDuplicateSignup(
+          register &&
+            ["user_already_exists", "email_exists"].includes(
+              result.error.code ?? "",
+            ),
+        );
+        setMessage(accountError(result.error, register));
+      }
       else if (result.data.session?.user?.id)
         navigate(
           game ? "/fixtures" + search : register ? "/discover" : "/dashboard",
@@ -457,7 +488,17 @@ export function Auth({ register = false }: { register?: boolean }) {
                       name="email"
                       autoComplete="email"
                       required
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
                     />
+                  </label>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={rememberEmail}
+                      onChange={(event) => setRememberEmail(event.target.checked)}
+                    />
+                    Remember my email on this device
                   </label>
                   <label htmlFor="account-password">Password</label>
                   <div className="account-password">
@@ -493,6 +534,12 @@ export function Auth({ register = false }: { register?: boolean }) {
                 <p role="status">
                   {online ? message : "Reconnect to access your account."}
                 </p>
+              {duplicateSignup && (
+                <p role="status">
+                  Already have an account? <Link to="/login">Sign in</Link> or{" "}
+                  <Link to="/forgot-password">reset your password</Link>.
+                </p>
+              )}
               </form>
               {confirmationEmail &&
                 /confirmation link|Check your email/i.test(message) && (
@@ -519,6 +566,23 @@ export function Auth({ register = false }: { register?: boolean }) {
                 <Link className="more" to="/forgot-password">
                   Forgot password?
                 </Link>
+              )}
+              {email && (
+                <button
+                  className="more"
+                  type="button"
+                  onClick={() => {
+                    setEmail("");
+                    setRememberEmail(false);
+                    try {
+                      localStorage.removeItem(rememberedEmailKey);
+                    } catch {
+                      /* Storage may be unavailable. */
+                    }
+                  }}
+                >
+                  Forget saved email
+                </button>
               )}
               <Link
                 className="more"
