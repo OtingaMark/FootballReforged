@@ -28,6 +28,7 @@ try {
   };
   const token = () => crypto.randomUUID();
   let googleEnabled = false;
+  let referralActive = false;
   let releaseSignup;
   const pendingSignup = new Promise((resolve) => {
     releaseSignup = resolve;
@@ -35,7 +36,10 @@ try {
   let signups = 0,
     logins = 0,
     logouts = 0,
-    following = false;
+    following = false,
+    resets = 0,
+    resends = 0,
+    updates = 0;
   await page.route(endpoint + "/**", (route) => {
     const req = route.request(),
       path = new URL(req.url()).pathname;
@@ -45,7 +49,7 @@ try {
     if (path.endsWith("/authorize"))
       return route.fulfill({ status: 200, body: "Intercepted before OAuth" });
     if (path.endsWith("/signup")) {
-      assert.equal(req.postDataJSON().data?.referral, undefined);
+      assert.equal(req.postDataJSON().data?.referral, user.id);
       signups++;
       const code = [
         null,
@@ -90,14 +94,31 @@ try {
       logouts++;
       return route.fulfill({ status: 204 });
     }
-    if (path.endsWith("/user")) return ok(user);
+    if (path.endsWith("/recover")) {
+      resets++;
+      return ok({});
+    }
+    if (path.endsWith("/resend")) {
+      resends++;
+      return ok({});
+    }
+    if (path.endsWith("/user")) {
+      if (req.method() === "PUT") updates++;
+      return ok(user);
+    }
     if (path.endsWith("/follows")) {
       if (req.method() === "POST") following = true;
       if (req.method() === "DELETE") following = false;
       return ok(following ? [{ entity: "club:ARS" }] : []);
     }
     if (path.endsWith("/my_rewards"))
-      return ok({ balance: 7, qualified: 0, history: [] });
+      return ok({
+        balance: 7,
+        active: referralActive,
+        code: referralActive ? user.id : null,
+        qualified: 0,
+        history: [],
+      });
     return ok([]);
   });
   const go = (path) => page.goto(server.resolvedUrls.local[0] + path);
@@ -133,6 +154,9 @@ try {
   await page.getByText(/Check your email/).waitFor();
   assert.equal(signups, 1);
   const confirmation = await page.getByText(/Check your email/).textContent();
+  await page.getByRole("button", { name: "Resend confirmation email" }).click();
+  await page.getByText(/new email is on its way/).waitFor();
+  assert.equal(resends, 1);
   for (const expected of [
     confirmation,
     /stronger password/,
@@ -145,7 +169,7 @@ try {
   }
   assert.equal(signups, 4);
   await go("login");
-  await page.getByText(/Password reset is unavailable/).waitFor();
+  await page.getByRole("link", { name: "Forgot password?" }).waitFor();
   await email.fill(user.email);
   await password.fill(pass);
   await submit.click();
@@ -159,6 +183,19 @@ try {
   assert.equal(new URL(page.url()).pathname, "/login");
   await submit.click();
   await page.waitForURL("**/dashboard");
+  await go("forgot-password");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByRole("button", { name: "Send reset email" }).click();
+  await page.getByText(/recovery email is on its way/).waitFor();
+  assert.equal(resets, 1);
+  await go("reset-password");
+  await page.getByLabel("New password", { exact: true }).fill("new-password");
+  await page
+    .getByLabel("Confirm new password", { exact: true })
+    .fill("new-password");
+  await page.getByRole("button", { name: "Update password" }).click();
+  await page.getByText(/Password updated/).waitFor();
+  assert.equal(updates, 1);
   await go("discover");
   const follow = page.getByRole("button", {
     name: "Follow Arsenal",
@@ -177,8 +214,14 @@ try {
     .locator('[aria-label="Follow Arsenal"][aria-pressed=false]:enabled')
     .waitFor();
   assert.equal(following, false);
-  await go("profile");
+  await go("network");
   await page.getByText("7 FRC", { exact: true }).waitFor();
+  referralActive = true;
+  await go("discover");
+  await go("network");
+  await page.getByLabel("Personal referral link").waitFor();
+  assert.match(await page.getByLabel("Personal referral link").inputValue(), /\/register\?ref=/);
+  await go("profile");
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Guest", exact: true }).waitFor();
   assert.equal(logouts, 1);

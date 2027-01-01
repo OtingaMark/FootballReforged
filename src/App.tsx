@@ -17,7 +17,14 @@ import { Competition } from "./Competition";
 import { Following, Discover, LastGame } from "./Following";
 import { MatchCentre } from "./MatchCentre";
 import { Matchday, Fixtures, Leaderboard, Results } from "./Matchday";
-import { Dashboard, Profile, Auth } from "./Account";
+import {
+  Dashboard,
+  Profile,
+  Auth,
+  AuthCallback,
+  ForgotPassword,
+  ResetPassword,
+} from "./Account";
 import { AppStatus } from "./Pwa";
 import { Game } from "./game/Game";
 import { Banner } from "./Advertising";
@@ -144,6 +151,9 @@ function Shell() {
           />
           <Route path="/login" element={<Auth key="login" />} />
           <Route path="/register" element={<Auth register key="register" />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route
             path="*"
             element={
