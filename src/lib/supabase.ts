@@ -14,10 +14,14 @@ if (backendError) console.warn(backendError);
 // A preview must not inherit another site's OAuth redirect. Check the public
 // provider settings only after this exact origin has been opted in.
 export async function googleAvailable(signal: AbortSignal) {
+  const productionOrigin = "https://footballreforged.netlify.app";
+  const localOverride =
+    import.meta.env.DEV && import.meta.env.VITE_GOOGLE_AUTH_ORIGIN === location.origin;
+  const hostedOrigin = location.origin === productionOrigin;
   if (
     !config.url ||
     !isSecureContext ||
-    import.meta.env.VITE_GOOGLE_AUTH_ORIGIN !== location.origin
+    (!hostedOrigin && !localOverride)
   )
     return false;
   try {

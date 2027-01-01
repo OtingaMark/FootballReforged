@@ -8,6 +8,7 @@ import { enabled } from "./matches";
 import { open } from "./predictor";
 import { useOnline } from "./Pwa";
 import { Segment } from "./Competition";
+import { countdown } from "./lib/time";
 import "./predictor.css";
 
 export function Picks({
@@ -126,26 +127,50 @@ function Page({
   title: string;
   results?: boolean;
 }) {
-  const { pref } = useSession();
+  const { pref, games, verified, user, history } = useSession();
+  const now = useNow();
+  const next = games.find((g) => open(g, now));
+  const round = next?.round_start || games[games.length - 1]?.round_start;
+  const available = games.filter((g) => open(g, now)).length;
+  const finished = games.filter((g) => g.status === "finished").length;
+  const settled = history.filter((p) => p.fixtures.status === "finished");
   return (
-    <div className="wrap page">
-      <small>Premier League · Predictor</small>
-      <h1>{title}</h1>
-      {!results && <Segment />}
+    <div className="wrap page football-page">
+      <section className="football-hero">
+        <div>
+          <small>Premier League / 2026–27</small>
+          <h1>{title}</h1>
+          <p>
+            {results
+              ? "Verified full-time scores and how your predictions performed."
+              : "The next fixtures, deadlines and picks in one calm matchday view."}
+          </p>
+        </div>
+        <div className="football-hero-meta">
+          <span>{round ? `Round starting ${round}` : "Round unavailable"}</span>
+          <span>{verified ? "Schedule connected" : "Schedule not verified"}</span>
+        </div>
+      </section>
+      <div className="matchday-stats" aria-label="Matchday summary">
+        <div><b>{results ? finished : available}</b><small>{results ? "Finished" : "Available to predict"}</small></div>
+        <div><b>{next ? countdown(next.prediction_deadline ?? next.kickoff_at, now) : "—"}</b><small>{next ? "Next deadline" : "No confirmed deadline"}</small></div>
+        <div><b>{user ? settled.length : "Guest"}</b><small>{user ? "Settled picks" : "Device-only picks"}</small></div>
+      </div>
       <TimeNotice pref={pref} />
-      <div className="columns">
-        <section>
+      <div className="football-content">
+        <section className="fixture-feed">
           <Picks results={results} />
         </section>
-        <section>
+        <aside className="matchday-aside">
           <Rules />
+          {!results && <Segment />}
           <Link className="more" to="/predictor/league">
             League table & club schedules →
           </Link>
           <Link className="more" to="/dashboard">
             My picks →
           </Link>
-        </section>
+        </aside>
       </div>
     </div>
   );

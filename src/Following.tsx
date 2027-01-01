@@ -14,6 +14,7 @@ import { open, type Game } from "./predictor";
 import { Timestamp } from "./matches";
 import { useNow } from "./Football";
 import { countdown } from "./lib/time";
+import { guestBeta } from "./GuestBeta";
 import "./companion.css";
 
 // Enable only after two-account checks on the hosted follows policies.
@@ -400,7 +401,7 @@ export function ForYou() {
       )}
       <div className="line">
         <Link to="/dashboard">My picks →</Link>
-        <Link to="/network">Reforged Network →</Link>
+        {!guestBeta && <Link to="/network">Reforged Network →</Link>}
       </div>
     </section>
   );

@@ -12,6 +12,7 @@ import { Recent } from "./Matchday";
 import { ForYou } from "./Following";
 import { Segment } from "./Competition";
 import { countdown } from "./lib/time";
+import { BetaNotice, guestBeta } from "./GuestBeta";
 
 export const practices = [
   {
@@ -148,6 +149,7 @@ function Feature({ home = false }: { home?: boolean }) {
 export function GamesHub() {
   return (
     <div className="wrap page">
+      {guestBeta && <BetaNotice />}
       <small>Football Reforged / 01–06</small>
       <h1>Games</h1>
       <Feature />
@@ -296,6 +298,7 @@ export function Home() {
   const next = games.find((g) => open(g, now));
   return (
     <div className="wrap page home">
+      {guestBeta && <BetaNotice />}
       <h1>Matchday</h1>
       <Segment />
       <div className="columns">
@@ -362,10 +365,9 @@ export function PredictorLinks() {
         ["/predictor", "Matchday"],
         ["/fixtures", "Fixtures"],
         ["/results", "Results"],
-        ["/dashboard", "My picks"],
-        ["/predictor/league", "League"],
+        ...(!guestBeta ? [["/dashboard", "My picks"], ["/predictor/league", "League"]] : []),
         ["/rules-privacy", "Rules & Privacy"],
-        ["/leaderboard", "Standings"],
+        ...(!guestBeta ? [["/leaderboard", "Standings"]] : []),
       ].map(([url, name]) => (
         <NavLink key={url} to={url}>
           {name}

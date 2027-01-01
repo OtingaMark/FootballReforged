@@ -58,6 +58,7 @@ export type Database = {
     Functions: {
       second_half: { Args: Record<never, never>; Returns: unknown };
       my_rewards: { Args: Record<never, never>; Returns: unknown };
+      my_referrals: { Args: Record<never, never>; Returns: unknown };
       create_referral: { Args: Record<never, never>; Returns: string };
       circle: {
         Args: { op: string; fan?: string; detail?: string };

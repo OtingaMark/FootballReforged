@@ -32,7 +32,6 @@ import {
   GamesHub,
   practices,
   Home,
-  PredictorLinks,
   GameRanks,
   GameHistory,
 } from "./Platform";
@@ -42,7 +41,7 @@ const pages = [
   // secondary links without competing with fixture discovery and predictions.
   ["/predictor", "Matchday"],
   ["/fixtures", "Fixtures"],
-  ["/leaderboard", "Leaderboard"],
+  ["/results", "Results"],
   ["/profile", "Profile"],
 ];
 function Shell() {
@@ -57,6 +56,29 @@ function Shell() {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [pathname]);
+  useEffect(() => {
+    // Netlify can inject either the Powered by Netlify badge or a deploy
+    // preview toolbar iframe. Both are outside the product UI; remove only
+    // those known Netlify frames, never arbitrary application content.
+    const removeInjectedFrames = () => {
+      document.querySelectorAll("iframe").forEach((frame) => {
+        const src = frame.getAttribute("src") ?? "";
+        if (
+          frame.id === "nl-badge-frame" ||
+          src.startsWith("https://app.netlify.com/cdp/")
+        )
+          frame.remove();
+      });
+    };
+    removeInjectedFrames();
+    const observer = new MutationObserver(removeInjectedFrames);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    const poll = window.setInterval(removeInjectedFrames, 500);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(poll);
+    };
+  }, []);
   return (
     <>
       <a className="sr-only focus:not-sr-only" href="#content">
@@ -90,10 +112,14 @@ function Shell() {
             ))}
             <TimezonePicker pref={pref} closeMenu={() => setOpen(false)} />
           </nav>
-          <NavLink className="signin" to={user ? "/profile" : "/login"}>
-            <UserRound size={16} />
-            {user ? "Account" : "Sign in"}
-          </NavLink>
+          {!guestBeta ? (
+            <NavLink className="signin" to={user ? "/profile" : "/login"}>
+              <UserRound size={16} />
+              {user ? "Account" : "Sign in"}
+            </NavLink>
+          ) : (
+            <span className="signin" aria-label="Guest beta mode">Guest beta</span>
+          )}
           <button
             className="lg:hidden p-2"
             aria-label="Navigation"
@@ -108,10 +134,6 @@ function Shell() {
       <AppStatus />
       <main tabIndex={-1} id="content">
         <LastGame />
-        {["/predictor", "/fixtures", "/results", "/dashboard"].includes(
-          pathname,
-        ) && <PredictorLinks />}
-        {pathname.startsWith("/predictor/") && <PredictorLinks />}
         <Routes>
           <Route path="/games" element={<GamesHub />} />
           {practices.map((g) => (
@@ -134,7 +156,7 @@ function Shell() {
             path="/predictor/rewards"
             element={<Navigate replace to={"/network" + search + hash} />}
           />
-          <Route path="/network" element={<Rewards />} />
+          <Route path="/network" element={guestBeta ? <BetaUnavailable feature="Member rewards and referrals" /> : <Rewards />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/match/:id" element={<MatchCentre />} />
           <Route path="/rules-privacy" element={<RulesPrivacy />} />
@@ -142,7 +164,7 @@ function Shell() {
           <Route path="/results" element={<Results />} />
           <Route
             path="/leaderboard"
-            element={<Leaderboard daily={<GameRanks />} />}
+            element={guestBeta ? <BetaUnavailable feature="Leaderboard" /> : <Leaderboard daily={<GameRanks />} />}
           />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route
@@ -173,11 +195,13 @@ function Shell() {
           <span>Football Reforged</span>
           <Link to="/fixtures">Make a prediction</Link>
           <Link to="/games">Games</Link>
-          <Link to="/network">Network</Link>
+          {!guestBeta && <Link to="/network">Network</Link>}
           <Link to="/rules-privacy">Rules & Privacy</Link>
-          <Link to={user ? "/dashboard" : "/register"}>
-            {user ? "My performance" : "Create account"}
-          </Link>
+          {!guestBeta && (
+            <Link to={user ? "/dashboard" : "/register"}>
+              {user ? "My performance" : "Create account"}
+            </Link>
+          )}
         </div>
       </footer>
     </>
@@ -187,6 +211,7 @@ import { League } from "./League";
 import { Practice } from "./PracticeRound";
 import { RulesPrivacy } from "./RulesPrivacy";
 import { Rewards } from "./Rewards";
+import { BetaUnavailable, guestBeta } from "./GuestBeta";
 export default function App() {
   return (
     <BrowserRouter>
