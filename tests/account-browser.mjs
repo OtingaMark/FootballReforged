@@ -53,7 +53,7 @@ try {
       const signupBody = req.postDataJSON();
       assert.equal(signupBody.data?.referral, user.id);
       assert.equal(
-        signupBody.email_redirect_to,
+        signupBody.email_redirect_to ?? new URL(req.url()).searchParams.get("redirect_to"),
         "https://footballreforged.netlify.app/auth/callback",
       );
       signups++;
