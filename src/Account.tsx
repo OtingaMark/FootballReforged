@@ -256,6 +256,15 @@ function Badge({ owner }: { owner: string }) {
 // Confirmed and concealed duplicate signups must have the same public response.
 const confirmation =
   "Check your email for a confirmation link if required. You can also try signing in.";
+const productionOrigin = "https://footballreforged.netlify.app";
+function authRedirect(path: string) {
+  // Production recovery must not depend on a dashboard Site URL left at localhost.
+  const origin =
+    location.hostname === "footballreforged.netlify.app"
+      ? productionOrigin
+      : location.origin;
+  return new URL(path, origin).href;
+}
 function accountError(
   error: { code?: string; status?: number },
   register: boolean,
@@ -324,7 +333,7 @@ export function Auth({ register = false }: { register?: boolean }) {
     }
   }
   const title = register ? "Create account" : "Sign in";
-  const callback = new URL("/auth/callback", location.origin).href;
+  const callback = authRedirect("/auth/callback");
   async function resendConfirmation() {
     if (!supabase || !confirmationEmail || busy || !online) return;
     setBusy(true);
@@ -546,8 +555,7 @@ export function ForgotPassword() {
     setMessage("");
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: new URL("/auth/callback?flow=recovery", location.origin)
-          .href,
+        redirectTo: authRedirect("/reset-password"),
       });
       setMessage(
         error
@@ -602,9 +610,41 @@ export function ResetPassword() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [done, setDone] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    async function establishRecoverySession() {
+      if (!supabase) {
+        setMessage("Accounts are unavailable. Please return later.");
+        setReady(true);
+        return;
+      }
+      try {
+        const code = new URLSearchParams(location.search).get("code");
+        if (code) {
+          const result = await supabase.auth.exchangeCodeForSession(code);
+          if (result.error) throw result.error;
+        }
+        const { data } = await supabase.auth.getSession();
+        if (!active) return;
+        setReady(true);
+        if (!data.session)
+          setMessage("This recovery link is expired or invalid. Request a new one.");
+      } catch {
+        if (active) {
+          setReady(true);
+          setMessage("This recovery link is expired or invalid. Request a new one.");
+        }
+      }
+    }
+    void establishRecoverySession();
+    return () => {
+      active = false;
+    };
+  }, []);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!supabase || !online || busy) return;
+    if (!supabase || !online || busy || !ready || message) return;
     if (password.length < 6) return setMessage("Use at least 6 characters.");
     if (password !== confirm) return setMessage("Passwords do not match.");
     setBusy(true);
@@ -660,7 +700,10 @@ export function ResetPassword() {
                   onChange={(e) => setConfirm(e.target.value)}
                 />
               </label>
-              <button className="primary" disabled={!supabase || !online || busy}>
+              <button
+                className="primary"
+                disabled={!supabase || !online || busy || !ready || Boolean(message)}
+              >
                 {busy ? "Updating…" : "Update password"}
               </button>
               <p role="alert">{message}</p>

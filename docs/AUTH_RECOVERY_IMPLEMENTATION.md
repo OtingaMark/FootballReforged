@@ -11,8 +11,12 @@ flow without changing existing users or database records.
   `exchangeCodeForSession()`. It also handles Supabase hash sessions and sends
   recovery links to `/reset-password`.
 - `/login` includes a visible **Forgot password?** link.
-- `/forgot-password` calls `resetPasswordForEmail()` with a recovery callback
-  and uses a generic response so registered addresses are not enumerated.
+- `/forgot-password` calls `resetPasswordForEmail()` with the explicit
+  production destination `https://footballreforged.netlify.app/reset-password`
+  (preview/local origins remain origin-scoped) and uses a generic response so
+  registered addresses are not enumerated.
+- `/reset-password` establishes the recovery hash session or exchanges a PKCE
+  code before enabling `updateUser({ password })`.
 - `/reset-password` validates matching passwords and calls `updateUser()`.
 - Registration and unconfirmed-login states offer **Resend confirmation email**
   using `auth.resend({ type: "signup" })`.
@@ -28,6 +32,7 @@ before hosted email tests can pass:
 1. Site URL: `https://footballreforged.netlify.app`
 2. Additional Redirect URLs:
    `https://footballreforged.netlify.app/auth/callback`
+   `https://footballreforged.netlify.app/reset-password`
 3. Preview redirect, if preview testing is approved:
    `https://deploy-preview-1--footballreforged.netlify.app/auth/callback`
 4. Confirmation and recovery email templates must preserve Supabase's
@@ -36,9 +41,10 @@ before hosted email tests can pass:
    checked in the Supabase dashboard. No credentials or tokens belong in this
    repository.
 
-The callback URL is generated from the current origin in the browser. It is not
-accepted from a query parameter, so a malicious `next` URL cannot redirect the
-session to another site.
+The production callback and recovery URLs are fixed to the Football Reforged
+origin. Preview/local builds remain origin-scoped for testing. No redirect URL
+is accepted from a query parameter, so a malicious `next` URL cannot redirect
+the session to another site.
 
 ## Evidence boundaries
 

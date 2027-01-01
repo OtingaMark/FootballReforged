@@ -95,6 +95,10 @@ try {
       return route.fulfill({ status: 204 });
     }
     if (path.endsWith("/recover")) {
+      assert.equal(
+        new URL(req.url()).searchParams.get("redirect_to"),
+        server.resolvedUrls.local[0] + "reset-password",
+      );
       resets++;
       return ok({});
     }
