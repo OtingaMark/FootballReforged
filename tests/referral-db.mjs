@@ -27,6 +27,19 @@ try {
   const code = (await one(`select code from referral_codes where user_id='${host}'`)).code;
   assert.equal((await one("select count(*)::int n from referrals")).n, 0);
 
+  // Exercise the trigger with a row whose code owner is the new user. This is
+  // isolated to a probe table so the Auth row can be prepared first.
+  const self = crypto.randomUUID();
+  await exec(`alter table auth.users disable trigger referral_link_signup;
+    insert into auth.users values('${self}','self@example.invalid','{}');
+    alter table auth.users enable trigger referral_link_signup;
+    create table auth.user_probe (like auth.users including all);
+    create trigger probe_referral after insert on auth.user_probe
+      for each row execute function public.capture_referral_signup();
+    insert into auth.user_probe values('${self}','self@example.invalid',jsonb_build_object('referral',
+      (select code::text from referral_codes where user_id='${self}')));`);
+  assert.equal((await one(`select count(*)::int n from referrals where referred_id='${self}'`)).n, 0);
+
   // A legitimate referral is attributed exactly once.
   await exec(`insert into auth.users values('${guest}','guest@example.invalid',jsonb_build_object('referral','${code}'))`);
   assert.equal((await one(`select count(*)::int n from referrals where referred_id='${guest}'`)).n, 1);
