@@ -207,7 +207,7 @@ try {
   await page.getByRole("button", { name: "Send reset email" }).click();
   await page.getByText(/temporarily rate-limited/).waitFor();
   assert.equal(await page.getByRole("button", { name: "Send reset email" }).isDisabled(), true);
-  await go("reset-password");
+  await go("reset-password?flow=recovery");
   await page.getByLabel("New password", { exact: true }).fill("new-password");
   await page
     .getByLabel("Confirm new password", { exact: true })

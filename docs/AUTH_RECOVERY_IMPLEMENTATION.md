@@ -15,13 +15,15 @@ flow without changing existing users or database records.
   production destination `https://footballreforged.netlify.app/reset-password`
   and uses a generic response so
   registered addresses are not enumerated.
-- `/reset-password` establishes the recovery hash session or exchanges a PKCE
-  code before enabling `updateUser({ password })`.
+- `/reset-password` requires a recovery hash, PKCE code or explicit callback
+  handoff, establishes that session before enabling `updateUser({ password })`,
+  and never treats an unrelated signed-in session as a recovery session.
 - `/reset-password` validates matching passwords and calls `updateUser()`.
 - Registration and unconfirmed-login states offer **Resend confirmation email**
   using `auth.resend({ type: "signup" })`.
 
-Expired, reused, malformed and rate-limited links produce actionable messages.
+Expired, reused, malformed and rate-limited links produce actionable messages
+with a fresh-recovery-link path.
 The existing password login, session listener and user IDs are unchanged.
 
 ## Required Supabase dashboard configuration

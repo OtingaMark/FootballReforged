@@ -658,7 +658,17 @@ export function ResetPassword() {
         return;
       }
       try {
-        const code = new URLSearchParams(location.search).get("code");
+        const search = new URLSearchParams(location.search);
+        const code = search.get("code");
+        const recoveryHash = /(?:^|&)access_token=/.test(location.hash);
+        const recoveryHandoff = search.get("flow") === "recovery";
+        // Never treat an ordinary signed-in session as proof of a recovery
+        // link. A reset must originate from a recovery token or callback.
+        if (!code && !recoveryHash && !recoveryHandoff) {
+          setReady(true);
+          setMessage("This recovery link is expired or invalid. Request a new one.");
+          return;
+        }
         if (code) {
           const result = await supabase.auth.exchangeCodeForSession(code);
           if (result.error) throw result.error;
@@ -747,6 +757,11 @@ export function ResetPassword() {
               <p role="alert">{message}</p>
             </form>
           )}
+          {!done && message && (
+            <Link className="more" to="/forgot-password">
+              Request a fresh recovery email
+            </Link>
+          )}
         </section>
       </div>
     </div>
@@ -783,9 +798,14 @@ export function AuthCallback() {
         setMessage("This link is expired or has already been used. Request a new one.");
         return;
       }
-      navigate(query.get("flow") === "recovery" ? "/reset-password" : "/dashboard", {
+      navigate(
+        query.get("flow") === "recovery"
+          ? "/reset-password?flow=recovery"
+          : "/dashboard",
+        {
         replace: true,
-      });
+        },
+      );
     }
     void complete().catch(() =>
       setMessage("We couldn’t complete this link. Request a new email and try again."),
