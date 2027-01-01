@@ -42,6 +42,7 @@ try {
       const brand = page.getByRole("contentinfo").locator("span");
       assert.equal(await brand.innerText(), "Football Reforged");
       assert.ok(await brand.isVisible(), "Footer brand hidden on " + path);
+      assert.equal(await page.locator("#nl-badge-frame").count(), 0);
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

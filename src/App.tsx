@@ -57,6 +57,16 @@ function Shell() {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [pathname]);
+  useEffect(() => {
+    // Netlify can inject #nl-badge-frame at the edge. It is not application
+    // content and otherwise appears as an unexplained grey panel in previews.
+    const removeInjectedBadge = () =>
+      document.getElementById("nl-badge-frame")?.remove();
+    removeInjectedBadge();
+    const observer = new MutationObserver(removeInjectedBadge);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <a className="sr-only focus:not-sr-only" href="#content">

@@ -537,7 +537,12 @@ export function Auth({ register = false }: { register?: boolean }) {
 
 function authMessage(error: unknown) {
   const e = error as { status?: number; code?: string; message?: string };
-  if (e?.status === 429) return "Too many attempts. Please wait before retrying.";
+  if (
+    e?.status === 429 ||
+    e?.code === "over_email_send_rate_limit" ||
+    /email.*rate.?limit/i.test(e?.message ?? "")
+  )
+    return "Email sending is temporarily rate-limited. Wait a few minutes before trying again.";
   if (!e?.status || e.status >= 500)
     return "Account service unavailable. Please try again later.";
   return "Couldn’t send the reset email. Please try again later.";
@@ -548,22 +553,46 @@ export function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [retryAt, setRetryAt] = useState(0);
+  const [clock, setClock] = useState(Date.now());
+  const rateLimited = retryAt > clock;
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = window.setInterval(() => setClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!supabase || !online || busy) return;
+    if (!supabase || !online || busy || rateLimited) return;
     setBusy(true);
     setMessage("");
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: authRedirect("/reset-password"),
       });
-      setMessage(
-        error
-          ? authMessage(error)
-          : "If an account exists for that address, a recovery email is on its way.",
-      );
+      if (error) {
+        setMessage(authMessage(error));
+        const details = error as { status?: number; code?: string; message?: string };
+        if (
+          details.status === 429 ||
+          details.code === "over_email_send_rate_limit" ||
+          /email.*rate.?limit/i.test(details.message ?? "")
+        )
+          setRetryAt(Date.now() + 60_000);
+      } else {
+        setMessage(
+          "If an account exists for that address, a recovery email is on its way.",
+        );
+      }
     } catch (error) {
       setMessage(authMessage(error));
+      const details = error as { status?: number; code?: string; message?: string };
+      if (
+        details.status === 429 ||
+        details.code === "over_email_send_rate_limit" ||
+        /email.*rate.?limit/i.test(details.message ?? "")
+      )
+        setRetryAt(Date.now() + 60_000);
     } finally {
       setBusy(false);
     }
@@ -586,7 +615,10 @@ export function ForgotPassword() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </label>
-            <button className="primary" disabled={!supabase || !online || busy}>
+            <button
+              className="primary"
+              disabled={!supabase || !online || busy || rateLimited}
+            >
               {busy ? "Sending…" : "Send reset email"}
             </button>
             <p role="status">
@@ -595,6 +627,11 @@ export function ForgotPassword() {
                   ? "We never reveal whether an email is registered."
                   : "Reconnect to request a reset email.")}
             </p>
+            {rateLimited && (
+              <small>
+                Try again in {Math.ceil((retryAt - clock) / 1000)} seconds.
+              </small>
+            )}
           </form>
           <Link className="more" to="/login">Back to sign in</Link>
         </section>

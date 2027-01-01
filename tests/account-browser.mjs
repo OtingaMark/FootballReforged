@@ -29,6 +29,7 @@ try {
   const token = () => crypto.randomUUID();
   let googleEnabled = false;
   let referralActive = false;
+  let recoverRateLimited = false;
   let releaseSignup;
   const pendingSignup = new Promise((resolve) => {
     releaseSignup = resolve;
@@ -100,6 +101,11 @@ try {
         server.resolvedUrls.local[0] + "reset-password",
       );
       resets++;
+      if (recoverRateLimited)
+        return route.fulfill({
+          status: 429,
+          json: { error_code: "over_email_send_rate_limit", message: "rate limit" },
+        });
       return ok({});
     }
     if (path.endsWith("/resend")) {
@@ -192,6 +198,10 @@ try {
   await page.getByRole("button", { name: "Send reset email" }).click();
   await page.getByText(/recovery email is on its way/).waitFor();
   assert.equal(resets, 1);
+  recoverRateLimited = true;
+  await page.getByRole("button", { name: "Send reset email" }).click();
+  await page.getByText(/temporarily rate-limited/).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Send reset email" }).isDisabled(), true);
   await go("reset-password");
   await page.getByLabel("New password", { exact: true }).fill("new-password");
   await page
