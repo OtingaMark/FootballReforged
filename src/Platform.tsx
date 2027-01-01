@@ -214,6 +214,82 @@ export function GameHistory() {
     </section>
   );
 }
+
+const productFeatures = [
+  {
+    title: "Matchday",
+    description: "See the current round and the next prediction deadline.",
+    status: "Available",
+    to: "/predictor",
+  },
+  {
+    title: "Fixtures and predictions",
+    description: "Browse scheduled fixtures and submit a score prediction.",
+    status: "Available",
+    to: "/fixtures",
+  },
+  {
+    title: "Match results",
+    description: "Review final scores only after they are verified and settled.",
+    status: "Data-dependent",
+    to: "/results",
+  },
+  {
+    title: "Match Centre",
+    description: "Open a fixture for its teams, status and prediction details.",
+    status: "Available",
+    to: "/fixtures",
+  },
+  {
+    title: "Leaderboard",
+    description: "Competition standings will appear when verified settlement is open.",
+    status: "Not available yet",
+    to: "/leaderboard",
+  },
+  {
+    title: "Personal profile and prediction history",
+    description: "Keep your account details and settled prediction record together.",
+    status: "Available",
+    to: "/profile",
+  },
+  {
+    title: "Football mini-games",
+    description: "Play local, unranked football practice games between matchdays.",
+    status: "Available",
+    to: "/games",
+  },
+  {
+    title: "Installable app and automatic updates",
+    description: "Install on a supported browser and receive safe updates on HTTPS.",
+    status: "Available on HTTPS",
+    to: "/profile",
+  },
+] as const;
+
+export function ProductFeatures() {
+  return (
+    <section className="product-features" aria-labelledby="product-features-title">
+      <div className="section-heading">
+        <div>
+          <small>Football Reforged / What’s here</small>
+          <h2 id="product-features-title">A clearer way to follow your football</h2>
+        </div>
+        <p>Core tools are ready now; data-dependent features stay clearly marked until verified.</p>
+      </div>
+      <div className="product-features-grid">
+        {productFeatures.map((feature) => (
+          <Link className="product-feature" key={feature.title} to={feature.to}>
+            <span className="product-feature-status">{feature.status}</span>
+            <h3>{feature.title}</h3>
+            <p>{feature.description}</p>
+            <span className="product-feature-link">Open {feature.title} →</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function Home() {
   const { pref, games, user, verified } = useSession();
   const now = useNow();
@@ -274,6 +350,7 @@ export function Home() {
       </Link>
       <Feature />
       <GameHistory />
+      <ProductFeatures />
     </div>
   );
 }

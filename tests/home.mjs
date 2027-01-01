@@ -52,6 +52,11 @@ try {
     for (const path of Object.keys(routes)) {
       await page.goto(url + path);
       await check(path);
+      if (path === "/") {
+        assert.equal(await page.locator(".product-feature").count(), 8);
+        await page.getByText("Not available yet", { exact: true }).waitFor();
+        await page.getByText("Data-dependent", { exact: true }).waitFor();
+      }
       if (width === 390) {
         await page.reload();
         await check(path);
