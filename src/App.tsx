@@ -58,14 +58,27 @@ function Shell() {
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [pathname]);
   useEffect(() => {
-    // Netlify can inject #nl-badge-frame at the edge. It is not application
-    // content and otherwise appears as an unexplained grey panel in previews.
-    const removeInjectedBadge = () =>
-      document.getElementById("nl-badge-frame")?.remove();
-    removeInjectedBadge();
-    const observer = new MutationObserver(removeInjectedBadge);
+    // Netlify can inject either the Powered by Netlify badge or a deploy
+    // preview toolbar iframe. Both are outside the product UI; remove only
+    // those known Netlify frames, never arbitrary application content.
+    const removeInjectedFrames = () => {
+      document.querySelectorAll("iframe").forEach((frame) => {
+        const src = frame.getAttribute("src") ?? "";
+        if (
+          frame.id === "nl-badge-frame" ||
+          src.startsWith("https://app.netlify.com/cdp/")
+        )
+          frame.remove();
+      });
+    };
+    removeInjectedFrames();
+    const observer = new MutationObserver(removeInjectedFrames);
     observer.observe(document.documentElement, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    const poll = window.setInterval(removeInjectedFrames, 500);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(poll);
+    };
   }, []);
   return (
     <>

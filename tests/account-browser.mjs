@@ -98,7 +98,7 @@ try {
     if (path.endsWith("/recover")) {
       assert.equal(
         new URL(req.url()).searchParams.get("redirect_to"),
-        server.resolvedUrls.local[0] + "reset-password",
+        "https://footballreforged.netlify.app/reset-password",
       );
       resets++;
       if (recoverRateLimited)

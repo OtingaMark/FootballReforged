@@ -258,11 +258,12 @@ const confirmation =
   "Check your email for a confirmation link if required. You can also try signing in.";
 const productionOrigin = "https://footballreforged.netlify.app";
 function authRedirect(path: string) {
-  // Production recovery must not depend on a dashboard Site URL left at localhost.
-  const origin =
-    location.hostname === "footballreforged.netlify.app"
-      ? productionOrigin
-      : location.origin;
+  // Hosted auth links always land on the real application, even when a request
+  // was accidentally started from localhost. Local-only testing is explicit so
+  // a development origin can never leak into a production recovery email.
+  const localOverride =
+    import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH_REDIRECT === "true";
+  const origin = localOverride ? location.origin : productionOrigin;
   return new URL(path, origin).href;
 }
 function accountError(

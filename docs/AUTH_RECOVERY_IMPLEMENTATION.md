@@ -5,15 +5,15 @@ flow without changing existing users or database records.
 
 ## Routes and SDK calls
 
-- `/register` calls `signUp` with `emailRedirectTo` set to the current origin's
-  `/auth/callback` route.
+- `/register` calls `signUp` with `emailRedirectTo` set to the production
+  `/auth/callback` route, including when registration starts on localhost.
 - `/auth/callback` exchanges a PKCE `code` with
   `exchangeCodeForSession()`. It also handles Supabase hash sessions and sends
   recovery links to `/reset-password`.
 - `/login` includes a visible **Forgot password?** link.
 - `/forgot-password` calls `resetPasswordForEmail()` with the explicit
   production destination `https://footballreforged.netlify.app/reset-password`
-  (preview/local origins remain origin-scoped) and uses a generic response so
+  and uses a generic response so
   registered addresses are not enumerated.
 - `/reset-password` establishes the recovery hash session or exchanges a PKCE
   code before enabling `updateUser({ password })`.
@@ -42,8 +42,9 @@ before hosted email tests can pass:
    repository.
 
 The production callback and recovery URLs are fixed to the Football Reforged
-origin. Preview/local builds remain origin-scoped for testing. No redirect URL
-is accepted from a query parameter, so a malicious `next` URL cannot redirect
+origin. A local origin is allowed only when a development build explicitly sets
+`VITE_LOCAL_AUTH_REDIRECT=true`; it is never the default. No redirect URL is
+accepted from a query parameter, so a malicious `next` URL cannot redirect
 the session to another site.
 
 ## Evidence boundaries
