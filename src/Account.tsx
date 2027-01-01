@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { googleAvailable, supabase } from "./lib/supabase";
+import { backendError, googleAvailable, supabase } from "./lib/supabase";
 import { logo, useSession } from "./session";
 import { TimeNotice, TimezonePicker } from "./Timezone";
 import { Timestamp } from "./matches";
@@ -292,6 +292,11 @@ export function Auth({ register = false }: { register?: boolean }) {
   const [showPassword, setShowPassword] = useState(false);
   const [google, setGoogle] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState("");
+  const referral = params.get("ref");
+  const validReferral = referral &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(referral)
+    ? referral
+    : undefined;
   useEffect(() => {
     setGoogle(false);
     if (!online || user || !supabase) return;
@@ -356,6 +361,7 @@ export function Auth({ register = false }: { register?: boolean }) {
             options: {
               data: {
                 display_name: String(data.get("name")).trim(),
+                ...(validReferral ? { referral: validReferral } : {}),
               },
               emailRedirectTo: callback,
             },
@@ -408,8 +414,11 @@ export function Auth({ register = false }: { register?: boolean }) {
             <>
               {!supabase && (
                 <p role="status">
-                  Accounts are unavailable. Guest picks stay on this device.
+                  Accounts are unavailable. {backendError || "Reconnect and try again."} Guest picks stay on this device.
                 </p>
+              )}
+              {register && validReferral && (
+                <p role="status">Referral link recognised. Attribution is recorded only when the programme is active.</p>
               )}
               <form
                 onSubmit={(e) => {

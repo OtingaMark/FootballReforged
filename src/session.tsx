@@ -40,11 +40,25 @@ function useAccount() {
   const [owner, setOwner] = useState<string>();
   const [error, setError] = useState("");
   useEffect(() => {
-    const auth = supabase?.auth.onAuthStateChange((_, session) => {
+    if (!supabase) return;
+    let active = true;
+    const auth = supabase.auth.onAuthStateChange((_, session) => {
+      if (!active) return;
       setUser(session?.user ?? null);
       setReady(true);
     });
-    return () => auth?.data.subscription.unsubscribe();
+    // INITIAL_SESSION is normally emitted by Supabase, but an explicit read
+    // makes refresh and installed-PWA restoration deterministic across SDK versions.
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      setUser(data.session?.user ?? null);
+      if (error) setError("Could not restore your session. Please sign in again.");
+      setReady(true);
+    });
+    return () => {
+      active = false;
+      auth.data.subscription.unsubscribe();
+    };
   }, []);
   useEffect(() => {
     let active = true;
